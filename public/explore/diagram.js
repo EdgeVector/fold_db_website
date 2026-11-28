@@ -6,6 +6,16 @@
   // Optional account setup is not unfinished work. Only explicit availability limits use dashes.
   const limited=p=>['candidate','partial','unconnected','planned','dev-operation','dev','disabled'].includes(p?.status);
   const edges=[
+    ["local-alternate-keys","schema","reads records from"],
+    ["local-alternate-keys","field","derives key values from"],
+    ["local-alternate-keys","change-feed","follows updates through"],
+    ["local-alternate-keys","run-home","keeps a separate store beside"],
+    ["local-alternate-keys","personal-snapshot","stays outside"],
+    ["local-alternate-keys","query-replies","serves keyed reads through"],
+    ["alternate-keys","local-alternate-keys","can be shadowed on reads by"],
+    ["app-api","local-alternate-keys","declares and inspects"],
+    ["local-schema-declaration","local-alternate-keys","keeps schema definitions separate from"],
+    ["owned-write-mirror","log-segments","can batch publisher entries as"],
     ["app-api","inline-file","can set or clear"],
     ["query-replies","inline-file","return metadata for"],
     ["owned-write-mirror","cloud-files","stages blobs for","current"],
