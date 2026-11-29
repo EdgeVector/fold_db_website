@@ -48,8 +48,8 @@ const INSTALL_FIGURE = `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000
 
   <rect x="40" y="300" width="632" height="72" fill="none" stroke="var(--ink)" stroke-width="1"/>
   <text x="56" y="324" fill="var(--ink)" font-size="11" letter-spacing="1">log-sync/&lt;database id&gt;/ · PER-DEVICE SYNC BOOKKEEPING</text>
-  <text x="56" y="346" fill="var(--muted)" font-size="10">birth · snapshot-* · reclaim-* · incoming/ · authored/uploaded/received/proposals</text>
-  <text x="56" y="364" fill="var(--muted)" font-size="10">Each device has its own store; owned shares retain history caches.</text>
+  <text x="56" y="346" fill="var(--muted)" font-size="10">birth · snapshot-* · reclaim-* · incoming/ · restore-pending</text>
+  <text x="56" y="364" fill="var(--muted)" font-size="10">Each device has its own store; sharing metadata lives in store rows.</text>
 </svg>`;
 
 const RECORDS_FIGURE = `<svg viewBox="0 0 660 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:660px;display:block;margin:0 auto;font-family:var(--mono)">
@@ -137,7 +137,7 @@ export default function DocsHowStorageWorks() {
             <ArchFigure svg={RECORDS_FIGURE} caption="Fig. 2 — Records store (disk-run/)" />
           </div>
           <p className="fg-note">
-            For personal backup, <strong>store rows travel in a snapshot; side files do not.</strong>{' '}
+            For personal and shared snapshots, <strong>store rows travel in a snapshot; side files do not.</strong>{' '}
             Before a snapshot, <code>commit-log/</code> is sealed into runs and <code>CURRENT</code>.
             The snapshot waits until every spool entry is acknowledged. <code>accepted-files/</code>{' '}
             never enters the snapshot; LastDB retires each file after its spool entry is acknowledged.
@@ -178,9 +178,9 @@ export default function DocsHowStorageWorks() {
                 <h3>Cheap snapshots and backups</h3>
                 <p>
                   Runs are immutable, so a <strong>snapshot</strong> is “upload the files the relay
-                  does not already hold, plus a signed entry naming stream heads.” The personal
-                  database asks the relay to drop covered log entries and older snapshots. Shared
-                  databases do not yet have snapshot and automatic reclaim support.
+                  does not already hold, plus a signed entry naming stream heads.” Personal and shared
+                  owners ask the relay to drop covered log entries, older snapshots, and unneeded files.
+                  Members can restore an owner snapshot but cannot publish one or request cleanup.
                 </p>
               </div>
             </li>
@@ -192,9 +192,9 @@ export default function DocsHowStorageWorks() {
                   Each device appends sealed, signed entries to its own hash chain — the{' '}
                   <strong>cloud log</strong> (the spool / outbox). Entries are sealed once with the
                   database key at rest and uploaded as-is. The relay is untrusted storage: one
-                  snapshot plus the cloud-log entries after it. Personal devices verify entries
-                  and merge by stamps. A received shared database verifies publisher entries and
-                  member proposals into its own replica; the owner decides proposals locally.
+                  snapshot plus the cloud-log entries after it. Personal, owned shared, and received
+                  stores use the same replay engine. Fields, blobs, and inline files have separate
+                  last-writer stamps. The owner still decides member proposals locally.
                 </p>
               </div>
             </li>
@@ -239,21 +239,22 @@ export default function DocsHowStorageWorks() {
           </div>
           <div className="fg-two">
             <p>
-              <strong>Sync.</strong> A captured personal write also becomes the next cloud-log
+              <strong>Sync.</strong> A captured owner write also becomes the next cloud-log
               entry for this device, sealed and signed in the same commit. Upload sends those
               bytes; other owner devices verify the chain and merge by last-writer stamps. Each device merges data into its own local database.
-              Owned shared writes use the same signed spool. The owner keeps signed history caches
-              under <code>log-sync/&lt;id&gt;/</code>; the store also keeps cited grant, decision,
-              birth, and relay rows with native commits. A received database replays publisher
-              entries and member proposals into a separate replica. The owner signs an accepted
+              Owned shared writes and member proposals use that spool too. Grants, decisions,
+              birth, relay addresses, and pending proposals live in the store. A received database
+              replays publisher entries and member proposals into a separate replica. The owner signs an accepted
               record change or a refusal; a proposal does not change the received record directly.
             </p>
             <p>
-              <strong>Snapshot.</strong> The personal snapshot path waits for the current spool to be
+              <strong>Snapshot.</strong> The owner’s snapshot path waits for the current spool to be
               acknowledged, seals the commit log, and captures the store files. Upload those files and publish a signed
               snapshot entry. New writes can continue after capture. Ask the relay to trim what
               the snapshot covers. Restore installs those files and resumes streams after the
-              named heads. Shared databases do not yet use snapshots or automatic reclaim.
+              named heads. Shared owners use the same snapshot and cleanup path. A shared device that
+              already signed entries cannot replace its store in place after falling behind
+              trimmed history; it must open the database in a new home.
             </p>
           </div>
         </div>
@@ -281,7 +282,7 @@ export default function DocsHowStorageWorks() {
           <p>Mostly no. The combination is unusual.</p>
         </div>
         <div className="fg-body">
-          <h2>Familiar pieces, one personal-database packaging.</h2>
+          <h2>Familiar pieces, one engine for each database.</h2>
           <div className="fg-two">
             <p>
               <strong>LSM trees</strong> — LevelDB, RocksDB, Cassandra. Base pieces are close to
@@ -301,16 +302,16 @@ export default function DocsHowStorageWorks() {
             </p>
           </div>
           <p className="fg-note">
-            What is less common is all of it in one personal database with an open, replaceable relay
+            What is less common is using the same pieces for personal and shared databases with an open, replaceable relay
             protocol. Closest relatives: Scuttlebutt and Ink &amp; Switch local-first research.
           </p>
           <p className="fg-note">
             Disk engine:{' '}
-            <a href="https://github.com/EdgeVector/lastdb/blob/a82c07324cc6335810c5162fe412a7b423c70f7a/vendor/laststore/README.md">
+            <a href="https://github.com/EdgeVector/lastdb/blob/8ab2713bb27576e6eeb0831300eb6e9ce73ab729/vendor/laststore/README.md">
               laststore README
             </a>
             . Install layout:{' '}
-            <a href="https://github.com/EdgeVector/lastdb/blob/a82c07324cc6335810c5162fe412a7b423c70f7a/docs/home-format.md">
+            <a href="https://github.com/EdgeVector/lastdb/blob/8ab2713bb27576e6eeb0831300eb6e9ce73ab729/docs/home-format.md">
               home-format.md
             </a>
             .

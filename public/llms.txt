@@ -20,9 +20,9 @@ Status: alpha. macOS on Apple Silicon only.
 ## Understand LastDB
 
 Interactive system guide: https://thelastdb.com/explore/#diagram
-Explore 150 parts across memory, disk, cloud, sharing, the data model, protection, data lifetime, and services. Reviewed LastDB revision: `a82c07324cc6335810c5162fe412a7b423c70f7a` (389 commits after `c70e6fdc`; this update reviews 11 after `0c1f848e`; 498 connections). The 29 November 2026 review includes proposal-only member changes and received replicas with separate last-writer-wins decisions for fields and attachments. It distinguishes the remaining owner-device recovery limits and explains additive, expiring grants and owner-device renewal.
+Explore 150 parts across memory, disk, cloud, sharing, the data model, protection, data lifetime, and services. Reviewed LastDB revision: `8ab2713bb27576e6eeb0831300eb6e9ce73ab729` (398 commits after `c70e6fdc`; this update reviews 9 after `a82c0732`; 502 connections). The 29 November 2026 review includes proposal-only member changes and received replicas with separate last-writer-wins decisions for fields and attachments. Personal, owned shared, and received databases now use one sync engine, with shared snapshots, cleanup, and restore. Devices that have already signed entries need a new home to recover past trimmed history. Grants remain additive, expiring, and renewable by owner devices.
 Each part explains its purpose, connections, example, and limits.
-It describes source from 29 November 2026, including manifest-based schema installation, offline schema advice, sharing approval, whole-record last-writer-wins, and the remaining delivery and restore limits.
+It describes source from 29 November 2026, including manifest-based schema installation, offline schema advice, sharing approval, separate last-writer-wins rules for fields and attachments, and the remaining delivery and restore limits.
 JavaScript enables the diagram. Public design notes: https://thelastdb.com/explore/sources/design-notes.html
 
 ## Install (macOS Apple Silicon)
@@ -218,10 +218,11 @@ do not exist. A grant names a role (`read`, `submit`, or `write`) and an expiry.
 the strongest role among a person's unexpired grants applies. Owner devices can renew a
 grant while its `renew_until_ms` remains ahead. `remove_member` stops renewal; access lasts
 while any applicable grant remains unexpired. The owner signs accepted record changes. A received
-replica checks signed entries and stores replay progress with changes. Owner stores now keep
-cited grant and decision rows with native spool commits, while their publisher-history
-materialization remains in place. Shared databases do not yet use personal snapshots or
-automatic reclaim.
+replica checks signed entries and stores replay progress with changes. Owners and members use
+the same native sync engine. Grants, decisions, and pending proposals are store rows; the old
+history caches are removed. Shared owners publish snapshots and clean up covered history and
+unneeded files. A fresh owner device or member can restore a snapshot and read later entries.
+A shared device that already signed entries needs a new home if it falls behind trimmed history.
 The cloud is a central service that stores and passes along encrypted bytes. It is not peer-to-peer.
 
 ## Publish an app
