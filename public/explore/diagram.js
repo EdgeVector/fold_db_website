@@ -6,6 +6,13 @@
   // Optional account setup is not unfinished work. Only explicit availability limits use dashes.
   const limited=p=>['candidate','partial','unconnected','planned','dev-operation','dev','disabled'].includes(p?.status);
   const edges=[
+    ["owned-write-mirror","accepted-stream","commits finished entries in"],
+    ["owned-write-mirror","local-sync-stamp","signs changes through"],
+    ["publisher-intake","accepted-stream","commits accepted changes and decisions in"],
+    ["named-members","accepted-stream","are committed by the publisher in"],
+    ["write-leases","accepted-stream","are committed by the publisher in"],
+    ["database","owned-write-mirror","requires a signed birth before"],
+    ["signed-schema","accepted-stream","are committed by the publisher in"],
     ["local-alternate-keys","schema","reads records from"],
     ["local-alternate-keys","field","derives key values from"],
     ["local-alternate-keys","change-feed","follows updates through"],
@@ -15,7 +22,7 @@
     ["alternate-keys","local-alternate-keys","can be shadowed on reads by"],
     ["app-api","local-alternate-keys","declares and inspects"],
     ["local-schema-declaration","local-alternate-keys","keeps schema definitions separate from"],
-    ["owned-write-mirror","log-segments","can batch publisher entries as"],
+    ["owned-write-mirror","log-segments","can batch consecutive publisher record entries as"],
     ["app-api","inline-file","can set or clear"],
     ["query-replies","inline-file","return metadata for"],
     ["owned-write-mirror","cloud-files","stages blobs for","current"],
@@ -90,7 +97,7 @@
     ["write-leases","write-order","determines which direct changes enter"],
     ["automatic-backup","write-leases","renews"],
     ["app-databases","write-leases","configures and reports"],
-    ["write-leases","publisher-intake","resubmits final excluded record states to"],
+    ["write-leases","publisher-intake","resubmit final excluded record states to"],
     ["personal-sync","cloud-usage","records confirmed uploads in"],
     ["personal-snapshot","cloud-usage","records checkpoint transfers in"],
     ["blob-transfers","cloud-usage","reports confirmed and uncertain bytes to"],
@@ -117,8 +124,8 @@
     ["snapshot-status","blob-transfers","reports size refusals from"],
     ["automatic-backup", "signed-schema", "publishes even empty definitions through"],
     ["owner-device-sync", "frontier", "saves accepted received entries in"],
-    ["owned-write-mirror", "named-recovery", "attempts repair after signing failure through"],
-    ["publisher-intake","named-recovery","reconciles records and repairs through"],
+    ["owned-write-mirror", "named-recovery", "supplies committed history to"],
+    ["publisher-intake","named-recovery","checks the current record through"],
     ["member-write-rules", "submission-status", "submit and track proposals through"],
     ["publisher-intake", "write-order", "checks the expected entry and creator in"],
     ["submission-status", "write-order", "names the winning entry from"],
@@ -126,7 +133,7 @@
     ["named-recovery", "record-authorship", "preserves creator and winning writer in"],
     ["member-write-rules", "frontier", "save signed direct changes and proposals in"],
     ["automatic-backup", "publisher-intake", "runs"],
-    ["publisher-intake", "frontier", "saves signed decisions in"],
+    ["publisher-intake", "frontier", "updates decision history in"],
     ["publisher-intake", "conditions", "checks proposals against"],
     ["publisher-intake", "record-authorship", "preserves the proposal writer for"],
     ["owner-device-sync", "named-members", "discovers writer keys from"],
@@ -144,9 +151,9 @@
     ["member-write-rules", "member-publish", "have later upload outcomes reported by"],
     ["named-recovery", "guest-record-read", "supplies saved records for"],
 
-    ["app-api", "owned-write-mirror", "passes committed shared changes to"],
-    ["flush", "owned-write-mirror", "precedes shared"],
-    ["owned-write-mirror","frontier","saves signed entries in"],
+    ["app-api", "owned-write-mirror", "commits shared changes through"],
+    ["flush", "owned-write-mirror", "commits signed entries for"],
+    ["owned-write-mirror","frontier","updates the history cache in"],
     ["owned-write-mirror","local-approval","validates authored entries through"],
     ["owned-write-mirror","automatic-backup","wakes"],
     ["app-remove", "managed-app-install", "removes versions placed by"],
@@ -446,7 +453,7 @@
     ["unified-mutation-log", "publisher-intake", "include proposals checked by"],
     ["submission-status", "publisher-intake", "reports a pulled decision from"],
     ["submission-status", "frontier", "saves proposals in"],
-    ["member-write-rules","publisher-intake","sends permitted proposals to"],
+    ["member-write-rules","publisher-intake","send permitted proposals to"],
     ["member-write-rules", "app-api", "permits leased received writes through"],
     ["local-approval", "publisher-intake", "is distinct from"],
     ["node", "automatic-backup", "starts"],
@@ -552,7 +559,7 @@
   const overviewBoxes={services:{x:20,y:20,w:360,h:160},model:{x:445,y:20,w:360,h:160},share:{x:870,y:20,w:355,h:160},memory:{x:20,y:330,w:320,h:170},disk:{x:465,y:330,w:320,h:170},cloud:{x:910,y:330,w:315,h:170},protection:{x:65,y:640,w:480,h:160},lifetime:{x:700,y:640,w:480,h:160}};
   const overviewEdges=[
     ['share','cloud','signed entries'],['services','model','uses schemas and keys'],['model','memory','current records'],['model','disk','saved records'],
-    ['memory','disk','save before ack'],['disk','cloud','personal write spool'],
+    ['memory','disk','save before ack'],['disk','cloud','signed write spools'],
     ['protection','memory','checks and protects'],['protection','disk','protects stored content'],
     ['lifetime','disk','record and file removal'],['lifetime','cloud','separate backup rules']
   ];
