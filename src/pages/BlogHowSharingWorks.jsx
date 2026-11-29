@@ -141,7 +141,7 @@ export default function BlogHowSharingWorks() {
       </p>
 
       <h1 className="tagline">How Sharing Works: A Log You Write and a Shadow Log They Write</h1>
-        <p className="fg-note">Implementation update · 29 November 2026: this article preserves the earlier two-log design. The current path uses signed grants, owner-side proposal decisions, and received database replicas. Shared databases still lack snapshot and automatic reclaim support; owned shares also retain their publisher-history cache. <a href="/explore/#share">Read the current guide and limits.</a></p>
+        <p className="fg-note">Implementation update · 29 November 2026: this article preserves the earlier two-log design. The current path uses signed grants, owner-side proposal decisions, and received database replicas. Personal and shared databases now use one sync engine, including owner snapshots, cleanup, and fresh-device restore. The former publisher-history cache is removed. A shared device that already signed entries needs a new home if it falls behind trimmed history. <a href="/explore/#share">Read the current guide and limits.</a></p>
 
       <p className="post-meta dim">2026-11-18</p>
 
