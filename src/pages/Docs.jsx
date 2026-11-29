@@ -265,7 +265,7 @@ export default function Docs() {
               <span className="fg-num">02</span>
               <div>
                 <h3><Link to="/developer#share">Share a database.</Link></h3>
-                <p>One person, the publisher, shares a whole database by invitation. Everyone invited can read it. The publisher grants read, submit, or write roles and decides member proposals locally. Step 8.</p>
+                <p>One person, the publisher, shares a whole database. Signed Read, Submit, or Write grants last for a set period. The publisher decides member proposals locally. Removal stops renewal; access remains while any applicable grant is in force. Read, Submit, and Write all permit reading. Step 8.</p>
               </div>
             </li>
             <li>
@@ -292,7 +292,7 @@ export default function Docs() {
             <div className="fg-cardx fg-c1">
               <small>EXPLORE</small>
               <h3><a href="/explore/#diagram">Interactive system guide</a></h3>
-              <p>149 parts. Select a part to see its purpose, its connections, and its limits. Reviewed against source from 29 November 2026.</p>
+              <p>150 parts. Select a part to see its purpose, its connections, and its limits. Reviewed against source from 29 November 2026.</p>
             </div>
           </div>
           <p className="fg-lede" style={{ marginTop: 28 }}>

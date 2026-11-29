@@ -6,6 +6,10 @@
   // Optional account setup is not unfinished work. Only explicit availability limits use dashes.
   const limited=p=>['candidate','partial','unconnected','planned','dev-operation','dev','disabled'].includes(p?.status);
   const edges=[
+    ["automatic-backup","grant-renewal","runs"],
+    ["grant-renewal","named-members","extends access through"],
+    ["grant-renewal","accepted-stream","commits signed extensions in"],
+    ["app-databases","grant-renewal","sets or stops"],
     ["owned-write-mirror","accepted-stream","commit finished entries in"],
     ["owned-write-mirror","local-sync-stamp","sign changes through"],
     ["publisher-intake","accepted-stream","commits accepted changes and decisions in"],
