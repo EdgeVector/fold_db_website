@@ -10,7 +10,6 @@
     ["owned-write-mirror","local-sync-stamp","sign changes through"],
     ["publisher-intake","accepted-stream","commits accepted changes and decisions in"],
     ["named-members","accepted-stream","are committed by the publisher in"],
-    ["write-leases","accepted-stream","are committed by the publisher in"],
     ["database","owned-write-mirror","requires a signed birth before"],
     ["signed-schema","accepted-stream","are committed by the publisher in"],
     ["local-alternate-keys","schema","reads records from"],
@@ -29,7 +28,6 @@
     ["owner-device-sync","cloud-files","fetches shared files through"],
     ["cloud-files","inline-file","include the bytes of"],
     ["write-order","inline-file","resolves competing writes to"],
-    ["write-leases","cloud-files","permit member direct writes with"],
     ["app-registry","manifest-schemas","pins the source commit for"],
     ["app-publish","manifest-schemas","signs the commit and IDs for"],
     ["managed-app-install","manifest-schemas","verifies definitions from"],
@@ -86,18 +84,10 @@
     ["app","record-change","requests one change through"],
     ["app-databases","record-change","routes the change action to"],
     ["record-change","member-write-rules","checks the member path in"],
-    ["record-change","write-leases","checks direct-write coverage from"],
     ["record-change","submission-status","queues and tracks a proposal through"],
     ["record-change","app-api","applies a direct change through"],
     ["record-change","conditions","requires"],
     ["record-change","app-grant","requires schema write access from"],
-    ["named-members","write-leases","sets the writers covered by"],
-    ["write-leases","member-write-rules","permits direct changes through"],
-    ["write-leases","local-approval","supplies coverage and closing rules to"],
-    ["write-leases","write-order","determines which direct changes enter"],
-    ["automatic-backup","write-leases","renews"],
-    ["app-databases","write-leases","configures and reports"],
-    ["write-leases","publisher-intake","resubmit final excluded record states to"],
     ["personal-sync","cloud-usage","records confirmed uploads in"],
     ["personal-snapshot","cloud-usage","records checkpoint transfers in"],
     ["blob-transfers","cloud-usage","reports confirmed and uncertain bytes to"],
@@ -125,13 +115,13 @@
     ["automatic-backup", "signed-schema", "publishes even empty definitions through"],
     ["owner-device-sync", "frontier", "saves accepted received entries in"],
     ["owned-write-mirror", "named-recovery", "supply committed history to"],
-    ["publisher-intake","named-recovery","checks the current record through"],
+    ["publisher-intake","owned-write-mirror","commits an accepted proposal through"],
     ["member-write-rules", "submission-status", "submit and track proposals through"],
     ["publisher-intake", "write-order", "checks the expected entry and creator in"],
     ["submission-status", "write-order", "names the winning entry from"],
     ["named-recovery", "key", "decodes hash and range for"],
     ["named-recovery", "record-authorship", "preserves creator and winning writer in"],
-    ["member-write-rules", "frontier", "save signed direct changes and proposals in"],
+    ["member-write-rules", "frontier", "save signed proposals in"],
     ["automatic-backup", "publisher-intake", "runs"],
     ["publisher-intake", "frontier", "updates decision history in"],
     ["publisher-intake", "conditions", "checks proposals against"],
@@ -150,6 +140,13 @@
     ["app-databases", "member-publish", "reports"],
     ["member-write-rules", "member-publish", "have later upload outcomes reported by"],
     ["named-recovery", "guest-record-read", "supplies saved records for"],
+    ["automatic-backup","named-recovery","runs the receive loop for"],
+    ["named-recovery","personal-progress","commits verification facts and progress in"],
+    ["named-recovery","write-order","merges fields and attachments through"],
+    ["named-recovery","inline-file","replays independent changes to"],
+    ["named-recovery","named-members","folds publisher grants into"],
+    ["named-recovery","submission-status","records publisher decisions for"],
+    ["named-recovery","cloud-destinations","reads writer streams from"],
 
     ["app-api", "owned-write-mirror", "commits shared changes through"],
     ["flush", "owned-write-mirror", "commits signed entries for"],
@@ -426,8 +423,8 @@
     ["restore", "restored-account", "prepares"],
     ["restore", "prod-recovery", "has evidence limits in"],
     ["restore", "recovery-chain", "discovers personal streams in"],
-    ["named-recovery", "record", "materializes a limited form of"],
-    ["named-recovery", "file-blob", "reconstructs from direct entries the", "current"],
+    ["named-recovery", "record", "replays publisher changes into"],
+    ["named-recovery", "file-blob", "restores the winning", "current"],
     ["owner-device-sync", "write-order", "depends on"],
     ["owner-device-sync", "share-cache", "fetches publisher and member streams for"],
     ["share-spec", "database", "defines a collection in"],
@@ -448,13 +445,13 @@
     ["open-read-link", "named-members", "does not replace"],
     ["open-read-link", "cloud-cutover", "checks local readiness through"],
     ["share-cache", "guest-record-read", "selects a store for"],
-    ["share-cache", "named-recovery", "passes accepted winners to"],
+    ["share-cache", "named-recovery", "opens a separate store for"],
     ["unified-mutation-log", "member-write-rules", "include"],
     ["unified-mutation-log", "publisher-intake", "include proposals checked by"],
     ["submission-status", "publisher-intake", "reports a pulled decision from"],
     ["submission-status", "frontier", "saves proposals in"],
     ["member-write-rules","publisher-intake","send permitted proposals to"],
-    ["member-write-rules", "app-api", "permits leased received writes through"],
+    ["member-write-rules", "app-api", "require the proposal route instead of direct writes in"],
     ["local-approval", "publisher-intake", "is distinct from"],
     ["node", "automatic-backup", "starts"],
     ["node-status", "automatic-backup", "reports current errors from"],
@@ -505,7 +502,6 @@
     ["local-approval","sealed-payload","validates ciphertext and opens readable content through","current"],
     ["unified-mutation-log","sealed-payload","keep signed ciphertext from","current"],
     ["open-read-link","sealed-payload","supplies the shared read key for","current"],
-    ["write-leases","sealed-payload","rebuild excluded edits through","current"],
     ["node-status","cloud-access","reports the last relay revision from","current"]
   ].map(([from,to,label,kind])=>({from,to,label,kind:kind||([parts[from],parts[to]].some(limited)?'design':'current')}));
   const meta={
@@ -553,7 +549,7 @@
   function serviceOverview(){
     const group=currentGroup(),groups=groupsFor(state.area),areaTitle=meta[state.area].title;
     const cards=group?group.ids.map(id=>{const p=parts[id];return `<button data-diagram-part="${id}"><strong>${esc(p.name)}</strong><span>${esc(p.short)}</span><small>${partStatus(p)} <b aria-hidden="true">↗</b></small></button>`;}):groups.map(g=>`<button data-diagram-group="${g.id}"><strong>${esc(g.title)}</strong><span>${esc(g.summary)}</span><small>${partCount(g.ids.length)} <b aria-hidden="true">→</b></small></button>`);
-    return `<section class="service-overview" aria-label="${group?esc(group.title):esc(areaTitle)+' overview'}"><header><span class="eyebrow">${group?esc(areaTitle)+' · '+partCount(group.ids.length):esc(areaTitle)+' · '+groups.length+' groups'}</span><h2 tabindex="-1">${group?esc(group.title):state.area==='share'?'Share a purpose. Choose your rules.':state.area==='model'?'Start with the record.':'Start with one job.'}</h2><p>${group?esc(group.summary):state.area==='share'?'Start with content and people. Explore signed roles, write leases, local validation, and publisher proposal checks.':state.area==='model'?'A record holds your data. Explore its fields, the keys that find it, and any files attached to it.':'Apps and services have different jobs. Open a group, then choose a part to see how it connects.'}</p>${state.area==='share'&&!group?'<a class="text-button" href="#share">Social, Medical, and Finance examples →</a>':''}</header><div class="service-group-cards">${cards.join('')}</div><p class="service-overview-note">${group?'Select a part for its purpose, limits, and connections across the system.':'All '+layers[state.area].parts.length+' parts remain available here and through search.'}</p></section>`;
+    return `<section class="service-overview" aria-label="${group?esc(group.title):esc(areaTitle)+' overview'}"><header><span class="eyebrow">${group?esc(areaTitle)+' · '+partCount(group.ids.length):esc(areaTitle)+' · '+groups.length+' groups'}</span><h2 tabindex="-1">${group?esc(group.title):state.area==='share'?'Share a purpose. Choose your rules.':state.area==='model'?'Start with the record.':'Start with one job.'}</h2><p>${group?esc(group.summary):state.area==='share'?'Start with content and people. Explore signed roles, member proposals, local validation, and received replicas.':state.area==='model'?'A record holds your data. Explore its fields, the keys that find it, and any files attached to it.':'Apps and services have different jobs. Open a group, then choose a part to see how it connects.'}</p>${state.area==='share'&&!group?'<a class="text-button" href="#share">Social, Medical, and Finance examples →</a>':''}</header><div class="service-group-cards">${cards.join('')}</div><p class="service-overview-note">${group?'Select a part for its purpose, limits, and connections across the system.':'All '+layers[state.area].parts.length+' parts remain available here and through search.'}</p></section>`;
   }
   let host=null,svg=null,nodes={},layoutBox={x:0,y:0,w:1240,h:1030},drag=null,pointers=new Map(),pinch=null,suppressClick=false,resizeObserver=null,narrowLayout=false;
   const overviewBoxes={services:{x:20,y:20,w:360,h:160},model:{x:445,y:20,w:360,h:160},share:{x:870,y:20,w:355,h:160},memory:{x:20,y:330,w:320,h:170},disk:{x:465,y:330,w:320,h:170},cloud:{x:910,y:330,w:315,h:170},protection:{x:65,y:640,w:480,h:160},lifetime:{x:700,y:640,w:480,h:160}};
@@ -632,7 +628,7 @@
   const edgeStatus=e=>[parts[e.from],parts[e.to]].some(p=>p.status==='unconnected')?' · SOURCE ONLY, NOT CONNECTED':[parts[e.from],parts[e.to]].some(p=>p.status==='partial')?' · PARTIAL INTEGRATION':[parts[e.from],parts[e.to]].some(p=>p.status==='dev-operation')?' · DEV ONLY':[parts[e.from],parts[e.to]].some(p=>p.status==='candidate')?' · UNRELEASED SOURCE':[parts[e.from],parts[e.to]].some(p=>p.status==='planned')?' · FUTURE DESIGN':[parts[e.from],parts[e.to]].some(p=>p.status==='dev')?' · DEV ONLY':[parts[e.from],parts[e.to]].some(p=>p.status==='disabled')?' · RELEASE OFF':[parts[e.from],parts[e.to]].some(p=>p.status==='configured')?' · SERVICE OPT-IN':[parts[e.from],parts[e.to]].some(p=>p.status==='optin')?' · OWNER OPT-IN':[parts[e.from],parts[e.to]].some(p=>p.status==='manual')?' · MANUAL, PERMISSION REQUIRED':' · CONDITIONAL PATH';
   function sourceLink(p){return p.source?`<a href="https://github.com/${p.repository||'EdgeVector/lastdb'}/blob/${p.revision||G.revision}/${esc(p.source)}" target="_blank" rel="noopener noreferrer">Read its source ↗</a>`:`<a href="/explore/sources/design-notes.html" target="_blank" rel="noopener noreferrer">Design notes ↗</a>`;}
   const partDetails=p=>Array.isArray(p.details)?p.details:p.details?[p.details]:[];
-  function inspect(){const panel=host.querySelector('#diagram-inspector');panel.scrollTop=0;if(!state.selected){const area=state.area==='all'?null:layers[state.area];panel.innerHTML=`<div class="diagram-inspector-top"><span class="eyebrow">${area?'Inside this area':'Start with the connections'}</span><h2>${area?esc(meta[state.area].title):'The whole system.'}</h2><p>${area?esc(area.intro):'Apps use keys to read and change records. LastDB saves writes locally before returning success. Cloud services connect your devices and shared databases. Follow the connections to see how those jobs fit together.'}</p></div><div class="diagram-inspector-body"><div class="explain-label">How to explore</div><ol class="diagram-instructions"><li>Select an area to zoom into its parts.</li><li>Select a part to see what it does and why.</li><li>Follow a connection to another part.</li></ol>${area?state.area==='disk'||state.area==='cloud'||groupsFor(state.area).length?`<div class="diagram-note"><strong>Choose one part.</strong><p>${state.area==='disk'?'Choose a write step or open a detail group.':state.area==='cloud'?'Choose a cloud task or open a detail group.':'Open a group, then choose a part.'} Search can find any part in the system.</p></div>`:`<div class="explain-label">Parts in this area</div><div class="diagram-part-menu">${area.parts.map(p=>`<button data-diagram-part="${p.id}">${esc(p.name)} <span>↗</span></button>`).join('')}</div>`:`<div class="diagram-note"><strong>Local success comes first.</strong><p>Local success confirms an ordered disk write. On macOS, a power cut can still lose recent writes in the drive cache. It does not confirm a cloud copy.</p></div><div class="diagram-note cloud-note"><strong>Current limits.</strong><p>Personal sync and signed snapshot recovery were verified in ExeMem DEV. PROD recovery is not established. Shared direct writes carry files. Proposals remain file-free, and their results cannot reliably restore prior attachments on a fresh receiver. Arbitrary shared metadata remains omitted. Dashed connections identify partial or unavailable paths.</p></div><details class="optional-details diagram-system-details"><summary>How data moves through the system</summary><p>A captured personal write is encrypted, signed, and saved in the spool during commit. Personal sync sends those saved bytes to the relay. Other devices replay records, alternate addresses, and attachments.</p><p>Signed snapshots give a fresh restore a checkpoint, followed by later entries. The first snapshot can cover personal data saved before capture began.</p><p>A shared record change either applies under a covering write lease or becomes a proposal for the publisher to check. Shared records also carry alternate keys. Their schema and data bodies are encrypted before signing; readers open them locally.</p><p>A replacement supplies every field and address to keep. A replacement keeps each attachment it omits. Registered Shares use separate personal-format homes.</p><p>Format 15 derives lookup keys when needed and removes an extra file-encryption wrapper. See the <a href="/explore/sources/design-notes.html#retired-paths" target="_blank" rel="noopener noreferrer">source notes for retired storage formats ↗</a>.</p></details>`}</div>`;return;}
+  function inspect(){const panel=host.querySelector('#diagram-inspector');panel.scrollTop=0;if(!state.selected){const area=state.area==='all'?null:layers[state.area];panel.innerHTML=`<div class="diagram-inspector-top"><span class="eyebrow">${area?'Inside this area':'Start with the connections'}</span><h2>${area?esc(meta[state.area].title):'The whole system.'}</h2><p>${area?esc(area.intro):'Apps use keys to read and change records. LastDB saves writes locally before returning success. Cloud services connect your devices and shared databases. Follow the connections to see how those jobs fit together.'}</p></div><div class="diagram-inspector-body"><div class="explain-label">How to explore</div><ol class="diagram-instructions"><li>Select an area to zoom into its parts.</li><li>Select a part to see what it does and why.</li><li>Follow a connection to another part.</li></ol>${area?state.area==='disk'||state.area==='cloud'||groupsFor(state.area).length?`<div class="diagram-note"><strong>Choose one part.</strong><p>${state.area==='disk'?'Choose a write step or open a detail group.':state.area==='cloud'?'Choose a cloud task or open a detail group.':'Open a group, then choose a part.'} Search can find any part in the system.</p></div>`:`<div class="explain-label">Parts in this area</div><div class="diagram-part-menu">${area.parts.map(p=>`<button data-diagram-part="${p.id}">${esc(p.name)} <span>↗</span></button>`).join('')}</div>`:`<div class="diagram-note"><strong>Local success comes first.</strong><p>Local success confirms an ordered disk write. On macOS, a power cut can still lose recent writes in the drive cache. It does not confirm a cloud copy.</p></div><div class="diagram-note cloud-note"><strong>Current limits.</strong><p>Personal sync and signed snapshot recovery were verified in ExeMem DEV. PROD recovery is not established. Owner writes carry files. Member proposals cannot carry attachments. Received replicas recover prior attachments from complete history; fresh owner-device recovery still has limits. Arbitrary shared metadata remains omitted. Dashed connections identify partial or unavailable paths.</p></div><details class="optional-details diagram-system-details"><summary>How data moves through the system</summary><p>A captured personal write is encrypted, signed, and saved in the spool during commit. Personal sync sends those saved bytes to the relay. Other devices replay records, alternate addresses, and attachments.</p><p>Signed snapshots give a fresh restore a checkpoint, followed by later entries. The first snapshot can cover personal data saved before capture began.</p><p>A member’s shared record change becomes a proposal for the publisher to check. Only owner-signed entries change the received replica. Shared records also carry alternate keys. Their schema and data bodies are encrypted before signing; readers open them locally.</p><p>A replacement supplies every field and address to keep. A replacement keeps each attachment it omits. Registered Shares use separate personal-format homes.</p><p>Format 15 derives lookup keys when needed and removes an extra file-encryption wrapper. See the <a href="/explore/sources/design-notes.html#retired-paths" target="_blank" rel="noopener noreferrer">source notes for retired storage formats ↗</a>.</p></details>`}</div>`;return;}
     const p=parts[state.selected],connections=edges.filter(e=>e.from===p.id||e.to===p.id);panel.innerHTML=`<div class="diagram-inspector-top" style="background:${meta[p.layer].fill}"><div class="diagram-part-context"><span>${esc(partContext(p))}</span><span>${partStatus(p)}</span></div><h2>${esc(p.name)}</h2><p>${esc(p.what)}</p></div><div class="diagram-inspector-body"><section><div class="explain-label">Why it exists</div><p>${esc(p.why)}</p></section><section class="diagram-example"><div class="explain-label">Example</div><p>${esc(p.example)}</p></section>${partDetails(p).length?`<details class="optional-details"><summary>How it works</summary>${partDetails(p).map(detail=>`<p>${esc(detail)}</p>`).join('')}</details>`:''}<section><div class="explain-label">Its connections · ${connections.length}</div><div class="diagram-connection-list">${connections.map(e=>{const other=e.from===p.id?e.to:e.from;return `<button data-diagram-part="${other}"><span class="diagram-connection-direction">${e.from===p.id?'OUT →':'← IN'}${e.kind==='design'?edgeStatus(e):''}</span><span><strong>${esc(parts[e.from].name)}</strong> ${esc(e.label)} <strong>${esc(parts[e.to].name)}</strong>.</span><small>${esc(partContext(parts[other]))} · select to follow ↗</small></button>`;}).join('')}</div></section><details class="optional-details"><summary>Limits and source</summary><p>${esc(p.limit)}</p><div class="diagram-source">${sourceLink(p)}</div></details><a class="secondary diagram-full-link" href="#${p.layer}/${p.id}">Open the full explanation →</a></div>`;}
   function chooseArea(id){state.area=layers[id]?id:'all';state.selected=null;state.group=null;state.filter='';const input=host.querySelector('#diagram-search');if(input)input.value='';hideResults();history.replaceState(null,'',`#diagram${state.area==='all'?'':'/'+state.area}`);draw();if(groupsFor(state.area).length)host.querySelector('.service-overview h2').focus();else if(state.area==='cloud')host.querySelector('.cloud-overview h2').focus();announce(state.area==='all'?'Whole system view':`Inside ${meta[state.area].title}. ${layers[state.area].parts.length} selectable parts.`);}
   function chooseGroup(id){
