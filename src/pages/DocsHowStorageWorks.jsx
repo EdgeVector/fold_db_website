@@ -240,8 +240,10 @@ export default function DocsHowStorageWorks() {
               <strong>Sync.</strong> A captured personal write also becomes the next cloud-log
               entry for this device, sealed and signed in the same commit. Upload sends those
               bytes; other devices verify the chain and merge by last-writer stamps. Each device
-              merges data into its own local database. Shared databases keep separate signed logs
-              under <code>log-sync/&lt;id&gt;/</code>.
+              merges data into its own local database. Owned shared writes use the same signed spool.
+              Received databases replay publisher entries into a separate replica; member edits
+              are proposals. Owner devices still use shared-history replay under
+              <code> log-sync/&lt;id&gt;/</code>.
             </p>
             <p>
               <strong>Snapshot.</strong> Wait for the current spool to be acknowledged, seal the
@@ -301,11 +303,11 @@ export default function DocsHowStorageWorks() {
           </p>
           <p className="fg-note">
             Disk engine:{' '}
-            <a href="https://github.com/EdgeVector/lastdb/blob/9dd48ee8981c300f3ffb3da8695b33c52f27ddd4/vendor/laststore/README.md">
+            <a href="https://github.com/EdgeVector/lastdb/blob/0c1f848ea7368f0c1ba4294f29d49413f36ed21b/vendor/laststore/README.md">
               laststore README
             </a>
             . Install layout:{' '}
-            <a href="https://github.com/EdgeVector/lastdb/blob/9dd48ee8981c300f3ffb3da8695b33c52f27ddd4/docs/home-format.md">
+            <a href="https://github.com/EdgeVector/lastdb/blob/0c1f848ea7368f0c1ba4294f29d49413f36ed21b/docs/home-format.md">
               home-format.md
             </a>
             .
