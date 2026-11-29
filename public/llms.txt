@@ -20,9 +20,9 @@ Status: alpha. macOS on Apple Silicon only.
 ## Understand LastDB
 
 Interactive system guide: https://thelastdb.com/explore/#diagram
-Explore 150 parts across memory, disk, cloud, sharing, the data model, protection, data lifetime, and services. The 28 November 2026 review includes local lookup keys, shared publisher log segments, optional grant end times, and the remaining shared snapshot and proposal limits.
+Explore 150 parts across memory, disk, cloud, sharing, the data model, protection, data lifetime, and services. The 29 November 2026 review includes commit-time signing for owned shared writes and proposal acceptance, retry-safe database birth, and the remaining shared snapshot and attachment limits.
 Each part explains its purpose, connections, example, and limits.
-It describes source from 28 November 2026, including manifest-based schema installation, offline schema advice, sharing approval, whole-record last-writer-wins, and the remaining delivery and restore limits.
+It describes source from 29 November 2026, including manifest-based schema installation, offline schema advice, sharing approval, whole-record last-writer-wins, and the remaining delivery and restore limits.
 JavaScript enables the diagram. Public design notes: https://thelastdb.com/explore/sources/design-notes.html
 
 ## Install (macOS Apple Silicon)
