@@ -225,7 +225,7 @@ export default function About() {
             <div className="fg-cardx fg-c3">
               <small>03 &middot; SHARING</small>
               <h3>Share on purpose.</h3>
-              <p>A database is shared whole, by invitation. Everyone invited can read it. The publisher grants writing by schema and can revoke it.</p>
+              <p>A database is shared whole. A signed Read, Submit, or Write grant controls access for a set period. Removal stops renewal; access remains while any applicable grant is in force. Read, Submit, and Write all permit reading.</p>
             </div>
             <div className="fg-cardx fg-c4">
               <small>04 &middot; THE CLOUD</small>
@@ -261,11 +261,7 @@ export default function About() {
             <div>
               <dt>Sharing</dt>
               <dd>
-                The recipient exports a contact file with <span className="bold">lastdb share contact</span>.
-                The publisher can check it against a key they already trust with{' '}
-                <span className="bold">lastdb share verify-contact</span>, then writes an invitation that only
-                that recipient can open. A change from another person goes, encrypted, to the publisher&rsquo;s LastDB,
-                which checks it against the sharing rules and the schema before anyone else receives it.
+                The recipient can export a contact file. The publisher can check it against a node key they already trust. The publisher makes an open read link for a whole shareable database, and the recipient registers that link. A link carries the database key but does not grant access. The publisher signs time-limited grants. Member changes go to the publisher as proposals for local review.
               </dd>
             </div>
             <div>

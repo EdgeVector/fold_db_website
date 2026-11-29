@@ -58,9 +58,9 @@ const GROUPS = [
         link: 'Share a database',
       },
       {
-        title: 'Invitations and write access',
+        title: 'Shared databases and access',
         body:
-          'An invitation is encrypted for one recipient. Everyone invited can read the database. The publisher grants writing by schema and can take it away again.',
+          'The publisher shares a whole database with signed Read, Submit, or Write grants. Grants expire after a set period. Removal stops renewal; access remains while any applicable grant is in force. Read, Submit, and Write all permit reading.',
         to: '/#share',
         link: 'The sharing steps',
       },

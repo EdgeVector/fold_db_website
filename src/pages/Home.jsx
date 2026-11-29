@@ -34,16 +34,14 @@ const CODE_WRITE = `curl -s --unix-socket ~/.lastdb/data/folddb.sock \\
     "expected": { "type": "absent" }
   }'`;
 
-// Sharing, as the lastdb CLI does it. Ana publishes a database and invites Ben.
-const CODE_SHARE_CONTACT = `lastdb share contact --out ben.contact`;
+// Sharing, as the current lastdb CLI does it. Ana publishes a database and shares a read link with Ben.
+const CODE_SHARE_CONTACT = `lastdb --data-dir "$HOME/.lastdb" share contact --out ben.contact`;
 
-const CODE_SHARE_INVITE = `lastdb db create family-notes
-lastdb --db family-notes share invite \\
-  --recipient ben.contact --recipient-key "$BEN_KEY" \\
-  --out ben.invite`;
+const CODE_SHARE_LINK = `lastdb db create family-notes
+lastdb share link family-notes`;
 
-const CODE_SHARE_ACCEPT = `lastdb share accept --publisher "$ANA_KEY" \\
-  --name family-notes ben.invite`;
+const CODE_SHARE_ACCEPT = `lastdb share accept --link "$SHARE_LINK" \\
+  --name family-notes`;
 
 const CODE_PUBLISH = `lastdb app publish --manifest manifest.json`;
 
@@ -410,8 +408,8 @@ export default function Home() {
             <li>
               <span className="fg-num">02</span>
               <div>
-                <h3>They invite people, and choose who can write.</h3>
-                <p>An invitation is encrypted for one recipient. Everyone invited can read the database. The publisher grants writing by schema, and can take access away again.</p>
+                <h3>They share a database, and choose who can take part.</h3>
+                <p>The publisher shares a whole database with a signed Read, Submit, or Write grant. Grants last for a set period. Renewal can continue to a stated end time; removal stops renewal, and access remains while any applicable grant is in force.</p>
               </div>
             </li>
             <li>
@@ -424,21 +422,21 @@ export default function Home() {
           </ol>
           <div className="fg-code-stack">
             <div className="fg-code">
-              <div className="fg-code-head">Ben exports a contact file <span>and sends it to Ana</span></div>
+              <div className="fg-code-head">Optional: Ben exports a contact file <span>and sends it to Ana</span></div>
               <pre>{CODE_SHARE_CONTACT}</pre>
             </div>
             <div className="fg-code">
-              <div className="fg-code-head">Ana creates a database and invites Ben</div>
-              <pre>{CODE_SHARE_INVITE}</pre>
+              <div className="fg-code-head">Ana creates a database and makes a read link</div>
+              <pre>{CODE_SHARE_LINK}</pre>
             </div>
             <div className="fg-code">
-              <div className="fg-code-head">Ben accepts <span>the database appears on his Mac and stays in step</span></div>
+              <div className="fg-code-head">Ben accepts the link <span>the database appears on his Mac</span></div>
               <pre>{CODE_SHARE_ACCEPT}</pre>
             </div>
           </div>
           <p className="fg-note">
             Ana and Ben give each other their public keys over a channel they already trust.
-            Your app then sends the same declare, write, and read requests, addressed to the shared database.
+            The link carries the database key. An active signed grant is also required for relay access; Read, Submit, and Write all permit reading. Your app sends requests to the shared database. Member changes are proposals for the publisher to decide.
             The cloud in between stores and passes along encrypted bytes. It is not a peer-to-peer network or a blockchain.
           </p>
         </div>

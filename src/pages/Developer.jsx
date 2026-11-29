@@ -289,7 +289,7 @@ lastdb get-keys notes/note --key-hash work --key-name by_tag`}</Code>
       <section className="fg-section" id="share">
         <div className="fg-rail">
           08 &middot; Share a database
-          <p>Steps 8 and 9 are for many people. Shown with the lastdb command line.</p>
+          <p>Step 8 shows the open-link flow and optional contact verification. Apps use the databases API for signed grants.</p>
         </div>
         <div className="fg-body">
           <h2>Share a database.</h2>
@@ -298,26 +298,26 @@ lastdb get-keys notes/note --key-hash work --key-name by_tag`}</Code>
 
         <div className="fg-code-stack">
           <div>
-            <Code head="1. The recipient exports a contact file">{`lastdb share contact --out ben.contact`}</Code>
-            <p className="fg-note">The recipient sends this file to the publisher. Each side also gives the other their public key over a channel they already trust.</p>
+            <Code head="Optional: the recipient exports a contact file">{`lastdb --data-dir "$HOME/.lastdb" share contact --out ben.contact`}</Code>
+            <p className="fg-note">The recipient can send this file to the publisher. It is optional for an open link. Each side gives the other their public key over a channel they already trust.</p>
           </div>
           <div>
-            <Code head="2. The publisher creates a database and invites">{`lastdb db create family-notes
-lastdb --db family-notes share invite \\
-  --recipient ben.contact --recipient-key "$BEN_KEY" \\
-  --out ben.invite`}</Code>
-            <p className="fg-note">The invitation is encrypted for that one recipient. The read permission in it lasts 24 hours unless you pass <code>--expires-in-hours</code>.</p>
+            <Code head="Optional: the publisher verifies the contact">{`lastdb --data-dir "$HOME/.lastdb" share verify-contact ben.contact --recipient-key "$BEN_KEY"`}</Code>
+            <p className="fg-note">This checks the contact file against a recipient key the publisher trusts independently.</p>
+            <Code head="1. The publisher creates a database and makes a read link">{`lastdb db create family-notes
+lastdb share link family-notes`}</Code>
+            <p className="fg-note">The link carries the database key. It does not grant relay access; the publisher must also sign an active grant for the recipient. Read, Submit, and Write all permit reading.</p>
           </div>
           <div>
-            <Code head="3. The recipient accepts">{`lastdb share accept --publisher "$ANA_KEY" \\
-  --name family-notes ben.invite`}</Code>
-            <p className="fg-note">The database appears on the recipient&rsquo;s node and stays in step with the publisher&rsquo;s.</p>
+            <Code head="2. The recipient accepts the link">{`lastdb share accept --link "$SHARE_LINK" \\
+  --name family-notes`}</Code>
+            <p className="fg-note">The link registers a received database. The receiver can read while any applicable signed grant remains in force. Read, Submit, and Write all permit reading.</p>
           </div>
         </div>
           <h3 style={{ marginTop: 36 }}>Who can write</h3>
           <div className="fg-two">
-            <p>Everyone invited can read the whole database. The publisher grants writing with <code>lastdb share contributors grant</code> and removes it with <code>lastdb share contributors revoke</code>.</p>
-            <p>A change from another person goes, encrypted, to the publisher&rsquo;s node. That node checks the change against the sharing rules and the schema. It publishes the changes that pass and drops the ones that fail. Your app does not enforce this, so a modified copy of your app cannot get around it.</p>
+            <p>Grants apply to the whole database. Read permits reading. Submit can propose creates and changes to records the member created. Write can propose changes to any record. The publisher sends a signed grant through <code>POST /v1/x/databases</code> with action <code>grant</code>; it can set <code>until_ms</code>, <code>period_ms</code>, and <code>renew_until_ms</code>. A new grant lasts 24 hours by default, up to 366 days. The <code>remove_member</code> action stops renewal. It does not shorten existing grants; access remains while any applicable grant is in force.</p>
+            <p>A member cannot write directly to a received database. Submit and Write members send proposals to the publisher. The publisher checks the grant cited at the proposal&rsquo;s signed order and checks the expected record state before it accepts a proposal. A modified app cannot turn a proposal into a direct write.</p>
           </div>
           <p className="fg-note">The cloud between the nodes is a central service. It stores and passes along encrypted bytes that it cannot read. It is not a peer-to-peer network.</p>
         </div>

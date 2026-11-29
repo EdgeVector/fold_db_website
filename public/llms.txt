@@ -4,7 +4,7 @@
 >
 > LastDB is one local daemon on each person's Mac (a node), reached over a Unix
 > socket. Apps read and write it by key. A person can share a whole database
-> with other people by invitation; the cloud in between carries end-to-end
+> with other people by open read link and signed grants; the cloud carries end-to-end
 > encrypted bytes and cannot read them. All app code runs on the users' machines.
 > Starter apps install from the App Registry: Brain and LastSecrets. You can
 > write your own app on the same socket and publish it to the registry.
@@ -20,7 +20,7 @@ Status: alpha. macOS on Apple Silicon only.
 ## Understand LastDB
 
 Interactive system guide: https://thelastdb.com/explore/#diagram
-Explore 149 parts across memory, disk, cloud, sharing, the data model, protection, data lifetime, and services. The 29 November 2026 review includes proposal-only member changes and received replicas with separate last-writer-wins decisions for fields and attachments. It distinguishes the remaining owner-device recovery limits and the mismatch between node and relay grant rules.
+Explore 150 parts across memory, disk, cloud, sharing, the data model, protection, data lifetime, and services. Reviewed LastDB revision: `a82c07324cc6335810c5162fe412a7b423c70f7a` (389 commits after `c70e6fdc`; this update reviews 11 after `0c1f848e`; 498 connections). The 29 November 2026 review includes proposal-only member changes and received replicas with separate last-writer-wins decisions for fields and attachments. It distinguishes the remaining owner-device recovery limits and explains additive, expiring grants and owner-device renewal.
 Each part explains its purpose, connections, example, and limits.
 It describes source from 29 November 2026, including manifest-based schema installation, offline schema advice, sharing approval, whole-record last-writer-wins, and the remaining delivery and restore limits.
 JavaScript enables the diagram. Public design notes: https://thelastdb.com/explore/sources/design-notes.html
@@ -191,30 +191,37 @@ https://thelastdb.com/developer
 A node holds several named databases. One person, the publisher, shares a whole
 database with other people. Data for a different audience goes in a different database.
 
-The recipient exports a contact file and sends it to the publisher:
+Optional: the recipient can export a contact file for identity verification. Creating an open link does not require this step:
 
 ```bash
 lastdb share contact --out ben.contact
 ```
 
-The publisher creates a database and writes an invitation that only that recipient can open.
-Each side gets the other's public key over a channel they already trust.
+The publisher creates a shareable database and makes an open read link. The link is not
+sealed to a recipient, so share it only through a channel the recipient trusts. People can
+wrap it in a consent code.
 
 ```bash
 lastdb db create family-notes
-lastdb --db family-notes share invite --recipient ben.contact --recipient-key "$BEN_KEY" --out ben.invite
+lastdb share link family-notes
 ```
 
-The recipient accepts. The database then appears on their node and stays in step.
+The recipient accepts the link. This registers a separate received database on their node.
 
 ```bash
-lastdb share accept --publisher "$ANA_KEY" --name family-notes ben.invite
+lastdb share accept --link "$OPEN_LINK" --name family-notes
 ```
 
-Everyone invited can read the database. The publisher grants writing with
-`lastdb share contributors grant` and removes it with `lastdb share contributors revoke`.
-A change from another person goes, encrypted, to the publisher's node. That node checks it
-against the sharing rules and the schema before anyone else receives it.
+The link carries the database key, but grants no relay access. Reading and proposal rights come from publisher-signed
+grants through the `databases` app API extension; the old `share contributors` commands
+do not exist. A grant names a role (`read`, `submit`, or `write`) and an expiry. Grants add:
+the strongest role among a person's unexpired grants applies. Owner devices can renew a
+grant while its `renew_until_ms` remains ahead. `remove_member` stops renewal; access lasts
+while any applicable grant remains unexpired. The owner signs accepted record changes. A received
+replica checks signed entries and stores replay progress with changes. Owner stores now keep
+cited grant and decision rows with native spool commits, while their publisher-history
+materialization remains in place. Shared databases do not yet use personal snapshots or
+automatic reclaim.
 The cloud is a central service that stores and passes along encrypted bytes. It is not peer-to-peer.
 
 ## Publish an app
