@@ -113,80 +113,34 @@ GitHub `EdgeVector/fold_db_website` is the source of truth and the merge gate
 
 ## Interactive guide
 
-`public/explore/` contains the standalone interactive guide. Its reviewed LastDB
-revision, date, and cumulative commit count live in `public/explore/content.js`.
-The [source notes](public/explore/sources/design-notes.html) describe the review
-scope, current implementation limits, and revision-specific live evidence.
+`public/explore/` is a standalone guide with Layers as its default view. Start
+with Apps, LastDB, and ExeMem, then open one sublayer or part at a time. Each
+layer begins with inputs, outputs, and guarantees. Shared contracts link the
+responsibilities of participating layers to one definition. Guided stories
+optionally follow a save, read, shared proposal, or recovery one step at a time.
 
-The guide covers the data model, memory, disk, deletion, cloud, sharing,
-protection, and related services. Format 15 keeps complete records and explicit
-keys. A local write reaches disk before memory publication and acknowledgement.
-Cloud activation and backup progress are separate from local write success.
+The source-reviewed part descriptions, revision, date, and cumulative review
+count live in `content.js`. `layers.js` assigns each part to one place in the
+hierarchy and defines the shared contracts. `stories.js` holds learning paths;
+`views.js` renders them and `app.js` owns hash navigation and search. The
+[source notes](public/explore/sources/design-notes.html) record review scope,
+implementation limits, and revision-specific operational evidence.
 
-The new cloud protocol uses signed device streams, database-wide read/submit/write
-grants, local entry validation, and whole-record last-writer-wins. People manages
-contacts, circles, consent codes, and owner-reviewed access requests.
+Keep contracts tied to implemented behavior. LastDB owns record semantics,
+local storage, proposal decisions, and recovery retention. ExeMem routes
+encrypted data and checks service eligibility. Local acknowledgement, relay
+storage, and acceptance on another device are separate results. Each part
+retains its example, limits, pinned source link, and connected parts.
 
-Received shares pull publisher and member streams. The worker publishes all
-declared schemas in an open owned shareable store after its birth is signed,
-including empty schemas. A ready listing means the birth is held, not that all
-records arrived.
+Link to `/explore/#diagram` with a normal anchor, not a React router link.
+Layer URLs are `#diagram/<layer>`, parts use `#part/<id>`, and shared contracts
+use `#contracts/<id>/<origin-layer>`. Stories use `#stories/<id>/<step>`.
+Old chapter and diagram part URLs resolve to the current part, including
+retired part aliases. Search includes layers, contracts, and all detailed
+parts. It never connects to LastDB or stores database data.
 
-Every member changes a received database through proposals. `/v1/write` is
-refused for every member. The publisher checks current roles and expected
-history entries, then signs acceptance or a not-accepted decision. Submit
-members may create records and change ones they created. Write members may
-propose changes to any record. Role reductions do not undo incorporated records;
-the former cutoff-based undo is removed.
-
-Authored and accepted received entries are saved separately and replayed after
-restart. Each log has a 16 MiB limit. An upload cursor tracks confirmed authored
-entries; batches of 32 drain until caught up. Receive cursors and pending
-dependencies are not saved. LASTDB_RELAY_URL overrides the ExeMem address in
-saved credentials.
-
-Local record commits and signed log appends remain separate. A signing failure
-attempts to restore history state at the affected keys. Already signed changes
-remain; repair can itself fail. Read before retrying an uncertain result.
-
-Hash and hash-range records carry JSON fields and winning authorship. Local
-proposal revisions translate into history entry IDs. History separately retains
-the earliest writer for Submit-role ownership checks. Alternate addresses,
-arbitrary metadata, attachments, bundles, and discovery of every publisher
-device remain limited. The limited restore adapter has no snapshot fallback.
-The old per-schema approval settings remain removed. Source support does not
-establish a product deployment or primary upgrade.
-
-The Disk overview has four steps and expandable details. Apps & services opens
-with six groups; Share has three. One selected part shows a few direct connections,
-while its explanation retains the complete list. Part counts come from the guide
-content, and retired part URLs remain aliases where an explanation replaces them.
-
-Use a normal anchor to `/explore/#diagram`. The guide owns its hash routes
-and does not use the React router. Vite copies these public assets into the
-website output. The explicit Vercel routes preserve direct entry with or
-without the final slash. Asset paths are absolute under `/explore/`.
-
-The public copy replaces local owner notes with a public design summary.
-It excludes local database measurements, internal agent instructions, Sites
-identity, and deployment receipts. The source date remains visible; publication
-does not imply a new architecture review or enabled cloud delivery.
-
-For changes, update the source files here and use the normal PR build gate.
-Check the diagram and a selected part in the browser at desktop and mobile sizes.
-Keep raw browser output outside this repository.
-
-The disk diagram opens with four write steps and expandable groups for reads,
-large files, space management, and backup/setup. All 25 disk explanations remain
-available through these groups, search, and direct links. Part selection shows
-only that part and up to six neighbors; the explanation retains every named
-connection. Other area overviews reveal connections only after selection.
-
-Apps & services opens with six responsibility groups instead of a single large grid:
-local requests, schema definitions, app installation, app publishing, search and
-change feeds, and cloud access/sharing. Open a group to see its parts. A selected
-part keeps the focused connection view; clearing it returns to its group. The
-breadcrumb returns to the six-group overview. Search and existing part URLs
-select the owning group automatically; group URLs use
-`#diagram/services/group/<group-id>`. Groups organize navigation and do not add
-system parts or imply that every contained path is enabled.
+Vite copies these public assets into the site output. `/site.css` owns colour
+and typography tokens; the guide stylesheet contains layout. Use the existing
+GitHub Actions production build. Check layer navigation, shared contracts,
+stories, search, old links, source links, and browser history at desktop and
+phone widths. Keep raw browser output outside Git.

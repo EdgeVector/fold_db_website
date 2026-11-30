@@ -4,35 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fbfaf7">
-  <meta name="description" content="Look inside a LastDB node, one part at a time. Follow data through memory, disk, cloud, and sharing, with clear explanations of what each part does and why.">
+  <meta name="description" content="Explore Apps, LastDB, and ExeMem one layer at a time. See each layer’s inputs, outputs, and shared contracts, or follow a guided story.">
   <link rel="canonical" href="https://thelastdb.com/explore/">
   <link rel="icon" href="/favicon.png">
-  <meta property="og:title" content="Inside LastDB — an interactive guide">
-  <meta property="og:description" content="Explore the whole system. Zoom into memory, disk, cloud, and sharing. Select a part to learn what it does and why.">
+  <meta property="og:title" content="Inside LastDB — layers and contracts">
+  <meta property="og:description" content="Start with three layers. Look inside one at a time, follow their shared contracts, or learn through a guided story.">
   <meta property="og:url" content="https://thelastdb.com/explore/">
   <meta property="og:type" content="website">
-  <title>Inside LastDB — an interactive guide</title>
+  <title>Inside LastDB — layers and contracts</title>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/explore/style.css">
-  <link rel="stylesheet" href="/explore/diagram.css">
   <script defer src="/explore/content.js"></script>
-  <script defer src="/explore/diagram.js"></script>
+  <script defer src="/explore/layers.js"></script>
+  <script defer src="/explore/stories.js"></script>
+  <script defer src="/explore/views.js"></script>
   <script defer src="/explore/app.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the guide</a>
-  <aside class="sidebar">
-    <a class="brand" href="#overview" aria-label="Inside LastDB home"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span><span>LastDB<span class="brand-sub">An inside view</span></span></a>
-    <button class="search-launch" data-action="search"><span>Find a part or a word</span><kbd>⌘ K</kbd></button>
-    <div class="nav-label">THE GUIDE</div>
-    <nav id="nav" aria-label="Guide chapters"></nav>
-    <div class="sidebar-bottom"><div class="progress-label"><span>Your progress</span><span id="progress-text">0 / 8 areas</span></div><div class="progress-track"><i id="progress-fill"></i></div><p>Explore at your own pace.<br>Each part explains the next.</p><button class="text-button" data-action="sources">About this guide ↗</button></div>
-  </aside>
-  <div class="workspace">
-    <header class="topbar"><a class="website-return" href="/">← LastDB website</a><span id="breadcrumb">System diagram</span><span class="edition"><i></i> Source review · 30 Nov 2026</span><button class="mobile-search" data-action="search" aria-label="Search the guide">⌕</button></header>
-    <main id="main" tabindex="-1"><h1>Inside LastDB</h1><p>Each person runs one LastDB on their own Mac, called a node. Explore its memory, disk, cloud, and sharing. Select a part to see what it does and why.</p><p>The guide covers 150 parts and the connections between them. The source review dates from 30 November 2026.</p><noscript><p>Enable JavaScript to use the interactive diagram.</p><p><a href="/explore/sources/design-notes.html#field-reuse">Read the data model</a> · <a href="/explore/sources/design-notes.html">Read the source notes</a> · <a href="/docs">LastDB documentation</a></p></noscript></main>
-    <footer>Inside LastDB <span>Illustrative examples · No connection to your database</span><button class="text-button" data-action="sources">Sources &amp; limits ↗</button></footer>
+  <header class="site-header">
+    <a class="brand" href="#diagram"><strong>LastDB</strong><span>An inside view</span></a>
+    <a class="website-return" href="/">← Website</a>
+  </header>
+  <div class="guide-shell">
+    <nav class="guide-nav" aria-label="Guide views">
+      <a id="nav-layers" href="#diagram">Layers</a>
+      <a id="nav-stories" href="#stories">Guided stories</a>
+      <button type="button" data-action="search" aria-label="Search layers, contracts, and parts">Search <kbd>⌘ K</kbd></button>
+    </nav>
+    <main id="main" tabindex="-1">
+      <h1>One system. Three layers.</h1>
+      <p>Apps ask for data. LastDB saves and checks it. ExeMem carries encrypted data between devices.</p>
+      <p>Open a layer to see its contract, then look inside. Guided stories show one request at a time.</p>
+      <noscript><p>Enable JavaScript to explore the layers.</p><p><a href="/explore/sources/design-notes.html">Read the source notes</a> · <a href="/docs">LastDB documentation</a></p></noscript>
+    </main>
+    <footer><span>Illustrative guide · No connection to your database</span><a id="source-review" href="#sources">Sources &amp; limits</a></footer>
   </div>
-  <dialog id="search-dialog" aria-labelledby="search-heading"><div class="dialog-head"><h2 id="search-heading">Find your way</h2><button class="icon-button" data-action="close-search" aria-label="Close search">×</button></div><label class="sr-only" for="search-input">Search parts and definitions</label><input id="search-input" type="search" placeholder="Try “alternate”, “flush”, or “cloud”…" autocomplete="off"><div id="search-results"></div></dialog>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <dialog id="search-dialog" aria-labelledby="search-heading">
+    <div class="dialog-head"><h2 id="search-heading">Find a layer, contract, or part</h2><button type="button" data-action="close-search" aria-label="Close search">×</button></div>
+    <label class="sr-only" for="search-input">Search the guide</label>
+    <input id="search-input" type="search" placeholder="Try “ack”, “memory”, or “sharing”…" autocomplete="off">
+    <p id="search-status" class="search-count" role="status" aria-live="polite"></p>
+    <div id="search-results"></div>
+  </dialog>
 </body>
 </html>

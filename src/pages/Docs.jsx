@@ -292,11 +292,11 @@ export default function Docs() {
             <div className="fg-cardx fg-c1">
               <small>EXPLORE</small>
               <h3><a href="/explore/#diagram">Interactive system guide</a></h3>
-              <p>150 parts. Select a part to see its purpose, its connections, and its limits. Reviewed against source from 30 November 2026.</p>
+              <p>Start with Apps, LastDB, and ExeMem. Open one layer at a time to see its inputs, outputs, and shared contracts. Reviewed against source from 30 November 2026.</p>
             </div>
           </div>
           <p className="fg-lede" style={{ marginTop: 28 }}>
-            Follow a write through memory and disk, explore personal and shared cloud recovery, or see how shared changes are encrypted and approved locally. The guide separates local acknowledgement from relay storage, and verified snapshots from later cleanup. It also explains startup catch-up, preserved unsent changes, shared grant checks, and status when replay is incomplete.
+            Follow an optional guided story about saving, reading, sharing, or recovery. Each layer explains its responsibilities and links to the contracts it shares with other layers. All 150 detailed parts remain available through the hierarchy and search, with examples, limits, and source links.
           </p>
           <p className="fg-more"><a href="/explore/#diagram">Open the interactive guide &rarr;</a></p>
         </div>
