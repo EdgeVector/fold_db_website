@@ -236,6 +236,10 @@ window.GUIDE_LAYERS = {
         {
           "to": "apps",
           "text": "The requested result or a refusal."
+        },
+        {
+          "to": "sharing",
+          "text": "A member change for local rule checking before proposal submission."
         }
       ],
       "guarantees": [
@@ -245,7 +249,8 @@ window.GUIDE_LAYERS = {
       "contracts": [
         "keyed-data",
         "app-access",
-        "local-ack"
+        "local-ack",
+        "publisher-sharing"
       ],
       "how": [
         "Check app identity, schema grant, and request shape.",
@@ -431,7 +436,8 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "A conditional mutation must match the expected record state.",
-        "Retention cannot retire files still needed by accepted records or recovery."
+        "Retention cannot retire files still needed by accepted records or recovery.",
+        "Expiry visits each open database where this node may write directly. Received replicas replay the publisher’s deletions."
       ],
       "contracts": [
         "keyed-data",
@@ -1048,6 +1054,10 @@ window.GUIDE_LAYERS = {
         {
           "from": "signed-streams",
           "text": "Signed grants, owner entries, and member proposals."
+        },
+        {
+          "from": "interface",
+          "text": "A requested member change and the record state it expects."
         }
       ],
       "outputs": [
@@ -1062,7 +1072,8 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "Only the publisher signs a shared change that counts as committed.",
-        "Proposal authorization uses the role in force at the proposal's signed order value."
+        "Proposal authorization uses the role in force at the proposal's signed order value.",
+        "The member checks the same record rule before signing; a local pass is not publisher acceptance."
       ],
       "contracts": [
         "publisher-sharing",
@@ -1070,9 +1081,9 @@ window.GUIDE_LAYERS = {
         "recovery-cleanup"
       ],
       "how": [
-        "Read the grant that applies at the proposal order.",
-        "Check Submit or Write authority and expected record state.",
-        "Have the publisher sign an acceptance or decline."
+        "Check the member’s current role, record creator, and expected state on its local replica.",
+        "Sign and queue only a proposal that passes; return a reason for a local refusal.",
+        "Have the publisher check its own current record and the role at the proposal’s signed order, then sign a decision."
       ]
     },
     {
@@ -1413,7 +1424,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "layer": "sharing",
-          "role": "Check signed roles, expected record state, and Submit creator rules; the publisher signs the decision."
+          "role": "Run the same record rule on the member’s replica before submission and on the publisher before its decision."
         },
         {
           "layer": "relay",
@@ -1426,18 +1437,18 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "Read permits reading but not proposing; active Submit and Write roles permit proposals.",
-        "The publisher checks the role in force at the proposal's signed order and the record state the proposal expects.",
+        "The member checks creator and expected-state rules before signing. The publisher checks again against its own record and the role at the proposal’s signed order.",
         "Submit is limited to creating records and changing records created by that member; Write may propose changes to any record.",
         "Only the publisher signs an accepted shared change that counts as committed."
       ],
       "limits": [
-        "A member proposal is not a committed record change.",
+        "A local refusal signs and queues nothing. Passing locally still leaves a proposal pending; the publisher’s record may have changed.",
         "The node and relays require an active Submit or Write grant for proposal submission. The publisher separately checks the role at the proposal’s signed order.",
         "Member proposals cannot carry attachments. Expiring a grant does not erase data already downloaded."
       ],
       "how": [
         "The publisher signs database-wide grants for Read, Submit, or Write roles.",
-        "A member with an active Submit or Write role signs and submits a proposal.",
+        "The member checks its role, the record’s creator, and expected state locally. Only a passing change is signed and submitted.",
         "The publisher checks the role at the proposal order, the expected record state, and the Submit creator rule.",
         "The publisher signs an accepted change or a decline entry; LastDB then reports the proposal outcome."
       ],
