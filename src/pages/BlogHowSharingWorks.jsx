@@ -141,7 +141,7 @@ export default function BlogHowSharingWorks() {
       </p>
 
       <h1 className="tagline">How Sharing Works: A Log You Write and a Shadow Log They Write</h1>
-        <p className="fg-note">Implementation update · 30 November 2026: this article preserves the earlier two-log design. The current path uses signed grants, owner-side proposal decisions, and received database replicas. Personal and shared databases now use one sync engine, including owner snapshots, cleanup, fresh-device restore, and startup catch-up. The former publisher-history cache is removed. Startup catch-up preserves a synced database’s own signed stream and unsent changes while installing a newer owner snapshot. A clean restart briefly interrupts socket access. Inconsistent stream state blocks replacement. <a href="/explore/#share">Read the current guide and limits.</a></p>
+        <p className="fg-note">Implementation update · 30 November 2026: this article preserves the earlier two-log design. The current path uses signed grants, owner-side proposal decisions, and received database replicas. Personal and shared databases now use one sync engine, including owner snapshots, cleanup, fresh-device restore, and startup catch-up. The former publisher-history cache is removed. Startup catch-up keeps signed streams and unsent changes while replacing the store. It normally reopens stores in the same process. A running node still restarts to begin catch-up. Status explains paused replay; inconsistent streams block replacement. <a href="/explore/#share">Read the current guide and limits.</a></p>
 
       <p className="post-meta dim">2026-11-18</p>
 
