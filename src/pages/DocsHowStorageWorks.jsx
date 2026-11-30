@@ -252,9 +252,11 @@ export default function DocsHowStorageWorks() {
               acknowledged, seals the commit log, and captures the store files. Upload those files and publish a signed
               snapshot entry. New writes can continue after capture. Ask the relay to trim what
               the snapshot covers. Restore installs those files and resumes streams after the
-              named heads. Shared owners use the same snapshot and cleanup path. A shared device that
-              already signed entries cannot replace its store in place after falling behind
-              trimmed history; it must open the database in a new home.
+              named heads. Shared owners use the same snapshot and cleanup path. When a synced
+              database falls behind trimmed history, startup can install the newest owner snapshot
+              while preserving this device’s signed stream and unsent changes. A clean restart
+              replaces the store before requests resume. Inconsistent stream state refuses the
+              replacement; there is no older-snapshot fallback.
             </p>
           </div>
         </div>
