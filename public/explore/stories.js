@@ -1,13 +1,13 @@
 /* Learning paths. Detailed limits and pinned sources stay in GUIDE parts. */
 window.GUIDE_STORIES = [
   {
-    id: 'save', title: 'Save a change', summary: 'From an app request to local success, then cloud delivery.',
+    id: 'save', title: 'Save a change', summary: 'Follow a directly permitted write to local success, then cloud delivery.',
     steps: [
       { layer: 'apps', title: 'Ask for a complete change',
         text: 'A photo app reads a record and its revision. It sends the edited record, its explicit addresses, and the revision it expects.',
         why: 'The revision prevents an old edit from silently replacing newer data.', part: 'conditions' },
       { layer: 'engine', title: 'Check the record rules',
-        text: 'LastDB checks permission, the schema, and the expected revision. A replacement supplies all payload fields and alternate addresses to keep.',
+        text: 'This story follows a node allowed to write directly. LastDB checks the schema and expected revision. A member write instead follows the proposal story.',
         why: 'An invalid or stale change must fail before it becomes the current record.', part: 'app-api' },
       { layer: 'disk', title: 'Commit the prepared change',
         text: 'Storage writes the complete change in order. Prepared writes are private until the disk commit finishes. New attachment bytes are saved before the record points to them.',
@@ -44,7 +44,7 @@ window.GUIDE_STORIES = [
         text: 'The publisher grants time-limited Read, Submit, or Write access to a database. People helps the owner manage contacts and access requests.',
         why: 'The app makes permissions understandable; signed grants establish them.', part: 'named-members' },
       { layer: 'sync', title: 'Check before sending',
-        text: 'The member’s LastDB checks its role, the record’s creator, and the expected state against its local replica. A refusal queues nothing. A passing change becomes a proposal, without attachments.',
+        text: 'The same write call checks this node’s permissions. For a member, LastDB checks its role, the creator, and expected state locally. A passing request queues one file-free proposal and returns pending.',
         why: 'A change that already fails the record rule can be refused without waiting for the publisher.', part: 'record-change' },
       { layer: 'engine', title: 'Let the publisher check it',
         text: 'The publisher’s LastDB runs the same record rule against its own record and the signed role. A concurrent change can still cause refusal. Only its signed acceptance makes the change count.',

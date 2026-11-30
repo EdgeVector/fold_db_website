@@ -235,7 +235,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "to": "apps",
-          "text": "The requested result or a refusal."
+          "text": "Read results, an applied write, a pending proposal, or a refusal."
         },
         {
           "to": "sharing",
@@ -244,7 +244,8 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "Normal reads use declared keys or ranges. A separate keys-only listing returns primary keys; field-value filtering is not supported.",
-        "A grant limits app access to declared schemas and operations."
+        "A grant limits app access to declared schemas and operations.",
+        "A write returns applied for a local record commit, pending for a queued proposal, or an error. These outcomes have different meanings."
       ],
       "contracts": [
         "keyed-data",
@@ -254,7 +255,7 @@ window.GUIDE_LAYERS = {
       ],
       "how": [
         "Check app identity, schema grant, and request shape.",
-        "Resolve the declared key and pass the request to engine rules.",
+        "Select the database. Read its local store, or use the node’s permissions to choose a direct write, a proposal, or a refusal.",
         "Return the result only after its required operation completes."
       ]
     },
@@ -383,7 +384,8 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "Alternate keys address records in the same schema.",
-        "A schema key listing can return the schema's primary keys page by page."
+        "A schema key listing can return the schema's primary keys page by page.",
+        "Native alternate addresses are supplied by the app. Separate local lookup keys derive addresses from fields on this device."
       ],
       "contracts": [
         "keyed-data"
@@ -1310,7 +1312,8 @@ window.GUIDE_LAYERS = {
       ],
       "limits": [
         "There is no arbitrary field-value scan.",
-        "A paged schema key listing returns keys, not full records."
+        "A paged schema key listing returns keys, not full records.",
+        "Native alternate entries can be checked and rebuilt from stored record addresses. Repair does not add missing addresses to records or change schema key definitions."
       ],
       "how": [
         "Declare a schema and its keys.",
@@ -1326,13 +1329,14 @@ window.GUIDE_LAYERS = {
         "record",
         "record-value",
         "field-reuse",
-        "query-replies"
+        "query-replies",
+        "alternate-entries"
       ]
     },
     {
       "id": "local-ack",
       "title": "Local write acknowledgement",
-      "summary": "The local success response follows commit to disk and publication to memory.",
+      "summary": "An applied write follows a record commit to disk and publication to memory.",
       "participants": [
         {
           "layer": "interface",
@@ -1355,6 +1359,7 @@ window.GUIDE_LAYERS = {
         "A local ack means LastDB completed its disk commit path before success."
       ],
       "limits": [
+        "A pending proposal receipt does not mean that a record changed. Follow its publisher decision separately.",
         "An ack is not a cloud receipt.",
         "On macOS, a power cut can lose recent writes still held in the drive cache."
       ],
@@ -1369,7 +1374,9 @@ window.GUIDE_LAYERS = {
         "disk-root",
         "core-state",
         "accepted-stream",
-        "local-sync-stamp"
+        "local-sync-stamp",
+        "app-api",
+        "submission-status"
       ]
     },
     {
@@ -1423,6 +1430,10 @@ window.GUIDE_LAYERS = {
           "role": "Request a change and show whether it is pending, accepted, or refused."
         },
         {
+          "layer": "interface",
+          "role": "Use the node’s permissions to route the same write call to a direct commit, a proposal, or a refusal."
+        },
+        {
           "layer": "sharing",
           "role": "Run the same record rule on the member’s replica before submission and on the publisher before its decision."
         },
@@ -1448,7 +1459,7 @@ window.GUIDE_LAYERS = {
       ],
       "how": [
         "The publisher signs database-wide grants for Read, Submit, or Write roles.",
-        "The member checks its role, the record’s creator, and expected state locally. Only a passing change is signed and submitted.",
+        "A permitted member write checks the creator and expected state locally, then queues one proposal. The API returns pending, not an applied record.",
         "The publisher checks the role at the proposal order, the expected record state, and the Submit creator rule.",
         "The publisher signs an accepted change or a decline entry; LastDB then reports the proposal outcome."
       ],
@@ -1460,7 +1471,9 @@ window.GUIDE_LAYERS = {
         "member-publish",
         "unified-mutation-log",
         "grant-renewal",
-        "local-approval"
+        "local-approval",
+        "app-api",
+        "app-databases"
       ]
     },
     {
