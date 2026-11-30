@@ -307,11 +307,11 @@ export default function DocsHowStorageWorks() {
           </p>
           <p className="fg-note">
             Disk engine:{' '}
-            <a href="https://github.com/EdgeVector/lastdb/blob/17be0e443f4b0a61d00ae91160a8a6de55816822/vendor/laststore/README.md">
+            <a href="https://github.com/EdgeVector/lastdb/blob/5ad4cc75f4eb6c41cba0e9e7ff5805fd2d1c985c/vendor/laststore/README.md">
               laststore README
             </a>
             . Install layout:{' '}
-            <a href="https://github.com/EdgeVector/lastdb/blob/17be0e443f4b0a61d00ae91160a8a6de55816822/docs/home-format.md">
+            <a href="https://github.com/EdgeVector/lastdb/blob/5ad4cc75f4eb6c41cba0e9e7ff5805fd2d1c985c/docs/home-format.md">
               home-format.md
             </a>
             .
