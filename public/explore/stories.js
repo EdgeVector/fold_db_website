@@ -33,7 +33,7 @@ window.GUIDE_STORIES = [
         text: 'The read captures matching memory and disk state. It reuses a warm record when available; otherwise it fetches the missing key from that storage view.',
         why: 'A concurrent write must not make one read combine mismatched states.', part: 'core-state' },
       { layer: 'disk', title: 'Return the record or confirmed absence',
-        text: 'Storage checks committed logged values and run files. LastDB returns the whole record, or reports that the key is absent in the local view. It does not fetch a missing record from the cloud on demand.',
+        text: 'On a cache miss, storage checks committed logged values and run files. LastDB returns the whole record, or reports that the key is absent in the local view. It does not fetch a missing record from the cloud on demand.',
         why: 'Background sync and local keyed reads have separate jobs.', part: 'query-replies' }
     ]
   },
