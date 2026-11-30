@@ -10,6 +10,14 @@
     { "source": "/using", "destination": "/start", "permanent": true }
   ],
   "rewrites": [
+    {
+      "source": "/api/registry/lists/stable/api/:file",
+      "destination": "https://lastdb-app-registry-prod-152335099025.s3.us-east-1.amazonaws.com/v1/lists/stable/api/:file"
+    },
+    {
+      "source": "/api/registry/lists/next/api/:file",
+      "destination": "https://lastdb-app-registry-prod-152335099025.s3.us-east-1.amazonaws.com/v1/lists/next/api/:file"
+    },
     { "source": "/explore", "destination": "/explore/index.html" },
     { "source": "/explore/", "destination": "/explore/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }

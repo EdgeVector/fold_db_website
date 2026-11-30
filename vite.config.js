@@ -18,7 +18,16 @@ export default defineConfig({
     },
   ],
   base: '/',
-  server: { port: 5175 },
+  server: {
+    port: 5175,
+    proxy: {
+      '/api/registry/lists': {
+        target: 'https://lastdb-app-registry-prod-152335099025.s3.us-east-1.amazonaws.com',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api\/registry\/lists/, '/v1/lists'),
+      },
+    },
+  },
   // react-helmet-async is CJS; force Vite to bundle it for SSR prerender.
   ssr: {
     noExternal: ['react-helmet-async'],
