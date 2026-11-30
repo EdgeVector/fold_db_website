@@ -4,8 +4,8 @@
   const V = window.createGuideViews(G, H, stories), main = document.querySelector('#main');
   const dialog = document.querySelector('#search-dialog'), input = document.querySelector('#search-input');
   const legacyLayers = { overview: H.root, model: 'engine', lifetime: 'changes-deletion', cloud: 'sync', share: 'sharing', protection: 'engine', services: 'interface' };
-  const partID = id => Object.hasOwn(V.parts, id) ? id : Object.hasOwn(G.aliases, id) ? G.aliases[id] : undefined;
-  const layerID = id => id === 'all' ? H.root : Object.hasOwn(V.nodes, id) ? id : Object.hasOwn(legacyLayers, id) ? legacyLayers[id] : undefined;
+  const partID = id => Object.hasOwn(V.parts, id) ? V.parts[id].id : Object.hasOwn(G.aliases, id) ? G.aliases[id] : undefined;
+  const layerID = id => id === 'all' ? H.root : Object.hasOwn(V.nodes, id) ? V.nodes[id].id : Object.hasOwn(legacyLayers, id) ? legacyLayers[id] : undefined;
   function route() {
     let tokens;
     try { tokens = decodeURIComponent(location.hash.slice(1)).split('/'); }
@@ -21,7 +21,7 @@
     }
     if (kind === 'contracts') {
       if (!id) return { type: 'contracts' };
-      if (Object.hasOwn(V.contracts, id)) return { type: 'contract', id, from: Object.hasOwn(V.nodes, detail) ? detail : H.root };
+      if (Object.hasOwn(V.contracts, id)) return { type: 'contract', id: V.contracts[id].id, from: Object.hasOwn(V.nodes, detail) ? V.nodes[detail].id : H.root };
     }
     if (kind === 'sources' || kind === 'decisions') return { type: kind, id };
     if (kind === 'glossary') return { type: 'search' };
