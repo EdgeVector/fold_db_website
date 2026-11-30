@@ -4,8 +4,8 @@
   const V = window.createGuideViews(G, H, stories), main = document.querySelector('#main');
   const dialog = document.querySelector('#search-dialog'), input = document.querySelector('#search-input');
   const legacyLayers = { overview: H.root, model: 'engine', lifetime: 'changes-deletion', cloud: 'sync', share: 'sharing', protection: 'engine', services: 'interface' };
-  const partID = id => V.parts[id] ? id : G.aliases[id];
-  const layerID = id => id === 'all' ? H.root : V.nodes[id] ? id : legacyLayers[id];
+  const partID = id => Object.hasOwn(V.parts, id) ? id : Object.hasOwn(G.aliases, id) ? G.aliases[id] : undefined;
+  const layerID = id => id === 'all' ? H.root : Object.hasOwn(V.nodes, id) ? id : Object.hasOwn(legacyLayers, id) ? legacyLayers[id] : undefined;
   function route() {
     let tokens;
     try { tokens = decodeURIComponent(location.hash.slice(1)).split('/'); }
@@ -21,7 +21,7 @@
     }
     if (kind === 'contracts') {
       if (!id) return { type: 'contracts' };
-      if (V.contracts[id]) return { type: 'contract', id, from: V.nodes[detail] ? detail : H.root };
+      if (Object.hasOwn(V.contracts, id)) return { type: 'contract', id, from: Object.hasOwn(V.nodes, detail) ? detail : H.root };
     }
     if (kind === 'sources' || kind === 'decisions') return { type: kind, id };
     if (kind === 'glossary') return { type: 'search' };
@@ -41,13 +41,20 @@
   }
   function render() {
     const r = route();
-    const pages = {
-      layer: () => V.layer(r.id), part: () => V.part(r.id), contract: () => V.contract(r.id, r.from),
-      contracts: V.contractsPage, stories: V.storyList, story: () => V.story(r.id, r.index), sources: V.sources, decisions: () => V.decisions(r.id),
-      search: () => '<h1>Find a part or a definition</h1><p>Search every layer, shared contract, and detailed part.</p><button class="button" data-action="search">Search the guide</button>',
-      missing: () => '<h1>This guide link is not available.</h1><p>The layers and search can help you find it.</p><a class="button" href="#diagram">Return to the whole system</a>'
-    };
-    main.innerHTML = pages[r.type]();
+    let page;
+    switch (r.type) {
+      case 'layer': page = V.layer(r.id); break;
+      case 'part': page = V.part(r.id); break;
+      case 'contract': page = V.contract(r.id, r.from); break;
+      case 'contracts': page = V.contractsPage(); break;
+      case 'stories': page = V.storyList(); break;
+      case 'story': page = V.story(r.id, r.index); break;
+      case 'sources': page = V.sources(); break;
+      case 'decisions': page = V.decisions(r.id); break;
+      case 'search': page = '<h1>Find a part or a definition</h1><p>Search every layer, shared contract, and detailed part.</p><button class="button" data-action="search">Search the guide</button>'; break;
+      default: page = '<h1>This guide link is not available.</h1><p>The layers and search can help you find it.</p><a class="button" href="#diagram">Return to the whole system</a>';
+    }
+    main.innerHTML = page;
     document.querySelector('#nav-layers').toggleAttribute('aria-current', !['stories', 'story'].includes(r.type));
     document.querySelector('#nav-stories').toggleAttribute('aria-current', ['stories', 'story'].includes(r.type));
     document.querySelectorAll('.guide-nav [aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
