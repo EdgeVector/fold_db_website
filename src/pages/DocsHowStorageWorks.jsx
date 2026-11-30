@@ -254,8 +254,8 @@ export default function DocsHowStorageWorks() {
               the snapshot covers. Restore installs those files and resumes streams after the
               named heads. Shared owners use the same snapshot and cleanup path. When a synced
               database falls behind trimmed history, startup can install the newest owner snapshot
-              while preserving this device’s signed stream and unsent changes. A clean restart
-              replaces the store before requests resume. Inconsistent stream state refuses the
+              while preserving this device’s signed stream and unsent changes. Startup normally closes and reopens stores in the same process. A running node
+              restarts to begin catch-up. If replay pauses, status explains what is missing. Inconsistent stream state refuses the
               replacement; there is no older-snapshot fallback.
             </p>
           </div>
