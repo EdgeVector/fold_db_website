@@ -23,7 +23,11 @@
       if (!id) return { type: 'contracts' };
       if (Object.hasOwn(V.contracts, id)) return { type: 'contract', id: V.contracts[id].id, from: Object.hasOwn(V.nodes, detail) ? V.nodes[detail].id : H.root };
     }
-    if (kind === 'sources' || kind === 'decisions') return { type: kind, id };
+    if (kind === 'sources') return { type: 'sources' };
+    if (kind === 'decisions') {
+      const choice = G.decisions.find(item => item[3] === id);
+      return { type: 'decisions', id: choice?.[3] };
+    }
     if (kind === 'glossary') return { type: 'search' };
     if (kind === 'journeys' || kind === 'stories') {
       const aliases = { write: 'save', restore: 'recover' };

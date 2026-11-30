@@ -12,9 +12,9 @@ window.createGuideViews = function (G, H, stories) {
     for (const id of n.children || []) parents[id] = n.id;
     for (const id of n.parts || []) partParents[id] = n.id;
   }
-  const layerURL = id => id === H.root ? '#diagram' : `#diagram/${id}`;
+  const layerURL = id => id === H.root ? '#diagram' : `#diagram/${encodeURIComponent(id)}`;
   const layerLink = id => `<a href="${layerURL(id)}">${esc(nodes[id].title)}</a>`;
-  const partLink = id => `<a href="#part/${id}">${esc(parts[id].name)} <span aria-hidden="true">↗</span></a>`;
+  const partLink = id => `<a href="#part/${encodeURIComponent(id)}">${esc(parts[id].name)} <span aria-hidden="true">↗</span></a>`;
   const list = values => `<ul>${values.map(v => `<li>${esc(v)}</li>`).join('')}</ul>`;
   const paragraphs = values => values.map(v => `<p>${esc(v)}</p>`).join('');
   function path(id) {
@@ -31,7 +31,7 @@ window.createGuideViews = function (G, H, stories) {
     return `<a class="layer-card" href="${url}"><h3>${esc(title)}</h3><p>${esc(summary)}</p><span class="card-action">${esc(label)} <span aria-hidden="true">→</span></span></a>`;
   }
   function contractLinks(ids, from) {
-    return `<div class="contract-links">${ids.map(id => `<a href="#contracts/${id}/${from}">${esc(contracts[id].title)} <span aria-hidden="true">↗</span></a>`).join('')}</div>`;
+    return `<div class="contract-links">${ids.map(id => `<a href="#contracts/${encodeURIComponent(id)}/${encodeURIComponent(from)}">${esc(contracts[id].title)} <span aria-hidden="true">↗</span></a>`).join('')}</div>`;
   }
   function boundary(items, direction) {
     return `<ul class="boundary-list">${items.map(item => `<li><span class="boundary-peer">${direction} ${layerLink(item[direction === 'From' ? 'from' : 'to'])}</span><p>${esc(item.text)}</p></li>`).join('')}</ul>`;
