@@ -20,10 +20,9 @@ Status: alpha. macOS on Apple Silicon only.
 ## Understand LastDB
 
 Interactive system guide: https://thelastdb.com/explore/#diagram
-Explore 150 parts across memory, disk, cloud, sharing, the data model, protection, data lifetime, and services. Reviewed LastDB revision: `1072522dac8286820f22b57cad839f82736c59ad` (426 commits after `c70e6fdc`; this update reviews 16 after `28f77a9`; 507 connections). The 30 November 2026 review covers catch-up without a normal startup restart, lookup readiness, paused replay status, shared grant checks, and whole-database People roles. It covers proposal-only member changes and received replicas with separate last-writer-wins decisions for fields and attachments. Personal, owned shared, and received databases now use one sync engine, with shared snapshots, cleanup, and restore. A device can catch up in the same home after trimmed history, subject to stream consistency checks. The node and both relays share grant admission. Unifying database holders, folders, and routes remains planned. Grants remain additive, expiring, and renewable by owner devices.
-Each part explains its purpose, connections, example, and limits.
-It describes source from 30 November 2026, including manifest-based schema installation, offline schema advice, sharing approval, separate last-writer-wins rules for fields and attachments, and the remaining delivery and restore limits.
-JavaScript enables the diagram. Public design notes: https://thelastdb.com/explore/sources/design-notes.html
+Start with Apps, LastDB, and ExeMem. Open layers and sublayers for inputs, outputs, guarantees, and shared contracts. Optional guided stories follow saving, reading, sharing, and recovery. Search reaches all 150 detailed parts, including examples, limits, connected parts, and pinned sources.
+Reviewed LastDB revision: `8fec9d86b0285324fcfe265e3788cc88e0030d5e` (439 commits after `c70e6fdc`; this review covers 13 after `1072522`). The 30 November 2026 review includes the common database table, open path, sync constructor and turn loop, waiting status, and snapshot adoption before a join serves requests. LastDB owns record rules and safe retention; ExeMem carries encrypted data. Local acknowledgement, relay storage, and remote acceptance are separate results. Member attachments, arbitrary metadata in signed entries, bundle loading, and PROD recovery retain limits.
+JavaScript enables the interactive layers. Public source notes: https://thelastdb.com/explore/sources/design-notes.html
 
 ## Install (macOS Apple Silicon)
 
