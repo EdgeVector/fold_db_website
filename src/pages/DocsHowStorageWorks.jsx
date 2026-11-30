@@ -43,7 +43,7 @@ const INSTALL_FIGURE = `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000
   <text x="386" y="190" fill="var(--muted)" font-size="10">same records + file stores</text>
 
   <rect x="370" y="212" width="302" height="68" fill="none" stroke="var(--ink)" stroke-width="1"/>
-  <text x="386" y="234" fill="var(--ink)" font-size="11" letter-spacing="1">received-shares-v1/</text>
+  <text x="386" y="234" fill="var(--ink)" font-size="11" letter-spacing="1">received-databases/</text>
   <text x="386" y="256" fill="var(--muted)" font-size="10">&lt;id&gt;/ received share registrations</text>
 
   <rect x="40" y="300" width="632" height="72" fill="none" stroke="var(--ink)" stroke-width="1"/>
@@ -97,7 +97,7 @@ export default function DocsHowStorageWorks() {
         heading={<>How LastDB lays out <em>one install</em> on disk.</>}
         lede="One folder per installation. Databases inside it. Each database is a records store plus a file blob store. This page explains the picture, why it looks like that, how writes and sync move through it, and lets you poke a scaled simulator."
         description="How LastDB storage works: one install folder, records store and file store, LSM seals and merges, cloud logs, snapshots, and an interactive simulator."
-        reviewed="Last reviewed 29 November 2026 against lastdb docs/home-format.md and vendor/laststore (seal, commit_log, compaction, writer)."
+        reviewed="Last reviewed 30 November 2026 against lastdb docs/home-format.md and vendor/laststore (seal, commit_log, compaction, writer)."
       />
 
       <section className="fg-section" id="picture">
@@ -124,7 +124,7 @@ export default function DocsHowStorageWorks() {
             <p>
               <strong>data/</strong> is the personal database. Owned siblings live under{' '}
               <code>databases/&lt;id&gt;/data/</code>. Received shares live under{' '}
-              <code>received-shares-v1/&lt;id&gt;/</code>. The registry lists owned databases.
+              <code>received-databases/&lt;id&gt;/</code>. The registry lists owned databases.
             </p>
           </div>
           <p className="fg-lede fg-lede-follow">
@@ -307,11 +307,11 @@ export default function DocsHowStorageWorks() {
           </p>
           <p className="fg-note">
             Disk engine:{' '}
-            <a href="https://github.com/EdgeVector/lastdb/blob/8ab2713bb27576e6eeb0831300eb6e9ce73ab729/vendor/laststore/README.md">
+            <a href="https://github.com/EdgeVector/lastdb/blob/17be0e443f4b0a61d00ae91160a8a6de55816822/vendor/laststore/README.md">
               laststore README
             </a>
             . Install layout:{' '}
-            <a href="https://github.com/EdgeVector/lastdb/blob/8ab2713bb27576e6eeb0831300eb6e9ce73ab729/docs/home-format.md">
+            <a href="https://github.com/EdgeVector/lastdb/blob/17be0e443f4b0a61d00ae91160a8a6de55816822/docs/home-format.md">
               home-format.md
             </a>
             .

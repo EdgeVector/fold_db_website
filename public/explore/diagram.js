@@ -458,7 +458,7 @@
     ["local-approval", "publisher-intake", "is distinct from"],
     ["node", "automatic-backup", "starts"],
     ["node-status", "automatic-backup", "reports current errors from"],
-    ["stable-release", "prod-recovery", "waits for signed-history CI in", "current"],
+    ["stable-release", "prod-recovery", "requires log-sync CI in", "current"],
     ["private-diagnostics", "node-status", "keeps diagnostics separate from"],
     ["automatic-backup", "personal-sync", "runs"],
     ["accepted-stream", "personal-sync", "supplies finished signed entries to"],
