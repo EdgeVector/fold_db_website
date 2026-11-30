@@ -296,7 +296,7 @@ export default function Docs() {
             </div>
           </div>
           <p className="fg-lede" style={{ marginTop: 28 }}>
-            Follow a write through memory and disk, explore personal and shared cloud recovery, or see how shared changes are encrypted and approved locally. The guide separates local acknowledgement from relay storage, and verified snapshots from later cleanup. It also explains resumable downloads, slow-connection handling, shared cleanup rules, and the remaining proposal and restore limits.
+            Follow a write through memory and disk, explore personal and shared cloud recovery, or see how shared changes are encrypted and approved locally. The guide separates local acknowledgement from relay storage, and verified snapshots from later cleanup. It also explains startup catch-up, preserved unsent changes, and the brief restart needed to replace a store safely.
           </p>
           <p className="fg-more"><a href="/explore/#diagram">Open the interactive guide &rarr;</a></p>
         </div>

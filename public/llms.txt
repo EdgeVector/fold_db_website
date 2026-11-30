@@ -20,7 +20,7 @@ Status: alpha. macOS on Apple Silicon only.
 ## Understand LastDB
 
 Interactive system guide: https://thelastdb.com/explore/#diagram
-Explore 150 parts across memory, disk, cloud, sharing, the data model, protection, data lifetime, and services. Reviewed LastDB revision: `5ad4cc75f4eb6c41cba0e9e7ff5805fd2d1c985c` (405 commits after `c70e6fdc`; this update reviews 3 after `17be0e4`; 502 connections). The 30 November 2026 review covers resumable downloads, bounded slow-connection replacement, and shared relay entry and cleanup rules. It covers proposal-only member changes and received replicas with separate last-writer-wins decisions for fields and attachments. Personal, owned shared, and received databases now use one sync engine, with shared snapshots, cleanup, and restore. Devices that have already signed entries need a new home to recover past trimmed history. Grants remain additive, expiring, and renewable by owner devices.
+Explore 150 parts across memory, disk, cloud, sharing, the data model, protection, data lifetime, and services. Reviewed LastDB revision: `28f77a9a5a22be02a5f8cb97f80473859a299078` (410 commits after `c70e6fdc`; this update reviews 5 after `5ad4cc7`; 505 connections). The 30 November 2026 review covers startup catch-up, preserved signed streams and unsent changes, and one snapshot replacement path. It covers proposal-only member changes and received replicas with separate last-writer-wins decisions for fields and attachments. Personal, owned shared, and received databases now use one sync engine, with shared snapshots, cleanup, and restore. A device can catch up in the same home after trimmed history, subject to stream consistency checks. Full unification of database types and grant handling remains a design. Grants remain additive, expiring, and renewable by owner devices.
 Each part explains its purpose, connections, example, and limits.
 It describes source from 30 November 2026, including manifest-based schema installation, offline schema advice, sharing approval, separate last-writer-wins rules for fields and attachments, and the remaining delivery and restore limits.
 JavaScript enables the diagram. Public design notes: https://thelastdb.com/explore/sources/design-notes.html
@@ -222,7 +222,7 @@ replica checks signed entries and stores replay progress with changes. Owners an
 the same native sync engine. Grants, decisions, and pending proposals are store rows; the old
 history caches are removed. Shared owners publish snapshots and clean up covered history and
 unneeded files. A fresh owner device or member can restore a snapshot and read later entries.
-A shared device that already signed entries needs a new home if it falls behind trimmed history.
+Startup catch-up preserves a synced database’s own signed stream and unsent changes while installing a newer owner snapshot. A clean restart briefly interrupts socket access. Inconsistent stream state blocks replacement.
 The cloud is a central service that stores and passes along encrypted bytes. It is not peer-to-peer.
 
 ## Publish an app
