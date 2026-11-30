@@ -1,23 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-
-// The starter apps the home-page installer puts on a new machine. Keep this in
-// step with STARTER_APPS in public/install.sh and with `lastdb app list` on the
-// Homebrew stable release.
-const STARTER_APPS = [
-  {
-    name: 'Brain',
-    cmd: 'brain',
-    what: 'Long-term notes and decisions. Write them once, then find them by name or by keyword.',
-    tint: 'fg-c4',
-  },
-  {
-    name: 'LastSecrets',
-    cmd: 'lastsecrets',
-    what: 'Credentials kept in your LastDB. Other tools hold only a lastsecrets:// reference.',
-    tint: 'fg-c1',
-  },
-];
+import LiveAppRegistry from '../components/LiveAppRegistry';
 
 // Commands are the ones `lastdb app --help` and its subcommand help list.
 const CODE_REGISTRY_INSTALL = `lastdb app list
@@ -34,6 +17,7 @@ brain concept new caching --title "Cache" --body "chose LRU because the working 
 brain get caching
 brain ask "what did we decide about caching?"`;
 
+// Keep this example in step with Start.jsx and public/llms.txt.
 const CODE_TRY_LASTSECRETS = `lastsecrets init
 printf '%s' "$TOKEN" | lastsecrets put my-api-token \\
   --label "My API token" \\
@@ -44,25 +28,36 @@ printf '%s' "$TOKEN" | lastsecrets put my-api-token \\
 lastsecrets ref my-api-token
 lastsecrets list`;
 
+const CODE_TRY_LASTSEEK = `lastdb app install lastseek --channel next
+lastdb app install lastseek --channel next --accept-install
+brain ask "what did we decide about caching?"`;
+
 export default function Apps() {
   return (
     <>
       <Helmet>
         <title>Apps - LastDB</title>
-        <meta name="description" content="The apps you can install on LastDB today from the App Registry: Brain and LastSecrets. Each runs on your own Mac, against your own LastDB. Commands to install and try each one." />
+        <meta
+          name="description"
+          content="Browse every active app on the signed LastDB App Registry: Brain, LastSecrets, LastSeek, Papercuts, People, LastCorp, LastDB Browser, and Routines. Fetched live with Ed25519 verification."
+        />
         <meta property="og:title" content="Apps - LastDB" />
-        <meta property="og:description" content="What you can install on LastDB today, and how to try it." />
+        <meta
+          property="og:description"
+          content="Live catalog of signed apps on the LastDB App Registry, with declared schema permissions and install commands."
+        />
         <link rel="canonical" href="https://thelastdb.com/apps" />
       </Helmet>
 
       {/* HERO */}
       <section className="fg-hero">
-        <div className="fg-eyebrow">App Registry &middot; alpha &middot; macOS on Apple Silicon</div>
+        <div className="fg-eyebrow">App Registry &middot; live public index &middot; macOS on Apple Silicon</div>
         <h1>Apps on LastDB</h1>
         <div className="fg-hero-row">
           <p>
-            Each person runs one LastDB on their own Mac. That is a node. An app is a program on the same Mac
-            that reads and writes the node over a local Unix socket. This page lists the apps you can install today.
+            Each person runs one LastDB on their own Mac. That is a node. An app is a local program on the same Mac
+            that reads and writes the node over a Unix socket. Every active listing below is fetched live from the
+            signed App Registry.
           </p>
           <div className="fg-actions">
             <Link to="/#install" className="fg-btn fg-btn-primary">Install on Home</Link>
@@ -71,22 +66,45 @@ export default function Apps() {
         </div>
       </section>
 
-      {/* 01 THE APP REGISTRY */}
+      {/* 01 ACTIVE REGISTRY */}
       <section className="fg-section" id="registry">
         <div className="fg-rail">
-          01 &middot; The App Registry
+          01 &middot; Active Registry
+          <p>
+            Fetched live from the signed public index and verified in your browser. Inspect any app to review its
+            declared schema permissions and proved commit before installing.
+          </p>
+        </div>
+        <div className="fg-body">
+          <h2>Active apps on the registry.</h2>
+          <LiveAppRegistry />
+          <p className="fg-note">
+            <span className="bold">stable</span> entries are proved against the public Homebrew release and install by
+            default. <span className="bold">next</span> entries are proved against recent nightly builds and install
+            with <span className="bold">--channel next</span>.
+          </p>
+        </div>
+      </section>
+
+      {/* 02 STARTER APPS & CONSENT */}
+      <section className="fg-section" id="starter">
+        <div className="fg-rail">
+          02 &middot; Starter &amp; Consent
           <p>How apps get on your machine.</p>
         </div>
         <div className="fg-body">
-          <h2>Install an app by name.</h2>
+          <h2>Inspect the plan, then accept.</h2>
           <div className="fg-two">
             <p>
-              An app has no server. A release is a signed entry in the App Registry, and the app runs on your Mac.
-              You install it by name. No account is needed, and the apps are free.
+              An app has no server. A release is an Ed25519-signed entry in the App Registry naming the exact commit,
+              the schemas it reads and writes, and any node extensions. The home-page installer sets up two starter
+              apps out of the box: <span className="bold">Brain</span> and <span className="bold">LastSecrets</span>.
             </p>
             <p>
-              Each listed app was proved with a specific LastDB release in a fresh home. Install checks out that
-              exact commit, not <span className="bold">main</span>. If no entry is proved with your release, install stops.
+              Each listed app was proved with a specific LastDB build in a fresh home. The first{' '}
+              <span className="bold">lastdb app install</span> prints the consent plan and stops. Repeat the command
+              with <span className="bold">--accept-install</span> to build with Bun and link its commands into{' '}
+              <span className="bold">~/.local/bin</span>.
             </p>
           </div>
           <div className="fg-code-stack">
@@ -100,35 +118,8 @@ export default function Apps() {
             </div>
           </div>
           <p className="fg-note">
-            <span className="bold">list</span> shows the apps for your release. The list changes as apps are proved, so trust it over this page.
-            The first <span className="bold">install</span> prints the install plan and stops. Read the plan, then repeat the command with{' '}
-            <span className="bold">--accept-install</span>.
-            The install runs the app&rsquo;s own package step with Bun and links its commands into <span className="bold">~/.local/bin</span>.
-            {' '}<span className="bold">status --check</span> runs the app&rsquo;s own checks.
-            {' '}<span className="bold">rollback</span> returns an app to its previous release.
-          </p>
-        </div>
-      </section>
-
-      {/* 02 STARTER APPS */}
-      <section className="fg-section" id="starter">
-        <div className="fg-rail">
-          02 &middot; Starter apps
-          <p>What the installer adds.</p>
-        </div>
-        <div className="fg-body">
-          <h2>Two apps to start with.</h2>
-          <div className="fg-cards">
-            {STARTER_APPS.map((app) => (
-              <div className={`fg-cardx ${app.tint}`} key={app.name}>
-                <small>COMMAND &middot; <span style={{ fontFamily: 'var(--mono)', textTransform: 'none', letterSpacing: 0 }}>{app.cmd}</span></small>
-                <h3>{app.name}</h3>
-                <p>{app.what}</p>
-              </div>
-            ))}
-          </div>
-          <p className="fg-note">
-            Both are command-line tools. Each keeps its own records in your LastDB.
+            <span className="bold">status --check</span> runs the app&rsquo;s own health probe.{' '}
+            <span className="bold">rollback</span> switches an app back to its previous local release.
           </p>
         </div>
       </section>
@@ -137,10 +128,10 @@ export default function Apps() {
       <section className="fg-section" id="try">
         <div className="fg-rail">
           03 &middot; Try them
-          <p>After install.</p>
+          <p>First commands after install.</p>
         </div>
         <div className="fg-body">
-          <h2>First commands for each app.</h2>
+          <h2>First commands for core apps.</h2>
           <div className="fg-code-stack">
             <div className="fg-code">
               <div className="fg-code-head">Brain <span>write a note, read it by name, find it by keyword</span></div>
@@ -148,7 +139,8 @@ export default function Apps() {
             </div>
           </div>
           <p className="fg-note">
-            <span className="bold">brain get</span> reads the note by name. <span className="bold">brain ask</span> matches by keyword until LastSeek is installed.
+            <span className="bold">brain get</span> reads the note by name. <span className="bold">brain ask</span>{' '}
+            matches by keyword until LastSeek is installed.
           </p>
           <div className="fg-code-stack">
             <div className="fg-code">
@@ -158,31 +150,26 @@ export default function Apps() {
           </div>
           <p className="fg-note">
             The value goes in on stdin, never on the command line.
-            <span className="bold"> lastsecrets ref</span> prints a <span className="bold">lastsecrets://…</span> reference.
-            <span className="bold"> list</span> always prints <span className="bold">value=&lt;redacted&gt;</span>.
+            <span className="bold"> lastsecrets ref</span> prints a <span className="bold">lastsecrets://…</span>{' '}
+            reference. <span className="bold">list</span> always prints <span className="bold">value=&lt;redacted&gt;</span>.
+          </p>
+          <div className="fg-code-stack">
+            <div className="fg-code">
+              <div className="fg-code-head">LastSeek <span>read-only semantic search sidecar on the next channel</span></div>
+              <pre>{CODE_TRY_LASTSEEK}</pre>
+            </div>
+          </div>
+          <p className="fg-note">
+            LastSeek streams Brain changes over the socket with zero write permissions and answers{' '}
+            <span className="bold">brain ask</span> by meaning.
           </p>
           <p className="fg-more"><Link to="/start">Daily use: how to use it &rarr;</Link></p>
         </div>
       </section>
 
-      {/* 04 COMING */}
-      <section className="fg-section" id="coming">
-        <div className="fg-rail">
-          04 &middot; Coming
-          <p>Not installable yet.</p>
-        </div>
-        <div className="fg-body">
-          <h2>LastSeek.</h2>
-          <p className="fg-lede">
-            LastSeek is semantic search for LastDB: ask in plain words and find a record by meaning.
-            It is not in the App Registry yet. Until it is, Brain finds notes by name and by keyword.
-          </p>
-        </div>
-      </section>
-
-      {/* 05 YOUR OWN APP */}
+      {/* 04 YOUR OWN APP */}
       <section className="fg-section" id="yours">
-        <div className="fg-rail">05 &middot; Your own app</div>
+        <div className="fg-rail">04 &middot; Your own app</div>
         <div className="fg-body">
           <h2>Build one on the same socket.</h2>
           <div className="fg-two">

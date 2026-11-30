@@ -157,7 +157,7 @@ lastsecrets list
 
 `lastsecrets ref` prints a `lastsecrets://…` locator. List and search always print `value=<redacted>`.
 
-LastSeek (semantic search, coming): LastSeek keeps a semantic index beside the node. It is not in the App Registry yet. Until it is, Brain finds notes by name and by keyword.
+LastSeek (semantic search): LastSeek keeps a read-only semantic index beside the node and is published on the `next` channel (`lastdb app install lastseek --channel next`). Without LastSeek installed, Brain matches notes by name and by keyword.
 Do not install the older Search app on a new machine.
 
 ## Secrets policy (agents)
@@ -174,7 +174,7 @@ Do not install the older Search app on a new machine.
   A query needs a key (a hash, or a hash plus a range). A read with no key is refused.
   `lastdb get-keys` lists the keys of one schema, one page at a time. It does not return field values.
 - **Apps**: programs that talk to the node over the socket (`brain`, `lastsecrets`, and your own).
-- **LastSeek**: a semantic index beside the node. It is not part of the database, and it is not in the App Registry yet.
+- **LastSeek**: a read-only semantic index beside the node (`lastseek` on the `next` channel in the App Registry). It is not part of the database daemon.
 - **App Registry**: the signed list of apps you install by name with `lastdb app install`.
 
 Socket: `~/.lastdb/data/folddb.sock` (Unix socket). The file name is historical; the product is LastDB.
@@ -240,7 +240,7 @@ People who use a published app pay nothing to use it. Building and running an ap
 
 - https://thelastdb.com/ — what it is and install
 - https://thelastdb.com/install.sh — the installer script
-- https://thelastdb.com/apps — the apps you can install today
+- https://thelastdb.com/apps — live App Registry catalog and starter apps
 - https://thelastdb.com/start — daily use and agent MCP
 - https://thelastdb.com/about — product thesis
 - https://thelastdb.com/developer — socket API for builders
