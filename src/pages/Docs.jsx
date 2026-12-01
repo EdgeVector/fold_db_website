@@ -292,7 +292,7 @@ export default function Docs() {
             <div className="fg-cardx fg-c1">
               <small>EXPLORE</small>
               <h3><a href="/explore/#diagram">Interactive system guide</a></h3>
-              <p>Start with Apps, LastDB, and ExeMem. Open one layer at a time to see its inputs, outputs, and shared contracts. Reviewed against source from 30 November 2026.</p>
+              <p>Start with Apps, LastDB, and ExeMem. Open one layer at a time to see its inputs, outputs, and shared contracts. Reviewed against source from 1 December 2026.</p>
             </div>
           </div>
           <p className="fg-lede" style={{ marginTop: 28 }}>
