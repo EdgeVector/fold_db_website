@@ -4,10 +4,10 @@ window.GUIDE_STORIES = [
     id: 'save', title: 'Save a change', summary: 'Follow a directly permitted write to local success, then cloud delivery.',
     steps: [
       { layer: 'apps', title: 'Ask for a complete change',
-        text: 'A photo app reads a record and its revision. It sends the edited record, its explicit addresses, and the revision it expects.',
+        text: 'A photo app reads a record and its revision. It sends the edited record, the revision it expects, and any app-supplied addresses. LastDB computes keys for marked fields.',
         why: 'The revision prevents an old edit from silently replacing newer data.', part: 'conditions' },
       { layer: 'engine', title: 'Check the record rules',
-        text: 'This story follows a node allowed to write directly. LastDB checks the schema and expected revision. A member write instead follows the proposal story.',
+        text: 'This story follows a node allowed to write directly. LastDB checks the schema and expected revision, then prepares the record and its alternate entries together. A member write instead follows the proposal story.',
         why: 'An invalid or stale change must fail before it becomes the current record.', part: 'app-api' },
       { layer: 'disk', title: 'Commit the prepared change',
         text: 'Storage writes the complete change in order. Prepared writes are private until the disk commit finishes. New attachment bytes are saved before the record points to them.',
@@ -27,7 +27,7 @@ window.GUIDE_STORIES = [
         text: 'The app sends the database, schema, and a known key. It can batch several keyed reads in one request.',
         why: 'A key identifies the record without filtering every record in the database.', part: 'key' },
       { layer: 'interface', title: 'Check access',
-        text: 'LastDB checks the app’s permission and the selected database’s readiness. A refused or unavailable read returns an error.',
+        text: 'LastDB checks the app’s permission and the selected database’s readiness. A refused or unavailable read returns an error. If its native key is still filling, the read waits briefly and then reports that work if unfinished.',
         why: 'An access failure must not be presented as an absent record.', part: 'app-grant' },
       { layer: 'memory', title: 'Use a coherent local view',
         text: 'The read captures matching memory and disk state. It reuses a warm record when available; otherwise it fetches the missing key from that storage view.',
@@ -67,7 +67,7 @@ window.GUIDE_STORIES = [
         text: 'Verify and decrypt entries after the covered positions. Save accepted records and replay progress together, applying the record ordering rules.',
         why: 'Arrival order alone must not choose which field or attachment wins.', part: 'write-order' },
       { layer: 'interface', title: 'Check what is ready',
-        text: 'A joining database waits for its birth and any available snapshot before opening. Catch-up also waits for local lookups, with a bounded wait. Paused replay or unfinished lookups can leave data unavailable or incomplete; status reports the cause.',
+        text: 'A joining database waits for its birth and any available snapshot before opening. Native key fills resume from saved work. Catch-up also waits for device-local lookups. Each read reports unfinished key work rather than presenting it as complete.',
         why: 'An open database and a completed recovery are different claims.', part: 'node-status' }
     ]
   }

@@ -358,7 +358,7 @@ window.GUIDE_LAYERS = {
     {
       "id": "keys",
       "title": "Keys",
-      "summary": "Primary and named alternate keys provide declared routes to records.",
+      "summary": "Primary keys and alternate keys provide declared routes to the same records.",
       "why": "Key rules let callers choose a known address and avoid scans by arbitrary field values.",
       "children": [],
       "parts": [
@@ -368,12 +368,17 @@ window.GUIDE_LAYERS = {
         "compound-keys",
         "lookup-key-derivation",
         "hash-protection",
-        "range-protection"
+        "range-protection",
+        "schema-conversion"
       ],
       "inputs": [
         {
           "from": "interface",
           "text": "A declared primary key, alternate key, or range request."
+        },
+        {
+          "from": "engine",
+          "text": "Typed record fields and schema marks for computed keys."
         }
       ],
       "outputs": [
@@ -384,15 +389,15 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "Alternate keys address records in the same schema.",
-        "A schema key listing can return the schema's primary keys page by page.",
-        "Native alternate addresses are supplied by the app. Separate local lookup keys derive addresses from fields on this device."
+        "LastDB computes marked-field keys with each record write. Named explicit keys still take app-supplied addresses.",
+        "A changed computed key fills from existing records. Reads wait for that key; other ready keys remain available."
       ],
       "contracts": [
         "keyed-data"
       ],
       "how": [
-        "Declare a primary key and any named alternate keys.",
-        "Read through the declared key and retain the primary key for mutations."
+        "Declare the primary key. Mark a field for alternate lookup or sorted reads, or declare an explicit named key.",
+        "Read through a ready key; retain the returned primary key for mutations."
       ]
     },
     {
@@ -407,7 +412,6 @@ window.GUIDE_LAYERS = {
         "schema-removal",
         "record-file-lifetime",
         "delete-purge",
-        "schema-conversion",
         "ttl",
         "restore-checks",
         "file-dependencies",
@@ -1105,7 +1109,7 @@ window.GUIDE_LAYERS = {
       "inputs": [
         {
           "from": "disk",
-          "text": "Committed state, stream progress, and attachment dependencies."
+          "text": "Committed records, alternate entries, saved key-fill work, stream progress, and attachments."
         },
         {
           "from": "relay",
@@ -1124,11 +1128,13 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "LastDB verifies snapshot identity and covered positions before using them for recovery.",
-        "LastDB decides which data recovery still needs."
+        "LastDB decides which data recovery still needs.",
+        "Native snapshots preserve alternate entries and unfinished key-fill work together."
       ],
       "contracts": [
         "recovery-cleanup",
-        "encrypted-transport"
+        "encrypted-transport",
+        "keyed-data"
       ],
       "how": [
         "Select and verify the snapshot and its covered positions.",
@@ -1304,16 +1310,21 @@ window.GUIDE_LAYERS = {
         {
           "layer": "disk",
           "role": "Store committed values and key entries."
+        },
+        {
+          "layer": "recovery",
+          "role": "Restore native key entries and resume unfinished fills."
         }
       ],
       "guarantees": [
-        "A primary key identifies a record; named alternate keys address the same record.",
-        "Field-definition reuse does not share record values across schemas."
+        "A primary key identifies a record; alternate keys address that same record.",
+        "Field-definition reuse does not share record values across schemas.",
+        "Computed key entries follow the current record fields in the same transaction, including replay."
       ],
       "limits": [
         "There is no arbitrary field-value scan.",
         "A paged schema key listing returns keys, not full records.",
-        "Native alternate entries can be checked and rebuilt from stored record addresses. Repair does not add missing addresses to records or change schema key definitions."
+        "A native key fill waits up to ten seconds on a read, then returns a filling error. Repair derives computed entries from fields and explicit entries from stored addresses."
       ],
       "how": [
         "Declare a schema and its keys.",
@@ -1330,7 +1341,9 @@ window.GUIDE_LAYERS = {
         "record-value",
         "field-reuse",
         "query-replies",
-        "alternate-entries"
+        "alternate-entries",
+        "schema-conversion",
+        "personal-snapshot"
       ]
     },
     {
