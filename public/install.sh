@@ -1,7 +1,7 @@
 #!/bin/sh
 # Compatibility entry point for people who previously downloaded install.sh.
 set -eu
-usage() { echo 'usage: sh install.sh [--app REGISTRY_ID] [--accept-install]'; }
+usage() { echo 'usage: sh install.sh [--app NAME] [--accept-install]'; }
 app=''
 while [ "$#" -gt 0 ]; do
     case "$1" in

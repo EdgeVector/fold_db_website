@@ -510,7 +510,7 @@ export default function Home() {
           <div>
             <h3>Choose an app when you need one</h3>
             <CopyBlock text={quickstart.choose} />
-            <p>Pick a compatible registry ID. Use it in place of <code>APP_ID</code> to accept that app’s install steps.</p>
+            <p>Pick a name from the first column. For example, to install LastSecrets, run the command below. For another app, use its name instead.</p>
             <CopyBlock text={quickstart.app} />
           </div>
         </div>

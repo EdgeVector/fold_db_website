@@ -33,7 +33,7 @@ jq -e '.ready == false and .database.state == "ready" and .error.stage == "app"'
 # Public fixtures have different manifests and use the identical CLI contract.
 for app in lastsecrets brain; do
     start=$SECONDS
-    cmd="${app_command/APP_ID/$app}"
+    cmd="${app_command/--app lastsecrets/--app $app}"
     bash -c "$cmd" > "$out/$app.json"
     rev="$(jq -er --arg app "$app" 'select(.ready and .app.id == $app and .app.state == "ready") | .app.revision' "$out/$app.json")"
     bash -c 'lastdb app status "$1" --check --json' _ "$app" |

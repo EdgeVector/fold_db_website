@@ -326,11 +326,11 @@ export function DocsInstall() {
       <section className="fg-section" id="by-hand">
         <div className="fg-rail">02 &middot; Optional apps</div>
         <div className="fg-body">
-          <h2>Install an app by its registry ID</h2>
+          <h2>Install an app by name</h2>
           <Code>{quickstart.choose}</Code>
-          <p>Pick an ID compatible with your node. Check the app's prerequisites and replace <code>APP_ID</code> below. This authorizes the selected app’s signed install steps and runs its checks.</p>
+          <p>The first column shows the names you can use. For example, the command below installs LastSecrets. Substitute another listed name to choose a different app. Check its prerequisites first. Selecting an app accepts its install steps and runs its checks.</p>
           <Code>{quickstart.app}</Code>
-          <p>Use <code>lastdb app status APP_ID --check --json</code> to verify it independently. Each app documents its own commands for working with data.</p>
+          <p>Use <code>lastdb app status lastsecrets --check --json</code> to verify it independently. Each app documents its own commands for working with data.</p>
         </div>
       </section>
       <section className="fg-section" id="database-only">

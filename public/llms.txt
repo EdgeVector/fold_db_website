@@ -33,15 +33,15 @@ Run as the logged-in macOS user with Homebrew on PATH. Set up the database:
 brew install edgevector/lastdb/lastdb && lastdb setup --non-interactive --json
 ```
 
-Choose an optional app with `lastdb app list`. Substitute its ID for APP_ID:
+Choose an optional app by name from the first column of `lastdb app list`. For example, to install LastSecrets:
 
 ```sh
-lastdb setup --app APP_ID --non-interactive --json
+lastdb setup --app lastsecrets --non-interactive --json
 ```
 
 The app option accepts the selected signed listing’s install steps. Check that app's prerequisites. Each app owns its commands, schemas and checks. Setup installs zero apps by default.
 
-For automation, run the two sides of && separately. Parse setup stdout as one JSON object. Exit zero and ready:true indicate success. database.build is the running daemon version. app.revision identifies the installed commit. A nonzero exit includes error.stage and error.detail. Resolve the cause and repeat the same command. Verify independently with lastdb status --json and lastdb app status APP_ID --check --json.
+For automation, run the two sides of && separately. Parse setup stdout as one JSON object. Exit zero and ready:true indicate success. database.build is the running daemon version. app.revision identifies the installed commit. A nonzero exit includes error.stage and error.detail. Resolve the cause and repeat the same command. Verify independently with lastdb status --json and lastdb app status lastsecrets --check --json.
 
 ## App Registry
 
