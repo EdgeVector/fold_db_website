@@ -1,0 +1,37 @@
+name: Check daily install run freshness
+on:
+  schedule:
+    - cron: '47 18 * * *'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+  issues: write
+concurrency: public-install-freshness
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check whether the scheduled public install ran
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          workflow=.github/workflows/install-proof.yml
+          run="$(gh api "repos/$GH_REPO/actions/workflows/install-proof.yml/runs?event=schedule&branch=main&per_page=1" --jq '.workflow_runs[0].created_at // empty')"
+          if [[ -z "$run" ]]; then
+            # Allow a new schedule one full cycle before its first expected result.
+            run="$(gh api "repos/$GH_REPO/commits?path=$workflow&sha=main&per_page=1" --jq '.[0].commit.committer.date')"
+          fi
+          title='Daily public install check is overdue'
+          issue="$(gh issue list --state open --search "\"$title\" in:title" --json number,title | jq -r --arg t "$title" 'map(select(.title == $t))[0].number // empty')"
+          elapsed=$(( $(date -u +%s) - $(date -ud "$run" +%s) ))
+          if (( elapsed > 36 * 3600 )); then
+            if [[ -z "$issue" ]]; then
+              gh issue create --title "$title" --body "No scheduled public installation run started in 36 hours. Check https://github.com/$GH_REPO/actions/workflows/install-proof.yml."
+            fi
+            exit 1
+          fi
+          if [[ -n "$issue" ]]; then gh issue close "$issue" --comment "The scheduled workflow has started again."; fi
