@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { parseFragment } from 'parse5';
 import { PRODUCT, FACTS } from '../src/content/product.js';
 import { OPERATION_COMMANDS, OPERATIONS_GUIDES } from '../src/content/operations.js';
 import { SCHEMA_DECLARE, WRITE_CREATE, READ_ONE, WRITE_REPLACE, LIST_KEYS, APP_SOCKET_READ } from '../src/content/apiExamples.js';
@@ -93,6 +94,12 @@ export function guideSearchEntries(root) {
   ];
 }
 
+// Extract text from the trusted prerendered pages; callers render it as text.
 export function plainText(html) {
-  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/&#(x[0-9a-f]+|\d+);/gi, (_, value) => String.fromCodePoint(value[0].toLowerCase() === 'x' ? parseInt(value.slice(1), 16) : Number(value))).replace(/&(?:amp|lt|gt|quot|apos|nbsp);/g, value => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&nbsp;': ' ' }[value])).replace(/\s+/g, ' ').trim();
+  const text = node => {
+    if (['script', 'style', 'template'].includes(node.tagName)) return '';
+    if (node.nodeName === '#text') return node.value;
+    return (node.childNodes || []).map(text).join(' ');
+  };
+  return text(parseFragment(html)).replace(/\s+/g, ' ').trim();
 }

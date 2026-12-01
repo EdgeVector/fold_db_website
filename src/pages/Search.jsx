@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 
 const KINDS = ['All', 'Guide', 'Docs', 'Apps', 'Articles', 'Pages'];
+const words = value => value.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || [];
 export default function Search() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') || '';
@@ -20,9 +21,9 @@ export default function Search() {
     return () => controller.abort();
   }, []);
   const results = useMemo(() => {
-    const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const terms = words(query);
     if (!terms.length) return [];
-    const matches = (value, term) => value.toLowerCase().split(/[^a-z0-9_]+/).some(word => word.startsWith(term));
+    const matches = (value, term) => words(value).some(word => word.startsWith(term));
     return entries.filter(entry => (kind === 'All' || kind === entry.kind) && terms.every(term => matches(`${entry.title} ${entry.text}`, term)))
       .map(entry => ({ ...entry, rank: terms.reduce((sum, term) => sum + (matches(entry.title, term) ? 10 : 0), 0) }))
       .sort((a, b) => b.rank - a.rank || a.title.localeCompare(b.title));
