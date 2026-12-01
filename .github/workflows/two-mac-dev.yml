@@ -1,6 +1,7 @@
 name: Two Macs share through DEV
 on:
   workflow_call:
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
