@@ -51,7 +51,7 @@ window.GUIDE_STORIES = [
         why: 'The database owns the decision about what becomes shared data.', part: 'publisher-intake' },
       { layer: 'exemem', title: 'Carry the signed result',
         text: 'The relay stores and routes the encrypted entries under its access rules. Each receiving LastDB verifies and applies accepted changes locally.',
-        why: 'ExeMem moves encrypted data. LastDB interprets and accepts record changes.', part: 'local-approval' }
+        why: 'LastDB Cloud moves encrypted data. LastDB interprets and accepts record changes.', part: 'local-approval' }
     ]
   },
   {

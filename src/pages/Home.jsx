@@ -75,7 +75,7 @@ const FAQ = [
     a: (
       <>
         The database and the apps are free. Cloud storage for backup is a paid subscription,
-        managed with <span className="bold">lastdb cloud payment</span>.
+        managed with <code>lastdb cloud payment</code>. <Link to="/cloud#pricing">See pricing and setup →</Link>
       </>
     ),
   },
@@ -83,8 +83,7 @@ const FAQ = [
     q: 'Who pays for the cloud?',
     a: (
       <>
-        The developer does. To publish an app you need a paid Exemem subscription. Exemem is the cloud service
-        that LastDB uses for backup and sharing. People who use a published app pay nothing to use it.
+        The developer does. To publish an app you need a paid <Link to="/cloud">LastDB Cloud</Link> subscription. People who use a published app pay nothing to use it.
         Building and running an app on your own Mac needs no subscription either.
       </>
     ),
@@ -277,6 +276,7 @@ export default function Home() {
           <p>
             All of your code runs on your users&rsquo; machines. The cloud stores and passes along
             end-to-end encrypted bytes. It runs none of your logic, and you host nothing.
+            {' '}<Link to="/cloud">How cloud backup and sharing work →</Link>
           </p>
         </div>
       </div>
@@ -456,7 +456,7 @@ export default function Home() {
             <p>
               Each person installs the app by name. It runs on their Mac, against their own LastDB
               and the databases they share. An update is a new entry that their LastDB checks before it installs.
-              Publishing needs a paid Exemem subscription. Building and running locally does not,
+              Publishing needs a paid LastDB Cloud subscription. Building and running locally does not,
               and the people who install your app pay nothing to use it.
             </p>
           </div>

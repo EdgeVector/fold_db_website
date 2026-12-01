@@ -39,7 +39,7 @@ export default function CopyBlock({ text, label = 'Copy' }) {
         type="button"
         className={`copy-block-btn${status === 'copied' ? ' copied' : ''}`}
         onClick={handleCopy}
-        aria-label={status === 'copied' ? 'Copied to clipboard' : 'Copy install script'}
+        aria-label={status === 'copied' ? 'Copied to clipboard' : 'Copy command to clipboard'}
       >
         {buttonLabel}
       </button>

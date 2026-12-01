@@ -339,7 +339,7 @@ lastdb app install your-app`}</Code>
               The manifest names the app, its schemas, and the commit to install. Each person installs the app by name, and it runs on their own Mac.
             </p>
             <p className="fg-note">
-              Publishing needs a paid Exemem subscription. Exemem is the cloud service that LastDB uses for backup and sharing.
+              Publishing needs a paid <Link to="/cloud">LastDB Cloud</Link> subscription.
               People who use a published app pay nothing to use it. Building and running an app on your own Mac needs no subscription.
             </p>
           </div>

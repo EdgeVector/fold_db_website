@@ -10,7 +10,7 @@
 > write your own app on the same socket and publish it to the registry.
 >
 > Local use needs no account. Optional cloud backup connects your local database
-> with `lastdb backup connect`. Paid cloud storage is set up with `lastdb cloud`.
+> with `lastdb backup connect --env prod`. Paid cloud storage is set up with `lastdb cloud`.
 
 Website: https://thelastdb.com
 Pages are prerendered at build time so agents and curl can read them without executing JavaScript.
@@ -20,8 +20,8 @@ Status: alpha. macOS on Apple Silicon only.
 ## Understand LastDB
 
 Interactive system guide: https://thelastdb.com/explore/#diagram
-Start with Apps, LastDB, and ExeMem. Open layers and sublayers for inputs, outputs, guarantees, and shared contracts. Optional guided stories follow saving, reading, sharing, and recovery. Search reaches all 150 detailed parts, including examples, limits, connected parts, and pinned sources.
-Reviewed LastDB revision: `b2d0bf971e52ad3d1913a746c080b6b47c843535` (460 commits after `c70e6fdc`; this review covers 1 after `cf41afc71`). The 1 December 2026 review covers schema definition IDs computed from an app’s own manifest. Publication can describe a new definition while the node still holds the old one; installation checks the signed definition and compatibility separately. Layers and shared contracts show that boundary. LastDB owns record rules and safe retention; ExeMem carries encrypted data. Member attachments, arbitrary metadata in signed entries, bundle loading, and PROD recovery retain limits.
+Start with Apps, LastDB, and LastDB Cloud. Open layers and sublayers for inputs, outputs, guarantees, and shared contracts. Optional guided stories follow saving, reading, sharing, and recovery. Search reaches all 150 detailed parts, including examples, limits, connected parts, and pinned sources.
+Reviewed LastDB revision: `b2d0bf971e52ad3d1913a746c080b6b47c843535` (460 commits after `c70e6fdc`; this review covers 1 after `cf41afc71`). The 1 December 2026 review covers schema definition IDs computed from an app’s own manifest. Publication can describe a new definition while the node still holds the old one; installation checks the signed definition and compatibility separately. Layers and shared contracts show that boundary. LastDB owns record rules and safe retention; LastDB Cloud carries encrypted data. Member attachments, arbitrary metadata in signed entries, bundle loading, and PROD recovery retain limits.
 JavaScript enables the interactive layers. Public source notes: https://thelastdb.com/explore/sources/design-notes.html
 
 ## Install (macOS Apple Silicon)
@@ -233,7 +233,7 @@ lastdb app publish --manifest manifest.json
 ```
 
 Each person installs the app by name with `lastdb app install <app>`.
-Publishing needs a paid Exemem subscription; Exemem is the cloud service LastDB uses for backup and sharing.
+Publishing needs a paid LastDB Cloud subscription. See https://thelastdb.com/cloud for pricing and setup.
 People who use a published app pay nothing to use it. Building and running an app locally needs no subscription.
 
 ## Key pages
@@ -242,6 +242,7 @@ People who use a published app pay nothing to use it. Building and running an ap
 - https://thelastdb.com/install.sh — the installer script
 - https://thelastdb.com/apps — live App Registry catalog and starter apps
 - https://thelastdb.com/start — daily use and agent MCP
+- https://thelastdb.com/cloud — paid cloud backup, recovery, database sharing, and setup
 - https://thelastdb.com/about — product thesis
 - https://thelastdb.com/developer — socket API for builders
 - https://thelastdb.com/explore/#diagram — interactive system guide
