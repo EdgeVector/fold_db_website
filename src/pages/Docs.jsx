@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import CopyBlock from '../components/CopyBlock';
 import Start from './Start';
 import { PRODUCT } from '../content/product';
-import { OPERATION_COMMANDS, OPERATIONS_GUIDES } from '../content/operations';
+import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART } from '../content/operations';
 
 export const DOC_PAGES = OPERATIONS_GUIDES.map((page, i) => ({
   ...page,
@@ -50,9 +50,23 @@ export default function Docs() {
 
 export function DocsInstall() {
   return <>
-    <DocsHeader title="Install LastDB" path="/docs/install" heading="Install LastDB" lede="Install the node and starter apps on macOS with Apple Silicon." description="Install LastDB on macOS Apple Silicon and install the starter apps." />
-    <section className="fg-section" id="install"><div className="fg-rail">01 &middot; Prerequisites</div><div className="fg-body"><h2>Prepare this Mac.</h2><ul><li>Use macOS on Apple Silicon.</li><li>Install <a href="https://brew.sh">Homebrew</a>.</li><li>Install <a href="https://bun.sh">Bun</a> and make sure <code>bun</code> is on your PATH. The starter apps use Bun during install; the LastDB installer does not install it.</li></ul><p>Then review the installer and app plans:</p><CopyBlock text={OPERATION_COMMANDS.installReview} /><CopyBlock text={OPERATION_COMMANDS.installAccept} /><p>The first run installs LastDB, sets up a fresh managed service, and prints the plans for missing starter apps. Review every plan before running the second command to give consent. See <a href="/install.sh">the installer script</a>.</p><p className="fg-note">Save the recovery phrase in a password manager. It restores the personal cloud backup. Do not put it in notes, source files, or logs.</p></div></section>
-    <section className="fg-section" id="managed"><div className="fg-rail">02 &middot; Managed lifecycle</div><div className="fg-body"><h2>Set up a managed service.</h2><CopyBlock text={`lastdb --help\nlastdb upgrade --help\nlastdb service --help\nlastdb service install`} /><p>The current Homebrew formula installs the binaries and has no service block. On a fresh home, <code>lastdb service install</code> creates the managed LaunchAgent. It also installs the automatic node update job and the App Registry app updater. App update plans still require consent when their instructions change.</p><p>If an older Homebrew job already runs LastDB, keep it running and explicitly adopt it with its exact label; the installer does not adopt an existing job unless you pass <code>--adopt-service LABEL</code>.</p><CopyBlock text={OPERATION_COMMANDS.installerAdopt} /><p><code>homebrew.mxcl.lastdb</code> is a label used by an older Homebrew service. The current formula has no service label. Confirm the label from the existing job definition before adoption.</p><p className="fg-more"><Link to="/docs/upgrade">Upgrade, adopt, or remove the install &rarr;</Link> · <Link to="/docs/upgrade#limits">Removal steps &rarr;</Link></p></div></section>
+    <DocsHeader title="Install LastDB" path="/docs/install" heading="Install LastDB" lede="Start your database and choose the apps that use it." description="Install LastDB with Homebrew on an Apple Silicon Mac and verify any selected registry app from the CLI." />
+    <section className="fg-section" id="install">
+      <div className="fg-rail">01 &middot; First use</div>
+      <div className="fg-body">
+        <h2>Start your database</h2>
+        <p>Use your login account on an Apple Silicon Mac with <a href="https://brew.sh">Homebrew</a> on your PATH.</p>
+        <CopyBlock text={QUICKSTART.install} />
+        <p>Success returns <code>"ready": true</code> and the running daemon version in <code>database.build</code>. For scripts, run the Homebrew and setup commands separately. Setup writes one JSON object to stdout and accepts closed stdin.</p>
+        <h2>Choose an app by name</h2>
+        <CopyBlock text={QUICKSTART.choose} />
+        <p>The first column lists the names you can use. You can also <Link to="/apps">find an app by its title and copy its install command</Link>. The example below installs LastSecrets, which uses Git and Bun. Check <code>git --version</code> and <code>bun --version</code> first. Substitute any other listed name to choose that app. Check the app’s prerequisites first. Selecting it accepts its install steps and runs its checks.</p>
+        <CopyBlock text={QUICKSTART.app} />
+        <p>Run <code>lastdb app status lastsecrets --check --json</code> to check this example independently. Use each app’s own commands to work with its data.</p>
+        <p>On failure, setup exits nonzero. Read <code>error.stage</code> and <code>error.detail</code>, resolve the cause and repeat the command. A healthy database stays available if an app fails.</p>
+      </div>
+    </section>
+    <section className="fg-section" id="managed"><div className="fg-rail">02 &middot; Managed lifecycle</div><div className="fg-body"><h2>Set up a managed service.</h2><CopyBlock text={`lastdb --help\nlastdb upgrade --help\nlastdb service --help`} /><p>The current Homebrew formula installs the binaries and has no service block. On a fresh home, <code>lastdb service install</code> creates the managed LaunchAgent. It also installs the automatic node update job and the App Registry app updater. App update plans still require consent when their instructions change.</p><p>If an older Homebrew job already runs LastDB, keep it running and explicitly adopt it with its exact label; the installer does not adopt an existing job unless you pass <code>--adopt-service LABEL</code>.</p><CopyBlock text={OPERATION_COMMANDS.installerAdopt} /><p><code>homebrew.mxcl.lastdb</code> is a label used by an older Homebrew service. The current formula has no service label. Confirm the label from the existing job definition before adoption.</p><p className="fg-more"><Link to="/docs/upgrade">Upgrade, adopt, or remove the install &rarr;</Link> · <Link to="/docs/upgrade#limits">Removal steps &rarr;</Link></p></div></section>
     <section className="fg-section" id="verify"><div className="fg-rail">03 &middot; Verify</div><div className="fg-body"><h2>Confirm the node responds.</h2><CopyBlock text={OPERATION_COMMANDS.health} /><p>Health should return JSON with <code>"status":"ok"</code>. The status and version commands report the installed release, which may differ from the reviewed source revision above.</p></div></section>
     <RelatedDocs currentPath="/docs/install" />
   </>;

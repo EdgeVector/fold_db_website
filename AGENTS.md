@@ -30,3 +30,10 @@ Situation: `no-tests-all-repos-20261009`.
 - `public/site.css` holds every colour and font as CSS variables. Every page loads it first, including the Explore guide under `public/explore/`.
 - Do not set a hex colour, `rgb()`, `hsl()`, or a font family anywhere else. Use `var(--token)`. Add a token to `public/site.css` when none fits.
 - `scripts/check-colours.mjs` enforces this in `.lastgit/ci.sh`. Do not bypass it.
+
+## Public installation instructions
+
+Qualify changes to the public quickstart on a clean hosted Apple Silicon Mac.
+Execute the documented Homebrew installation and verify the running package and
+selected apps. Check the deployed instructions daily. Keep these operational
+checks scoped to the installer, release and quickstart paths.

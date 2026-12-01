@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import CopyBlock from '../components/CopyBlock';
 import HubToMesh from '../components/HubToMesh';
 import SystemOverview from '../components/SystemOverview';
-import { PRODUCT, FACTS, COMMANDS } from '../content/product';
+import { PRODUCT, FACTS } from '../content/product';
+
+import { QUICKSTART } from '../content/operations';
 
 const description = 'Build apps that let people share a database by invitation. LastDB Cloud relays encrypted changes. Each device verifies the signed history it receives.';
 
@@ -61,10 +63,14 @@ export default function Home() {
       </article>
     </section>
     <section className="home-section" id="install">
-      <h2>Start with the installer.</h2>
-      <p>Download and inspect the installer. Its first run installs and starts the node, then shows the starter-app plans. App installation requires explicit acceptance.</p>
-      <CopyBlock text={COMMANDS.installReview} accessibleLabel="Copy installer download and plan commands" />
-      <p><Link to="/docs/install">Read prerequisites, consent, and uninstall instructions →</Link></p>
+      <h2>Start your own LastDB.</h2>
+      <p>Open Terminal on an Apple Silicon Mac with Homebrew installed. This command starts your database. A coding agent can run it too.</p>
+      <CopyBlock text={QUICKSTART.install} label="Copy quickstart command" accessibleLabel="Copy Homebrew quickstart command" />
+      <p>Look for <code>"ready": true</code>. To add an app, list the compatible names.</p>
+      <CopyBlock text={QUICKSTART.choose} accessibleLabel="Copy app list command" />
+      <p>For example, with Git and Bun on your PATH, this installs LastSecrets. Use a name from the first column, or <Link to="/apps">find an app and copy its install command</Link>.</p>
+      <CopyBlock text={QUICKSTART.app} accessibleLabel="Copy example app installation" />
+      <p><Link to="/docs/install">Install guide and automation output →</Link></p>
     </section>
     <section className="home-section" id="faq">
       <h2>Know the boundaries.</h2>

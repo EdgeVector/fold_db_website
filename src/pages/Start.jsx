@@ -45,7 +45,7 @@ export default function Start() {
         <h1>How to use it</h1>
         <div className="fg-hero-row">
           <p>
-            This page assumes LastDB and the starter apps are installed.
+            These examples use two optional apps, Brain and LastSecrets. Choose the app you want to try from the registry.
             It covers daily use, for you and for your AI agent.
           </p>
           <div className="fg-actions">

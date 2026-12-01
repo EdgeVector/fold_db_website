@@ -34,21 +34,26 @@ Interactive layers start with Apps, LastDB, and LastDB Cloud. Each layer names i
 
 ## Install
 
-Read https://thelastdb.com/install.sh first. It needs Homebrew and Bun on PATH. The first run installs and starts the node, then prints starter-app plans and stops for consent (exit 3).
+On an Apple Silicon Mac with Homebrew on PATH, run as the logged-in user:
 
 ```sh
-curl -fsSL https://thelastdb.com/install.sh -o install.sh
-sh install.sh
+brew install edgevector/lastdb/lastdb && lastdb setup --non-interactive --json
 ```
 
-Only after the user has reviewed and accepted the app plans:
+The default starts your local database. Choose an optional app by name from the first column:
 
 ```sh
-sh install.sh --accept-install
-brain init
+lastdb app list
 ```
 
-Save the recovery phrase securely, outside chat, logs, and source files. The script's PASS or FAIL describes that install run.
+For example, to install LastSecrets with Git and Bun on PATH:
+
+```sh
+lastdb setup --app lastsecrets --non-interactive --json
+```
+
+Selecting an app accepts its signed install steps. Check its prerequisites first. Each app provides its own commands for working with data.
+For automation, capture Homebrew output separately. Parse setup stdout as one JSON object. Exit zero and ready:true indicate success. database.build identifies the running daemon, and app.revision identifies the installed app commit. On a nonzero exit, read error.stage and error.detail and repeat setup after resolving the cause.
 
 ## Operate the node
 
@@ -135,7 +140,7 @@ Use LastSecrets for credentials. Store values on stdin, keep lastsecrets:// loca
 - https://thelastdb.com/cloud — Cloud backup, sharing, pricing, and setup.
 - https://thelastdb.com/cloud/privacy — Account, website, and payment privacy.
 - https://thelastdb.com/cloud/terms — Cloud terms of service.
-- https://thelastdb.com/docs/install — Install the node and starter apps.
+- https://thelastdb.com/docs/install — Start your database and choose an optional app.
 - https://thelastdb.com/start — Use Brain, LastSecrets, and MCP.
 - https://thelastdb.com/docs/upgrade — Check, update, roll back, or adopt a managed service.
 - https://thelastdb.com/docs/backup-recovery — Connect cloud backup and restore into a fresh home.

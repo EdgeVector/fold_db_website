@@ -1,40 +1,71 @@
-# Runs the public install path (public/install.sh) on a clean Apple Silicon
-# runner, then the commands and socket requests the site prints.
-#
-# This is an operational check of the real product path, not a merge gate. It
-# is not part of `ci-required`. It runs when the installer or this check
-# changes, and on demand. The result is the job summary; raw output stays on
-# the runner.
 name: install-proof
-
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - public/install.sh
-      - scripts/install-proof.sh
-      - .github/workflows/install-proof.yml
+  workflow_call:
+    inputs:
+      check_public_site:
+        type: boolean
+        default: false
   workflow_dispatch:
+    inputs:
+      check_public_site:
+        type: boolean
+        default: true
+  schedule:
+    - cron: '17 14 * * *'
+  deployment_status:
+  workflow_run:
+    workflows: [ci-required]
+    branches: [main]
+    types: [completed]
 
 permissions:
   contents: read
 
-concurrency:
-  group: install-proof-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   install-proof:
-    name: install-proof
-    # macos-15 is Apple Silicon (arm64). The installer refuses anything else.
+    if: >-
+      (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) &&
+      (github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'production'))
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
-      - name: Install and exercise LastDB on a clean machine
+        with:
+          bun-version: '1.3.10'
+      - name: Run the Homebrew quickstart and verify two optional apps
         env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
-          NO_COLOR: "1"
+          CHECK_PUBLIC_SITE: ${{ inputs.check_public_site || github.event_name == 'schedule' || github.event_name == 'deployment_status' || github.event_name == 'workflow_run' }}
+          WAIT_FOR_PUBLICATION: ${{ github.event_name == 'workflow_run' }}
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
         run: bash scripts/install-proof.sh
+
+  incident:
+    needs: install-proof
+    if: always() && needs.install-proof.result != 'skipped' && (github.event_name == 'schedule' || github.event_name == 'deployment_status' || github.event_name == 'workflow_run' || inputs.check_public_site)
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+    concurrency: public-install-incident
+    steps:
+      - name: Track one public installation incident
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.install-proof.result }}
+        run: |
+          set -euo pipefail
+          title='Public Homebrew quickstart is failing'
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          issue="$(gh issue list --state open --search "\"$title\" in:title" --json number,title | jq -r --arg t "$title" 'map(select(.title == $t))[0].number // empty')"
+          if [[ "$RESULT" == success ]]; then
+            if [[ -n "$issue" ]]; then gh issue close "$issue" --comment "Verified on a clean Mac: $run"; fi
+          elif [[ -n "$issue" ]]; then
+            gh issue comment "$issue" --body "Public install check $RESULT: $run"
+          else
+            gh issue create --title "$title" --body "Public install check $RESULT: $run"
+          fi

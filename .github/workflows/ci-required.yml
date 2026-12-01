@@ -34,12 +34,44 @@ jobs:
           FORCE_COLOR: "0"
         run: bash .lastgit/ci.sh
 
+  quickstart-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          changed=true
+          if [[ -n "$BASE" ]] && git cat-file -e "$BASE^{commit}"; then
+            if git diff --quiet "$BASE" HEAD -- src/content/operations.js scripts/site-content.mjs src/pages/{Home,Docs,Apps}.jsx src/components/LiveAppRegistry.jsx public/{install.sh,llms.txt} scripts/{prerender.mjs,install-proof.sh,verify-live-quickstart.py} .github/workflows/{ci-required,install-proof}.yml; then changed=false; fi
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+  public-formula:
+    needs: quickstart-changes
+    if: needs.quickstart-changes.outputs.changed == 'true'
+    uses: ./.github/workflows/install-proof.yml
+    permissions:
+      contents: read
+      issues: write
+
   ci-required:
     name: ci-required
     if: always()
-    needs: [build]
+    needs: [build, quickstart-changes, public-formula]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every job to succeed
         run: |
-          test "${{ needs.build.result }}" = "success"
+          test "${{ needs.build.result }}" = success
+          test "${{ needs.quickstart-changes.result }}" = success
+          if [[ "${{ needs.quickstart-changes.outputs.changed }}" == true ]]; then
+            test "${{ needs.public-formula.result }}" = success
+          fi

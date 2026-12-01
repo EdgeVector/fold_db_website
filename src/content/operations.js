@@ -1,7 +1,16 @@
 // Copyable commands shared by the operations pages and generated site guides.
+export function setupAppCommand(name, next = false) {
+  if (!/^[a-z0-9-]{1,40}$/.test(name)) throw new Error('Invalid registry name');
+  return `lastdb setup --app ${name}${next ? ' --channel next' : ''} --non-interactive --json`;
+}
+
+export const QUICKSTART = {
+  install: 'brew install edgevector/lastdb/lastdb && lastdb setup --non-interactive --json',
+  choose: 'lastdb app list',
+  app: setupAppCommand('lastsecrets'),
+};
+
 export const OPERATION_COMMANDS = {
-  installReview: `curl -fsSL https://thelastdb.com/install.sh -o install.sh\nsh install.sh`,
-  installAccept: `sh install.sh --accept-install\nbrain init`,
   installerAdopt: `sh install.sh --adopt-service homebrew.mxcl.lastdb`,
   health: `lastdb status\ncurl --fail --silent --show-error --unix-socket ~/.lastdb/data/folddb.sock http://localhost/health`,
   managedStatus: `lastdb upgrade --status`,
@@ -16,7 +25,7 @@ export const OPERATION_COMMANDS = {
 };
 
 export const OPERATIONS_GUIDES = [
-  { path: '/docs/install', title: 'Install', summary: 'Install the node and starter apps.' },
+  { path: '/docs/install', title: 'Install', summary: 'Start your database and choose an optional app.' },
   { path: '/start', title: 'Use LastDB', summary: 'Use Brain, LastSecrets, and MCP.' },
   { path: '/docs/upgrade', title: 'Upgrade', summary: 'Check, update, roll back, or adopt a managed service.' },
   { path: '/docs/backup-recovery', title: 'Backup and recovery', summary: 'Connect cloud backup and restore into a fresh home.' },

@@ -1,4 +1,3 @@
-import { OPERATION_COMMANDS } from './operations.js';
 // Current product facts shared by pages and the generated agent guide.
 // A source review describes merged code, not every installed release.
 export const PRODUCT = {
@@ -20,8 +19,6 @@ export const FACTS = {
   cloud: 'LastDB Cloud is the backup and sharing service built into LastDB. It stores and carries encrypted data. LastDB owns record rules, recovery correctness, and cleanup decisions. This uses a central relay, not a peer-to-peer network.',
 };
 export const COMMANDS = {
-  installReview: OPERATION_COMMANDS.installReview,
-  installAccept: OPERATION_COMMANDS.installAccept,
   health: 'curl --fail --silent --show-error --unix-socket ~/.lastdb/data/folddb.sock http://localhost/health',
   versions: 'lastdb status\nlastdb --version\nlastdbd --version',
   lastseek: 'lastdb app install lastseek --channel next\nlastdb app install lastseek --channel next --accept-install',

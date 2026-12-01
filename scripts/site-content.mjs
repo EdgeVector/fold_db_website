@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { parseFragment } from 'parse5';
 import { PRODUCT, FACTS } from '../src/content/product.js';
-import { OPERATION_COMMANDS, OPERATIONS_GUIDES } from '../src/content/operations.js';
+import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART } from '../src/content/operations.js';
 import { SCHEMA_DECLARE, WRITE_CREATE, READ_ONE, WRITE_REPLACE, LIST_KEYS, APP_SOCKET_READ } from '../src/content/apiExamples.js';
 
 const fence = text => `\n\`\`\`sh\n${text}\n\`\`\`\n`;
@@ -35,11 +35,14 @@ Interactive layers start with Apps, LastDB, and LastDB Cloud. Each layer names i
 
 ## Install
 
-Read https://thelastdb.com/install.sh first. It needs Homebrew and Bun on PATH. The first run installs and starts the node, then prints starter-app plans and stops for consent (exit 3).
-${fence(OPERATION_COMMANDS.installReview)}
-Only after the user has reviewed and accepted the app plans:
-${fence(OPERATION_COMMANDS.installAccept)}
-Save the recovery phrase securely, outside chat, logs, and source files. The script's PASS or FAIL describes that install run.
+On an Apple Silicon Mac with Homebrew on PATH, run as the logged-in user:
+${fence(QUICKSTART.install)}
+The default starts your local database. Choose an optional app by name from the first column:
+${fence(QUICKSTART.choose)}
+For example, to install LastSecrets with Git and Bun on PATH:
+${fence(QUICKSTART.app)}
+Selecting an app accepts its signed install steps. Check its prerequisites first. Each app provides its own commands for working with data.
+For automation, capture Homebrew output separately. Parse setup stdout as one JSON object. Exit zero and ready:true indicate success. database.build identifies the running daemon, and app.revision identifies the installed app commit. On a nonzero exit, read error.stage and error.detail and repeat setup after resolving the cause.
 
 ## Operate the node
 
