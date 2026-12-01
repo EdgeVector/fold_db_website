@@ -17,9 +17,13 @@ Reviewed merged source: ${PRODUCT.revision} (${PRODUCT.reviewed}). Installed rel
 
 ## Choose a path
 
-- Use: https://thelastdb.com/docs
-- Build: https://thelastdb.com/developer
-- Understand: https://thelastdb.com/explore/#diagram
+- Find apps for your own projects: https://thelastdb.com/apps
+- Use Brain and LastSecrets: https://thelastdb.com/start
+- Write a local tool or develop an app: https://thelastdb.com/developer
+- Publish an app for other people to install: https://thelastdb.com/docs/publishing
+- Share a database by invitation: https://thelastdb.com/docs/sharing
+- Install and manage LastDB: https://thelastdb.com/docs
+- Explore the system: https://thelastdb.com/explore/#diagram
 - Search every page, layer, and contract: https://thelastdb.com/search
 
 ## Current contracts
