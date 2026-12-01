@@ -66,14 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           root="$(mktemp -d /tmp/ldev.XXXXXX)"
-          args=(--cli "$(brew --prefix lastdb)/bin/lastdb" --daemon "$(brew --prefix lastdb)/bin/lastdbd" --revision "$RELEASE_SHA")
-          # No input or environment override. Read only DEV from the shipped contract.
-          dev="$(jq -er '.environments | select(.dev.exemem_api != .prod.exemem_api) | .dev.exemem_api | select(startswith("https://"))' lastdb_node/environments.json)"
-          echo "Homebrew $RELEASE_VERSION, source $RELEASE_SHA, relay $dev." >> "$GITHUB_STEP_SUMMARY"
-          python scripts/operations/personal_database_proof.py "${args[@]}" --relay-url "$dev" \
-            --entry-audit "$PWD/target/debug/entry_audit" --output "$root/p"
-          python scripts/operations/shared_database_proof.py "${args[@]}" --relay-url "$dev" --output "$root/s"
-          echo 'The released Mac binaries completed personal recovery and shared database restart, restore and cleanup on DEV.' >> "$GITHUB_STEP_SUMMARY"
+          python ../scripts/released-dev-relay.py "$PWD" "$(brew --prefix lastdb)" "$root"
 
   incident:
     if: always() && needs.qualify.result != 'skipped'
