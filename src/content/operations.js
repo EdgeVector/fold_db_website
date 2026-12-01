@@ -9,9 +9,9 @@ export const OPERATION_COMMANDS = {
   managedRollback: `lastdb upgrade --rollback`,
   serviceInstall: `lastdb service install`,
   adoptService: `lastdb service adopt --label homebrew.mxcl.lastdb`,
-  snapshot: `lastdb backup snapshot --wait`,
-  connectBackup: `lastdb backup connect --env prod`,
-  restore: `read -s RECOVERY_PHRASE\nprintf '\\n'\nprintf '%s' "$RECOVERY_PHRASE" | lastdb --data-dir "$HOME/.lastdb" backup restore --recovery-phrase-stdin --into "$HOME/.lastdb-recovered"\nunset RECOVERY_PHRASE`,
+  snapshot: `lastdb cloud snapshot --wait`,
+  connectBackup: `lastdb cloud connect --env prod`,
+  restore: `read -s RECOVERY_PHRASE\nprintf '\\n'\nprintf '%s' "$RECOVERY_PHRASE" | lastdb --data-dir "$HOME/.lastdb" cloud restore --recovery-phrase-stdin --into "$HOME/.lastdb-recovered"\nunset RECOVERY_PHRASE`,
   uninstallFormula: `brew uninstall edgevector/lastdb/lastdb`,
 };
 
