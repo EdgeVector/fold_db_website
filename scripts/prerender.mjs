@@ -54,6 +54,10 @@ async function main() {
   const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
   const vite = await createServer({
+    ssr: {
+      noExternal: ['react-router-dom', 'react-router'],
+      resolve: { conditions: ['module', 'module-sync', 'node', 'development'] },
+    },
     root,
     server: { middlewareMode: true },
     appType: 'custom',

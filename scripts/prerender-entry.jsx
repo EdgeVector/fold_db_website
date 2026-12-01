@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { renderToString } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom/server';
+import { StaticRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Layout from '../src/components/Layout.jsx';
 import AppRoutes, { PRERENDER_PATHS } from '../src/AppRoutes.jsx';
