@@ -248,7 +248,7 @@ export default function About() {
             <div>
               <dt>Schemas and keys</dt>
               <dd>
-                A schema names its fields, its primary key, and any named alternate keys. A record holds one value
+                A schema names its fields and primary key. Marked fields provide alternate lookups. A record holds one value
                 for each field. Record reads use a primary or alternate key, either a hash or a hash plus a range. A separate paged listing returns one schema’s primary keys without field values.
               </dd>
             </div>

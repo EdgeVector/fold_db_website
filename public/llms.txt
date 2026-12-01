@@ -2,7 +2,7 @@
 
 Massively multi-user apps with no central database. LastDB Cloud relays end-to-end encrypted changes between invited participants. Each device checks signatures and hash links before applying shared history. Alpha. macOS on Apple Silicon.
 Website: https://thelastdb.com/
-Reviewed merged source: 7ed99964c9e08eff4ea0edac28314228921dea5f (1 December 2026). Installed releases may differ.
+Reviewed merged source: 1cd12aff8306e14cfa359f448e060a6284022950 (1 December 2026). Installed releases may differ.
 
 ## Choose a path
 
@@ -61,34 +61,42 @@ Check health and managed update state:
 
 ```sh
 lastdb status
-curl --fail --silent --show-error --unix-socket ~/.lastdb/data/folddb.sock http://localhost/health
+socket="$HOME/.lastdb/folddb.sock"
+[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+curl --fail --silent --show-error --unix-socket "$socket" http://localhost/health
 lastdb upgrade --status
 ```
 
 Managed upgrades use the signed update and rollback path. Do not substitute Homebrew upgrades or manual symlink changes for a managed installation. Service adoption is a state-changing operation; read its prerequisites at https://thelastdb.com/docs/upgrade.
 
-Backup, restore, and service changes need the user's authorization and their own prerequisites. A connected account is not proof of a completed backup. Restore uses a fresh destination, needs the recovery phrase and relay access, and restores the personal database. This documentation review did not perform production recovery. Follow https://thelastdb.com/docs/backup-recovery.
+Backup, restore, and service changes need the user's authorization and their own prerequisites. A connected account is not proof of a completed backup. Restore uses a fresh destination, needs the recovery phrase and relay access, and always restores the personal database. Repeat --database <ID> to include other databases owned by the same identity. Names, sharing configuration, installed apps, and received databases are not recovered by those IDs. This documentation review did not perform production recovery. Follow https://thelastdb.com/docs/backup-recovery.
 
 ## Build: local owner tutorial
 
-The owner socket is $HOME/.lastdb/data/folddb.sock. These bootstrap examples use owner privileges; they do not register an installed app grant. Declare the schema, create the record, then read it:
+The owner socket is $HOME/.lastdb/folddb.sock. The examples also accept older installed releases with sockets under data/. These bootstrap examples use owner privileges; they do not register an installed app grant. Declare the schema, create the record, then read it:
 
 ```sh
-curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+socket="$HOME/.lastdb/folddb.sock"
+[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/api/apps/declare-schema \
   -H 'Content-Type: application/json' \
   -d '{"app_id":"notes","schema":{"name":"notes/Note","schema_type":"Hash","record_keys":{"primary":{"kind":"hash"},"alternates":{}},"fields":["id","title","body"],"field_types":{"id":"String","title":"String","body":"String"},"field_descriptions":{"id":"Note id","title":"Title","body":"Note text"},"field_versions":{"id":1,"title":1,"body":1}}}'
 ```
 
 ```sh
-curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+socket="$HOME/.lastdb/folddb.sock"
+[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/v1/write \
   -H 'Content-Type: application/json' \
   -d '{"mutations":[{"schema":"notes/Note","op":"create","key":{"hash":"n1"},"record":{"id":"n1","title":"First note","body":"Hello"}}]}'
 ```
 
 ```sh
-curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+socket="$HOME/.lastdb/folddb.sock"
+[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/v1/read \
   -H 'Content-Type: application/json' \
   -d '{"reads":[{"schema":"notes/Note","key":{"hash":"n1"}}]}'
@@ -103,7 +111,9 @@ lastdb get notes/Note --key-hash n1 --json
 Use the returned revision for replacement; omitted fields are not preserved:
 
 ```sh
-curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+socket="$HOME/.lastdb/folddb.sock"
+[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/v1/write \
   -H 'Content-Type: application/json' \
   -d '{"mutations":[{"schema":"notes/Note","op":"replace","key":{"hash":"n1"},"revision":"REVISION_FROM_READ","record":{"id":"n1","title":"Revised title","body":"Updated text"}}]}'
@@ -112,7 +122,9 @@ curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
 List primary keys one page at a time. Follow the returned continuation before claiming complete membership:
 
 ```sh
-curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+socket="$HOME/.lastdb/folddb.sock"
+[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/v1/read \
   -H 'Content-Type: application/json' \
   -d '{"reads":[{"schema":"notes/Note","keys_only":true,"limit":100}]}'
@@ -125,7 +137,9 @@ Batch independent reads and mutations. Inspect each result, not only the HTTP st
 Installed apps use apps.sock and their registered X-LastDB-App identity. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
 
 ```sh
-curl --fail-with-body --unix-socket "$HOME/.lastdb/data/apps.sock" \
+socket="$HOME/.lastdb/apps.sock"
+[ -S "$socket" ] || socket="$HOME/.lastdb/data/apps.sock"
+curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/v1/read \
   -H 'Content-Type: application/json' \
   -H 'X-LastDB-App: notes' \

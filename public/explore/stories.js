@@ -4,7 +4,7 @@ window.GUIDE_STORIES = [
     id: 'save', title: 'Save a change', summary: 'Follow a directly permitted write to local success, then cloud delivery.',
     steps: [
       { layer: 'apps', title: 'Ask for a complete change',
-        text: 'A photo app reads a record and its revision. It sends the edited record, the revision it expects, and any app-supplied addresses. LastDB computes keys for marked fields.',
+        text: 'A photo app reads a record and its revision. It sends the complete edited record and the revision it expects. LastDB derives its declared alternate keys from the record fields.',
         why: 'The revision prevents an old edit from silently replacing newer data.', part: 'conditions' },
       { layer: 'engine', title: 'Check the record rules',
         text: 'This story follows a node allowed to write directly. LastDB checks the schema and expected revision, then prepares the record and its alternate entries together. A member write instead follows the proposal story.',
@@ -58,7 +58,7 @@ window.GUIDE_STORIES = [
     id: 'recover', title: 'Recover a database', summary: 'Start from a checkpoint, then follow later signed changes.',
     steps: [
       { layer: 'sync', title: 'Choose the recovery source',
-        text: 'Personal recovery uses the owner’s recovery phrase, a relay, and an unused destination. Shared database recovery uses its signed identity and access rules.',
+        text: 'Fresh-home restore uses the owner’s recovery phrase, a relay, and a new destination. It always restores the default database; repeat --database with an owned database ID to restore another. A received database needs its publisher-supplied read key.',
         why: 'Recovery needs the right identity and keys before it can trust stored bytes.', part: 'restore' },
       { layer: 'disk', title: 'Verify the newest checkpoint',
         text: 'Fresh-home restore checks the newest snapshot, manifest, and files before installing them. An installation failure returns an error; there is no older-checkpoint fallback. A joining database adopts a snapshot if the relay has one.',
@@ -67,7 +67,7 @@ window.GUIDE_STORIES = [
         text: 'Verify and decrypt entries after the covered positions. Save accepted records and replay progress together, applying the record ordering rules.',
         why: 'Arrival order alone must not choose which field or attachment wins.', part: 'write-order' },
       { layer: 'interface', title: 'Check what is ready',
-        text: 'A joining database waits for its birth and any available snapshot before opening. Native key fills resume from saved work. Catch-up also waits for device-local lookups. Each read reports unfinished key work rather than presenting it as complete.',
+        text: 'A joining database waits for its birth and any available snapshot before opening. Native key fills resume from saved work. Each read reports unfinished key work rather than presenting it as complete.',
         why: 'An open database and a completed recovery are different claims.', part: 'node-status' }
     ]
   }

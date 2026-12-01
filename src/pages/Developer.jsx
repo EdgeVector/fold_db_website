@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CopyBlock from '../components/CopyBlock';
 import { FACTS, PRODUCT } from '../content/product';
-import { APP_SOCKET_READ, CLI_READ_ONE, LIST_KEYS, READ_ONE, SCHEMA_DECLARE, WRITE_CREATE, WRITE_REPLACE } from '../content/apiExamples';
+import { APP_SOCKET_READ, CLI_READ_ONE, HEALTH, LIST_KEYS, READ_ONE, SCHEMA_DECLARE, WRITE_CREATE, WRITE_REPLACE } from '../content/apiExamples';
 
 function Code({ head, children }) {
   return <div className="fg-code"><div className="fg-code-head">{head}</div><CopyBlock text={children} /></div>;
@@ -37,13 +37,13 @@ export default function Developer() {
       <div className="fg-two"><p><strong>Purpose.</strong> Store app data locally in named schemas, then address each record by a declared key.</p><p><strong>Inputs and outputs.</strong> Send JSON over the owner socket or a registered app socket. Reads return one result per request item. Writes return durable revisions or a conflict.</p></div>
       <p><strong>Guarantees.</strong> A record replacement supplies the complete record and uses a revision condition; create requires an absent key. For directly permitted writes, the reply follows the local disk commit. It does not say cloud sync is complete. Ordinary file sync on macOS does not promise survival of every power cut; see the <Link to="/docs/how-storage-works#contract">storage boundary</Link>.</p>
       <p><strong>Limits.</strong> There is no unkeyed record query. A paged <code>keys_only</code> read lists primary keys for one schema. It does not return records.</p>
-      <dl className="fg-faq"><div><dt>Schema</dt><dd>A named record type with fields and a primary key. It can declare named alternate keys.</dd></div><div><dt>Record</dt><dd>The complete field values at one primary key.</dd></div><div><dt>Revision</dt><dd>The version token returned by a read. A replace or delete must send the revision it read.</dd></div><div><dt>Database</dt><dd>Omit <code>database</code> to use the personal database. Name a database to address its records.</dd></div></dl>
+      <dl className="fg-faq"><div><dt>Schema</dt><dd>A named record type with fields and a primary key. It can mark fields for alternate lookup or sorted reads.</dd></div><div><dt>Record</dt><dd>The complete field values at one primary key.</dd></div><div><dt>Revision</dt><dd>The version token returned by a read. A replace or delete must send the revision it read.</dd></div><div><dt>Database</dt><dd>Omit <code>database</code> to use the personal database. Name a database to address its records.</dd></div></dl>
       <p className="fg-note">Source review: {PRODUCT.reviewed} at <a href={`${PRODUCT.source}docs/app-api.md`}>docs/app-api.md</a> and <a href={`${PRODUCT.source}lastdb_node/app-api.json`}>lastdb_node/app-api.json</a>. That documents merged source, not every released version.</p>
     </GuideSection>
 
     <GuideSection id="health" number="02" title="Check the node">
-      <h2>Use the owner socket for setup.</h2><p className="fg-lede">The owner socket serves health and setup routes. The app socket serves the record API for an installed app with a registered grant.</p>
-      <Code head="Health">curl --fail --silent --show-error --unix-socket "$HOME/.lastdb/data/folddb.sock" http://localhost/health</Code>
+      <h2>Use the owner socket for setup.</h2><p className="fg-lede">The owner socket serves health and setup routes. The app socket serves the record API for an installed app with a registered grant. Current source places both sockets at the home root; these examples also accept the older released layout under data/.</p>
+      <Code head="Health">{HEALTH}</Code>
       <p className="fg-note">A successful health response reports <code>status: ok</code>. See the <Link to="/docs">Docs</Link> for install and node status details.</p>
     </GuideSection>
 
@@ -60,7 +60,7 @@ export default function Developer() {
       <Code head="Read from the LastDB CLI">{CLI_READ_ONE}</Code>
       <p>Look for <code>First note</code> and <code>Hello</code> in the returned fields. The CLI reads the record you created above. You can close the first Terminal.</p>
       <details><summary>Use the registered app socket</summary><Code head="Installed app · registered notes grant required">{APP_SOCKET_READ}</Code><p>The app must be installed and hold a grant for this schema. Declaring a schema through the owner socket does not register that grant; setting the header alone does not authorize access.</p></details>
-      <p className="fg-note">Named alternate keys go in <code>alternates</code> when the schema declares them. Fields marked as alternate keys are computed by LastDB from the record; do not send their values separately.</p>
+      <p className="fg-note">LastDB computes alternate keys from marked fields in the record. Writes must omit <code>alternates</code>; app-supplied named addresses are no longer accepted.</p>
     </GuideSection>
 
     <GuideSection id="list" number="05" title="List keys">
@@ -74,6 +74,10 @@ export default function Developer() {
     <GuideSection id="cli" number="07" title="Command line">
       <h2>Use the CLI for direct reads.</h2><Code head="Examples">{`lastdb status\nlastdb get notes/Note --key-hash n1\nlastdb get-keys notes/Note --limit 100`}</Code><p className="fg-note"><code>lastdb get</code> reads one record. <code>lastdb get-keys</code> lists schema keys. Use the HTTP app API from application code.</p>
     </GuideSection>
+
+    <details className="fg-section"><summary>Use an isolated developer session</summary><div className="fg-body"><p><code>lastdb dev up</code> starts a separate node and local relay for the current project. Use <code>lastdb dev --session NAME up --preset org</code> for a People owner-and-members session.</p><Code head="Developer session">{`lastdb dev up
+lastdb dev exec owner -- lastdb status
+lastdb dev down`}</Code><p>Sessions keep their own database homes and app directories. <code>down</code> stops the processes and retains their data. Python 3 is required. These commands describe the reviewed source; check <code>lastdb dev --help</code> on your installed release.</p><p><a href={`${PRODUCT.source}scripts/dev/session.py`}>Session implementation</a></p></div></details>
 
     <GuideSection id="errors" number="08" title="Handle errors">
       <h2>Use the status and error code.</h2><p className="fg-lede">HTTP errors include an error code and message. A stale write condition returns <code>409 conflict</code>; an unkeyed read is refused because a scan does not exist.</p><div className="fg-two"><p>For a conflict, read the record again and decide whether to retry with its new revision.</p><p>On the app socket, check that the app is installed and its grant names the schema for the requested read or write.</p></div>
