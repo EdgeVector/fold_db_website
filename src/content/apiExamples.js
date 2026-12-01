@@ -1,41 +1,53 @@
 // Copyable examples for the current app API. Reviewed against LastDB source
-// revision 7ed99964c9e08eff4ea0edac28314228921dea5f.
-export const OWNER_SOCKET = '$HOME/.lastdb/data/folddb.sock';
+// revision 1cd12aff8306e14cfa359f448e060a6284022950.
+export const OWNER_SOCKET = '$HOME/.lastdb/folddb.sock';
+// Older installed releases keep sockets beneath data/. Select only an existing socket.
+const socketSetup = name => `socket="$HOME/.lastdb/${name}"
+[ -S "$socket" ] || socket="$HOME/.lastdb/data/${name}"`;
+export const HEALTH = `${socketSetup('folddb.sock')}
+curl --fail --silent --show-error --unix-socket "$socket" http://localhost/health`;
 
-export const SCHEMA_DECLARE = `curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \\
+export const SCHEMA_DECLARE = `${socketSetup('folddb.sock')}
+curl --fail-with-body --unix-socket "$socket" \\
   -X POST http://localhost/api/apps/declare-schema \\
   -H 'Content-Type: application/json' \\
   -d '{"app_id":"notes","schema":{"name":"notes/Note","schema_type":"Hash","record_keys":{"primary":{"kind":"hash"},"alternates":{}},"fields":["id","title","body"],"field_types":{"id":"String","title":"String","body":"String"},"field_descriptions":{"id":"Note id","title":"Title","body":"Note text"},"field_versions":{"id":1,"title":1,"body":1}}}'`;
 
 export const CLI_READ_ONE = 'lastdb get notes/Note --key-hash n1 --json';
 
-export const READ_ONE = `curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \\
+export const READ_ONE = `${socketSetup('folddb.sock')}
+curl --fail-with-body --unix-socket "$socket" \\
   -X POST http://localhost/v1/read \\
   -H 'Content-Type: application/json' \\
   -d '{"reads":[{"schema":"notes/Note","key":{"hash":"n1"}}]}'`;
 
-export const WRITE_CREATE = `curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \\
+export const WRITE_CREATE = `${socketSetup('folddb.sock')}
+curl --fail-with-body --unix-socket "$socket" \\
   -X POST http://localhost/v1/write \\
   -H 'Content-Type: application/json' \\
   -d '{"mutations":[{"schema":"notes/Note","op":"create","key":{"hash":"n1"},"record":{"id":"n1","title":"First note","body":"Hello"}}]}'`;
 
-export const WRITE_REPLACE = `curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \\
+export const WRITE_REPLACE = `${socketSetup('folddb.sock')}
+curl --fail-with-body --unix-socket "$socket" \\
   -X POST http://localhost/v1/write \\
   -H 'Content-Type: application/json' \\
   -d '{"mutations":[{"schema":"notes/Note","op":"replace","key":{"hash":"n1"},"revision":"REVISION_FROM_READ","record":{"id":"n1","title":"Revised title","body":"Updated text"}}]}'`;
 
-export const LIST_KEYS = `curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \\
+export const LIST_KEYS = `${socketSetup('folddb.sock')}
+curl --fail-with-body --unix-socket "$socket" \\
   -X POST http://localhost/v1/read \\
   -H 'Content-Type: application/json' \\
   -d '{"reads":[{"schema":"notes/Note","keys_only":true,"limit":100}]}'`;
 
-export const APP_SOCKET_READ = `curl --fail-with-body --unix-socket "$HOME/.lastdb/data/apps.sock" \\
+export const APP_SOCKET_READ = `${socketSetup('apps.sock')}
+curl --fail-with-body --unix-socket "$socket" \\
   -X POST http://localhost/v1/read \\
   -H 'Content-Type: application/json' \\
   -H 'X-LastDB-App: notes' \\
   -d '{"reads":[{"schema":"notes/Note","key":{"hash":"n1"}}]}'`;
 
-export const SHARE_GRANT = `curl --fail-with-body --unix-socket "$HOME/.lastdb/data/apps.sock" \\
+export const SHARE_GRANT = `${socketSetup('apps.sock')}
+curl --fail-with-body --unix-socket "$socket" \\
   -X POST http://localhost/v1/x/databases \\
   -H 'X-LastDB-App: family-owner' \\
   -H 'Content-Type: application/json' \\

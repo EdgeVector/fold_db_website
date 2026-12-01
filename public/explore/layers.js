@@ -366,7 +366,6 @@ window.GUIDE_LAYERS = {
       "parts": [
         "key",
         "alternate-keys",
-        "local-alternate-keys",
         "compound-keys",
         "lookup-key-derivation",
         "hash-protection",
@@ -386,19 +385,19 @@ window.GUIDE_LAYERS = {
       "outputs": [
         {
           "to": "storage",
-          "text": "A canonical record address and any declared alternate entries."
+          "text": "A canonical record address and computed marked-field entries."
         }
       ],
       "guarantees": [
         "Alternate keys address records in the same schema.",
-        "LastDB computes marked-field keys with each record write. Named explicit keys still take app-supplied addresses.",
+        "LastDB computes marked-field keys with each record write.",
         "A changed computed key fills from existing records. Reads wait for that key; other ready keys remain available."
       ],
       "contracts": [
         "keyed-data"
       ],
       "how": [
-        "Declare the primary key. Mark a field for alternate lookup or sorted reads, or declare an explicit named key.",
+        "Declare the primary key. Mark fields for alternate lookup or sorted reads.",
         "Read through a ready key; retain the returned primary key for mutations."
       ]
     },
@@ -1328,7 +1327,7 @@ window.GUIDE_LAYERS = {
       "limits": [
         "There is no arbitrary field-value scan.",
         "A paged schema key listing returns keys, not full records.",
-        "A native key fill waits up to ten seconds on a read, then returns a filling error. Repair derives computed entries from fields and explicit entries from stored addresses."
+        "A native key fill waits up to ten seconds on a read, then returns a filling error. Repair derives entries from marked fields."
       ],
       "how": [
         "Declare a schema and its keys.",
@@ -1340,7 +1339,6 @@ window.GUIDE_LAYERS = {
         "schema",
         "key",
         "alternate-keys",
-        "local-alternate-keys",
         "record",
         "record-value",
         "field-reuse",

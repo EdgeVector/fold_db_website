@@ -27,30 +27,18 @@ const INSTALL_FIGURE = `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000
   <text x="572" y="82" text-anchor="middle" fill="var(--diagram-ink)" font-size="11" letter-spacing="0.5">ops-history/</text>
   <text x="572" y="98" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">local request log</text>
 
-  <rect x="40" y="128" width="310" height="152" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
-  <text x="56" y="150" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">data/ · PERSONAL DATABASE</text>
-  <rect x="56" y="164" width="130" height="96" fill="url(#storage-hatch)" stroke="var(--diagram-ink)" stroke-width="1"/>
-  <text x="121" y="198" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">disk-run/</text>
-  <text x="121" y="216" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">records store</text>
-  <text x="121" y="232" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">logged</text>
-  <rect x="204" y="164" width="130" height="96" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
-  <text x="269" y="198" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">disk-cas/</text>
-  <text x="269" y="216" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">file blob store</text>
-  <text x="269" y="232" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">unlogged</text>
-
-  <rect x="370" y="128" width="302" height="72" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
-  <text x="386" y="150" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">databases/</text>
-  <text x="386" y="172" fill="var(--diagram-dim)" font-size="10">&lt;id&gt;/data/ · owned siblings</text>
-  <text x="386" y="190" fill="var(--diagram-dim)" font-size="10">same records + file stores</text>
-
-  <rect x="370" y="212" width="302" height="68" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
-  <text x="386" y="234" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">received-databases/</text>
-  <text x="386" y="256" fill="var(--diagram-dim)" font-size="10">&lt;id&gt;/replica/ · received stores</text>
+  <rect x="40" y="128" width="632" height="152" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="56" y="151" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">databases/ · ONE FOLDER SHAPE FOR EVERY DATABASE</text>
+  <text x="56" y="171" fill="var(--diagram-dim)" font-size="10">registry.json · default ID, names, read-key source, relay details</text>
+  <rect x="56" y="184" width="600" height="78" fill="url(#storage-hatch)" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="72" y="207" fill="var(--diagram-ink)" font-size="11">&lt;id&gt;/data/ · default, owned, joined, or received</text>
+  <text x="72" y="228" fill="var(--diagram-dim)" font-size="10">disk-run/ records · disk-cas/ files · local-file-refs.json</text>
+  <text x="72" y="247" fill="var(--diagram-dim)" font-size="10">each database uses its own read key</text>
 
   <rect x="40" y="300" width="632" height="52" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
   <text x="56" y="324" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">log-sync/&lt;database id&gt;/ · PER-DEVICE SYNC BOOKKEEPING</text>
   <text x="56" y="346" fill="var(--diagram-dim)" font-size="10">birth · snapshot-* · reclaim-* · incoming/ · restore-pending</text>
-  <text x="56" y="382" fill="var(--diagram-dim)" font-size="10">One registry: databases/registry.json · names, keys, and relay settings.</text>
+  <text x="56" y="382" fill="var(--diagram-dim)" font-size="10">Node files at home root: app-grants.json · folddb.sock · apps.sock</text>
 </svg>`;
 
 const RECORDS_FIGURE = `<svg viewBox="0 0 660 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:660px;display:block;margin:0 auto;font-family:var(--mono)">
@@ -86,7 +74,7 @@ const RECORDS_FIGURE = `<svg viewBox="0 0 660 280" xmlns="http://www.w3.org/2000
   <text x="503" y="162" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">accepted-files/</text>
   <text x="503" y="180" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">not in a snapshot</text>
 
-  <text x="330" y="252" text-anchor="middle" fill="var(--diagram-dim)" font-size="10" letter-spacing="0.4">PLUS local-file-refs.json · app-grants.json BESIDE THE TWO STORES</text>
+  <text x="330" y="252" text-anchor="middle" fill="var(--diagram-dim)" font-size="10" letter-spacing="0.4">local-file-refs.json BESIDE THE TWO STORES · GRANTS AT HOME ROOT</text>
 </svg>`;
 
 export default function DocsHowStorageWorks() {
@@ -132,17 +120,18 @@ export default function DocsHowStorageWorks() {
               Received shares use the read key supplied by their publisher.
             </p>
             <p>
-              <strong>data/</strong> is the personal database. Owned siblings live under{' '}
-              <code>databases/&lt;id&gt;/data/</code>. Received shares live under{' '}
-              <code>received-databases/&lt;id&gt;/replica/</code>. One version-2 registry at <code>databases/registry.json</code> lists all of them, with an explicit default database ID.
+              Every database, including the default personal database and received shares, lives under{' '}
+              <code>databases/&lt;id&gt;/data/</code>. The version-2 registry at <code>databases/registry.json</code>{' '}
+              lists them and names the default database ID. The daemon sockets and <code>app-grants.json</code>{' '}
+              live at the installation root.
             </p>
           </div>
-          <p>The registry stores how to get each read key: derive it locally for an owned database, or use the key and signed link supplied by its publisher for a received database. Names are unique across both kinds. Home format 16 refuses older registries and store markers; startup does not convert them in place.</p>
+          <p>The recovery phrase supplies the node seed. LastDB derives one read key per owned database, including the default, from that seed and the database ID. A received database uses the read key in its accepted link. That database key seals its local stores and signed payloads. Home format 16 refuses older layouts. A matching older program is needed to read an older home; startup does not convert its paths or keys.</p>
           <p className="fg-lede fg-lede-follow">
             Each database has two stores: a <strong>records store</strong> (<code>disk-run/</code>,
             opened logged) and a <strong>file blob store</strong> (<code>disk-cas/</code>, unlogged,
-            content-addressed on the relay by SHA-256 of stored bytes). Small sidecars sit beside
-            them: <code>local-file-refs.json</code>, <code>app-grants.json</code>.
+            content-addressed on the relay by SHA-256 of stored bytes). Each database keeps{' '}
+            <code>local-file-refs.json</code> beside those stores. Node-level <code>app-grants.json</code> stays at the installation root.
           </p>
           <details><summary>Open the records-store file layout</summary>
           <div role="img" aria-label="Records store contents: descriptor, CURRENT, runs, commit-log, LOCK, accepted-files.">

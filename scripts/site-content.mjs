@@ -50,11 +50,11 @@ Check health and managed update state:
 ${fence(OPERATION_COMMANDS.health + '\n' + OPERATION_COMMANDS.managedStatus)}
 Managed upgrades use the signed update and rollback path. Do not substitute Homebrew upgrades or manual symlink changes for a managed installation. Service adoption is a state-changing operation; read its prerequisites at https://thelastdb.com/docs/upgrade.
 
-Backup, restore, and service changes need the user's authorization and their own prerequisites. A connected account is not proof of a completed backup. Restore uses a fresh destination, needs the recovery phrase and relay access, and restores the personal database. This documentation review did not perform production recovery. Follow https://thelastdb.com/docs/backup-recovery.
+Backup, restore, and service changes need the user's authorization and their own prerequisites. A connected account is not proof of a completed backup. Restore uses a fresh destination, needs the recovery phrase and relay access, and always restores the personal database. Repeat --database <ID> to include other databases owned by the same identity. Names, sharing configuration, installed apps, and received databases are not recovered by those IDs. This documentation review did not perform production recovery. Follow https://thelastdb.com/docs/backup-recovery.
 
 ## Build: local owner tutorial
 
-The owner socket is $HOME/.lastdb/data/folddb.sock. These bootstrap examples use owner privileges; they do not register an installed app grant. Declare the schema, create the record, then read it:
+The owner socket is $HOME/.lastdb/folddb.sock. The examples also accept older installed releases with sockets under data/. These bootstrap examples use owner privileges; they do not register an installed app grant. Declare the schema, create the record, then read it:
 ${fence(SCHEMA_DECLARE)}${fence(WRITE_CREATE)}${fence(READ_ONE)}
 Read the same record from a second Terminal:
 ${fence(CLI_READ_ONE)}

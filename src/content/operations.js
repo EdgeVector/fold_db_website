@@ -1,3 +1,5 @@
+import { HEALTH } from './apiExamples.js';
+
 // Copyable commands shared by the operations pages and generated site guides.
 export function setupAppCommand(name, next = false) {
   if (!/^[a-z0-9-]{1,40}$/.test(name)) throw new Error('Invalid registry name');
@@ -12,7 +14,7 @@ export const QUICKSTART = {
 
 export const OPERATION_COMMANDS = {
   installerAdopt: `sh install.sh --adopt-service homebrew.mxcl.lastdb`,
-  health: `lastdb status\ncurl --fail --silent --show-error --unix-socket ~/.lastdb/data/folddb.sock http://localhost/health`,
+  health: `lastdb status\n${HEALTH}`,
   managedStatus: `lastdb upgrade --status`,
   managedUpgrade: `lastdb upgrade --check\nlastdb upgrade`,
   managedRollback: `lastdb upgrade --rollback`,

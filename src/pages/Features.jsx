@@ -34,7 +34,7 @@ const GROUPS = [
       {
         title: 'Primary and alternate keys',
         body:
-          'A schema names its fields, primary key, and named alternate keys. Record reads use known keys. A paged key listing returns primary keys only, not record fields.',
+          'A schema names its fields and primary key. Marked fields provide alternate lookups. Record reads use known keys. A paged key listing returns primary keys only, not record fields.',
         to: '/developer#schema',
         link: 'Declare a schema',
       },

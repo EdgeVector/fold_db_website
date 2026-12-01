@@ -1,13 +1,15 @@
+import { HEALTH } from './apiExamples.js';
+
 // Current product facts shared by pages and the generated agent guide.
 // A source review describes merged code, not every installed release.
 export const PRODUCT = {
   name: 'LastDB',
   stage: 'Alpha',
   platform: 'macOS on Apple Silicon',
-  revision: '7ed99964c9e08eff4ea0edac28314228921dea5f',
+  revision: '1cd12aff8306e14cfa359f448e060a6284022950',
   reviewed: '1 December 2026',
   reviewedISO: '2026-12-01',
-  source: 'https://github.com/EdgeVector/lastdb/blob/7ed99964c9e08eff4ea0edac28314228921dea5f/',
+  source: 'https://github.com/EdgeVector/lastdb/blob/1cd12aff8306e14cfa359f448e060a6284022950/',
   guide: '/explore/#diagram',
 };
 export const FACTS = {
@@ -19,7 +21,7 @@ export const FACTS = {
   cloud: 'LastDB Cloud is the backup and sharing service built into LastDB. It stores and carries encrypted data. LastDB owns record rules, recovery correctness, and cleanup decisions. This uses a central relay, not a peer-to-peer network.',
 };
 export const COMMANDS = {
-  health: 'curl --fail --silent --show-error --unix-socket ~/.lastdb/data/folddb.sock http://localhost/health',
+  health: HEALTH,
   versions: 'lastdb status\nlastdb --version\nlastdbd --version',
   lastseek: 'lastdb app install lastseek --channel next\nlastdb app install lastseek --channel next --accept-install',
 };
