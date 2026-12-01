@@ -141,6 +141,9 @@ figure img, figure video { max-width: 100%; height: auto; border-radius: 8px; }
 .decorative-rule { border: none; border-top: 1px solid var(--line-soft); margin: 1.2em 0; }
 
 /* ---------- navigation and footer ---------- */
+.alpha-banner { padding: 8px 16px; border-bottom: 1px solid var(--tint-rose-line); background: var(--tint-rose); color: var(--ink); }
+.alpha-banner p { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; max-width: 1120px; margin: 0 auto; font-size: 14px; line-height: 1.5; text-align: center; }
+.alpha-banner #alpha-banner-title { color: var(--warn); text-transform: uppercase; }
 .site-nav { display: flex; align-items: center; gap: 12px; padding: 22px 0; position: relative; }
 .nav-brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
 .nav-brand:hover { color: var(--ink); text-decoration: none; }
@@ -794,9 +797,6 @@ main { min-width: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .home-intro { padding-bottom: 0; }
 .home-intro .hero-sub { max-width: 640px; margin: 24px 0; font-size: 20px; line-height: 1.5; }
-.alpha-notice { margin: 0; padding: 22px 24px; border-left: 6px solid var(--warn); background: var(--tint-rose); color: var(--ink); }
-.alpha-notice p { margin: 8px 0 0; font-size: 20px; line-height: 1.4; }
-.alpha-notice .alpha-notice-title { margin: 0; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.15; font-weight: 700; text-transform: uppercase; letter-spacing: -0.02em; }
 .home-explore { padding: 40px 0 44px; }
 .home-explore h2 { margin: 0 0 24px; font-size: 28px; }
 .home-explore-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 64px; }
@@ -817,8 +817,6 @@ main { min-width: 0; }
 .search-results p { margin-bottom: 0; }
 details > summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
 @media (max-width: 700px) {
-  .alpha-notice { padding: 18px; }
-  .alpha-notice p { font-size: 18px; }
   .home-explore { padding: 28px 0 32px; }
   .home-explore-links { grid-template-columns: 1fr; gap: 20px; }
   .site-search { grid-template-columns: 1fr; }
