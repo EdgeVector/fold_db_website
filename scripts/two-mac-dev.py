@@ -1,5 +1,6 @@
 """The two ends of a real DEV invitation. Each process owns one generated Mac home."""
 import hashlib
+import http.client
 import json
 from pathlib import Path
 import secrets
@@ -81,7 +82,12 @@ def read(peer, out, gate, version):
     shared.require(accepted == peer.db, "The invite opened a different database")
 
     def current():
-        row = peer.row("sample")
+        try:
+            row = peer.row("sample")
+        except (FileNotFoundError, ConnectionError, http.client.RemoteDisconnected):
+            # Installing a newer snapshot can briefly reopen the app socket.
+            # The outer wait still requires the exact published value in time.
+            return None
         return digest(row["record"]["note"]) if row else None
 
     shared.wait("first record on the recipient Mac", lambda: current() == invite["initial"])
