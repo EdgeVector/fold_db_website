@@ -43,16 +43,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: EdgeVector/lastdb
-          ref: ${{ steps.release.outputs.sha }}
+          ref: main
+          fetch-depth: 0
           path: engine
           persist-credentials: false
+      - name: Select the release from trusted LastDB main history
+        working-directory: engine
+        env:
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$RELEASE_SHA" HEAD
+          git checkout --detach "$RELEASE_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: engine
-          shared-key: released-mac-entry-audit
       - name: Prepare the release's relay audit helper
         working-directory: engine
         run: |
