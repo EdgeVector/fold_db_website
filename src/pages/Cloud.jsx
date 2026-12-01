@@ -55,7 +55,7 @@ export default function Cloud() {
           <ol className="fg-steps">
             <li><span className="fg-num" aria-hidden="true">01</span><div>
               <h3>Register your node and open checkout.</h3>
-              <p>Your node registers with its public key. Open the Stripe link printed by the second command to start your subscription. Stripe may still list the plan under its former name, Exemem Cloud Storage.</p>
+              <p>Your node registers with its public key. Open the Stripe link printed by the second command to start your subscription.</p>
               <CopyBlock text={'lastdb backup connect --env prod\nlastdb cloud payment checkout'} />
             </div></li>
             <li><span className="fg-num" aria-hidden="true">02</span><div>
