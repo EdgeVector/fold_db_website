@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { parseFragment } from 'parse5';
 import { PRODUCT, FACTS } from '../src/content/product.js';
 import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART } from '../src/content/operations.js';
-import { SCHEMA_DECLARE, WRITE_CREATE, READ_ONE, WRITE_REPLACE, LIST_KEYS, APP_SOCKET_READ } from '../src/content/apiExamples.js';
+import { SCHEMA_DECLARE, WRITE_CREATE, CLI_READ_ONE, READ_ONE, WRITE_REPLACE, LIST_KEYS, APP_SOCKET_READ } from '../src/content/apiExamples.js';
 
 const fence = text => `\n\`\`\`sh\n${text}\n\`\`\`\n`;
 export function agentGuide() {
@@ -56,6 +56,8 @@ Backup, restore, and service changes need the user's authorization and their own
 
 The owner socket is $HOME/.lastdb/data/folddb.sock. These bootstrap examples use owner privileges; they do not register an installed app grant. Declare the schema, create the record, then read it:
 ${fence(SCHEMA_DECLARE)}${fence(WRITE_CREATE)}${fence(READ_ONE)}
+Read the same record from a second Terminal:
+${fence(CLI_READ_ONE)}
 Use the returned revision for replacement; omitted fields are not preserved:
 ${fence(WRITE_REPLACE)}
 List primary keys one page at a time. Follow the returned continuation before claiming complete membership:

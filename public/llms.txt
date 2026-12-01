@@ -94,6 +94,12 @@ curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
   -d '{"reads":[{"schema":"notes/Note","key":{"hash":"n1"}}]}'
 ```
 
+Read the same record from a second Terminal:
+
+```sh
+lastdb get notes/Note --key-hash n1 --json
+```
+
 Use the returned revision for replacement; omitted fields are not preserved:
 
 ```sh

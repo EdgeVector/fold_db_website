@@ -3,6 +3,7 @@ from html.parser import HTMLParser
 import json
 import os
 import sys
+import subprocess
 import time
 from urllib.error import URLError
 from urllib.request import urlopen
@@ -34,6 +35,13 @@ def fetch(path):
 
 
 commands = json.loads(sys.argv[1])
+def example_commands():
+    source = """import { SCHEMA_DECLARE, WRITE_CREATE, READ_ONE, CLI_READ_ONE } from './src/content/apiExamples.js';
+console.log(JSON.stringify([SCHEMA_DECLARE, WRITE_CREATE, READ_ONE, CLI_READ_ONE]));"""
+    return json.loads(subprocess.check_output(["node", "--input-type=module", "-e", source], text=True))
+
+
+examples = example_commands()
 # The deployment worker may still be publishing the main build.
 deadline = time.monotonic() + (480 if os.environ.get("WAIT_FOR_PUBLICATION") == "true" else 0)
 while True:
@@ -42,6 +50,11 @@ while True:
         page.feed(fetch("docs/install"))
         guide = fetch("llms.txt")
         missing = [name for name, command in commands.items() if command not in page.blocks or command not in guide]
+        developer = Blocks()
+        developer.feed(fetch("developer"))
+        for index, example in enumerate(examples):
+            if example not in developer.blocks or example not in guide:
+                missing.append(f"developer example {index + 1}")
         if not missing:
             break
         detail = "The deployed install guide or agent guide differs at " + ", ".join(missing)

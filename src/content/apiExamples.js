@@ -7,6 +7,8 @@ export const SCHEMA_DECLARE = `curl --fail-with-body --unix-socket "$HOME/.lastd
   -H 'Content-Type: application/json' \\
   -d '{"app_id":"notes","schema":{"name":"notes/Note","schema_type":"Hash","record_keys":{"primary":{"kind":"hash"},"alternates":{}},"fields":["id","title","body"],"field_types":{"id":"String","title":"String","body":"String"},"field_descriptions":{"id":"Note id","title":"Title","body":"Note text"},"field_versions":{"id":1,"title":1,"body":1}}}'`;
 
+export const CLI_READ_ONE = 'lastdb get notes/Note --key-hash n1 --json';
+
 export const READ_ONE = `curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \\
   -X POST http://localhost/v1/read \\
   -H 'Content-Type: application/json' \\
