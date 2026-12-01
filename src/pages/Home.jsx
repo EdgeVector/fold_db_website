@@ -1,28 +1,33 @@
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import CopyBlock from '../components/CopyBlock';
+import HubToMesh from '../components/HubToMesh';
 import SystemOverview from '../components/SystemOverview';
 import { PRODUCT, FACTS, COMMANDS } from '../content/product';
 
 export default function Home() {
   return <>
     <Helmet>
-      <title>LastDB — One database for the apps you use and build</title>
+      <title>LastDB — Multi-user apps without a central database</title>
       <meta name="description" content="Run apps on your own Mac, build tools for your projects, or publish an app for others to install. Each person keeps their data in their own LastDB." />
       <link rel="canonical" href="https://thelastdb.com/" />
     </Helmet>
     <header className="fg-hero home-intro">
       <div className="fg-eyebrow">{PRODUCT.stage} · {PRODUCT.platform} · Open source</div>
-      <h1>One database for the apps you use <em>and the ones you build.</em></h1>
+      <h1>Multi-user apps with <em>no central database.</em></h1>
       <div className="fg-hero-row">
-        <p>LastDB runs on your Mac. Apps you install and tools you write can work with the data you keep there. When someone installs your app, it runs on their Mac with their data.</p>
-        <div className="fg-actions"><a href="#install" className="fg-btn fg-btn-primary">Install LastDB</a></div>
+        <p>Your app runs on each person’s Mac, alongside their data. You can build it for yourself, give it to someone else, or use it together by sharing a database. Each person chooses what to share.</p>
+        <div className="fg-actions">
+          <a href="#install" className="fg-btn fg-btn-primary">Install LastDB</a>
+          <a href="#build" className="fg-btn">Build with LastDB</a>
+        </div>
       </div>
     </header>
-    <section className="intent-grid" aria-label="Ways to build with LastDB">
+    <HubToMesh />
+    <section id="build" className="intent-grid" aria-label="Ways to build with LastDB">
       <article className="intent-card">
         <h2>Build for yourself</h2>
-        <p>Use <Link to="/start">Brain for project decisions and LastSecrets for credentials</Link>, or write a tool for a project of your own. All three can run locally without a cloud account.</p>
+        <p>Use <Link to="/start">Brain for project decisions and LastSecrets for credentials</Link>, or write a tool for a project of your own. A tool for one person is a complete app. It works on your own data, offline, without a cloud account.</p>
         <div className="intent-links">
           <Link to="/apps">Browse the App Registry</Link>
           <Link to="/developer#schema">Write a local tool</Link>
@@ -30,7 +35,7 @@ export default function Home() {
       </article>
       <article className="intent-card">
         <h2>Build an app for others</h2>
-        <p>Give someone else the tool you built. Publish a signed release to the App Registry. They can review the permissions and install it by name.</p>
+        <p>Publish a signed release to the App Registry. Each person reviews the permissions, installs the app by name, and runs a copy on their own machine. Their records stay with them.</p>
         <div className="intent-links">
           <Link to="/developer">Develop an app</Link>
           <Link to="/docs/publishing">Publish to the registry</Link>
