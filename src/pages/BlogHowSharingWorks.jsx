@@ -49,7 +49,7 @@ const SVG_DEFS = `
 const SVG_OPEN = (vb) =>
   `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:660px;display:block;margin:0 auto;background:transparent;font-family:var(--mono)">${SVG_DEFS}`;
 
-// Fig 1 — one publisher, two logs in Exemem, many receivers.
+// Fig 1 — one publisher, two logs in LastDB Cloud, many receivers.
 const TWO_LOGS = `${SVG_OPEN("0 0 660 380")}
   <!-- publisher node -->
   <rect x="20" y="40" width="150" height="220" fill="none" stroke="var(--ink)" stroke-width="1"/>
@@ -63,7 +63,7 @@ const TWO_LOGS = `${SVG_OPEN("0 0 660 380")}
 
   <!-- exemem -->
   <rect x="250" y="20" width="180" height="310" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"/>
-  <text x="340" y="42" text-anchor="middle" fill="var(--muted)" font-size="10" letter-spacing="1.5">EXEMEM · CIPHERTEXT</text>
+  <text x="340" y="42" text-anchor="middle" fill="var(--muted)" font-size="10" letter-spacing="1.5">LASTDB CLOUD</text>
 
   <rect x="272" y="62" width="136" height="80" fill="url(#hatch)" stroke="var(--accent)" stroke-width="2"/>
   <rect x="284" y="84" width="112" height="36" fill="var(--surface)" stroke="var(--accent)" stroke-width="1"/>
@@ -204,7 +204,7 @@ export default function BlogHowSharingWorks() {
 
       <p>
         A personal database has one log. A shared database has exactly two logs
-        in Exemem, under the same database ID, and their positions are
+        in LastDB Cloud, under the same database ID, and their positions are
         independent.
       </p>
 
@@ -242,7 +242,7 @@ export default function BlogHowSharingWorks() {
         has no idea what a group is. It knows a database and a list of node
         keys, and the People app decides which list of people is linked to
         which databases. Data is encrypted on the node before it leaves, and
-        Exemem stores ciphertext.
+        LastDB Cloud stores ciphertext.
       </p>
 
       <h2>What a receiver does when it writes</h2>
@@ -253,7 +253,7 @@ export default function BlogHowSharingWorks() {
         app posts a proposal to its local node. The node answers that the
         proposal was submitted and writes nothing to the receiver&rsquo;s
         database. It encrypts the proposal for the publisher, signs the request
-        with its node key, and appends it to the shadow log. Exemem checks that
+        with its node key, and appends it to the shadow log. LastDB Cloud checks that
         the sender is an active member and stores the encrypted proposal. It
         cannot read it. The operation in a proposal is at most 96 KiB, and a
         receiver cannot propose a purge or a file attachment.
@@ -372,7 +372,7 @@ export default function BlogHowSharingWorks() {
         The publisher signs one small entry for each member: the database, the
         member&rsquo;s node key, a role (read or submit), a state (active or
         revoked), the schemas the member may write, a sequence number for that
-        member, the publisher&rsquo;s key, the time, and the signature. Exemem
+        member, the publisher&rsquo;s key, the time, and the signature. LastDB Cloud
         verifies the signature and stores the entry as that member&rsquo;s own
         row. A new entry for a member is accepted only as the next sequence
         number for that member. A request from a member is checked against that
@@ -401,7 +401,7 @@ export default function BlogHowSharingWorks() {
           again once.
         </li>
         <li>
-          Entries are signed, not encrypted. Exemem can see which node keys are
+          Entries are signed, not encrypted. LastDB Cloud can see which node keys are
           in a database, their roles, and the schema names they may write. It
           cannot read records or proposals. The cloud holds who is a member. It does
           not decide which changes are applied.
@@ -451,7 +451,7 @@ export default function BlogHowSharingWorks() {
       <p>
         The per-member entries are merged on main in lastdb (
         <Ext href={`${LASTDB}/pull/1749`}>#1749</Ext> and{" "}
-        <Ext href={`${LASTDB}/pull/1751`}>#1751</Ext>) and in the Exemem
+        <Ext href={`${LASTDB}/pull/1751`}>#1751</Ext>) and in the LastDB Cloud
         service, and the service change was deployed to DEV and PROD after it
         merged. The two-log shape, with no mixed-log path, is merged as lastdb{" "}
         <Ext href={`${LASTDB}/pull/1768`}>#1768</Ext>. The design is written up

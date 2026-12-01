@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Start from './pages/Start';
+import Cloud from './pages/Cloud';
 import Apps from './pages/Apps';
 import About from './pages/About';
 import Developer from './pages/Developer';
@@ -44,6 +45,7 @@ export const PRERENDER_PATHS = [
   '/',
   '/about',
   '/start',
+  '/cloud',
   '/apps',
   '/developer',
   '/docs',
@@ -89,6 +91,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
+      <Route path="/cloud" element={<Cloud />} />
       <Route path="/start" element={<Start />} />
       <Route path="/guide" element={<Navigate to="/start" replace />} />
       <Route path="/using" element={<Navigate to="/start" replace />} />

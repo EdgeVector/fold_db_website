@@ -17,6 +17,7 @@ export default function Footer() {
             <Link key={link.to} to={link.to}>{link.label}</Link>
           )
         ))}
+        <Link to="/cloud">LastDB Cloud</Link>
         <Link to="/#install">Install</Link>
         <a href="https://thelastdb.com/llms.txt">llms.txt</a>
         <a href="https://github.com/EdgeVector/lastdb" target="_blank" rel="noreferrer">GitHub</a>

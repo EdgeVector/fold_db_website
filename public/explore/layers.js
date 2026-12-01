@@ -5,7 +5,7 @@ window.GUIDE_LAYERS = {
     {
       "id": "system",
       "title": "Whole system",
-      "summary": "Apps ask for data. LastDB saves and checks it on your device. ExeMem carries encrypted data between devices.",
+      "summary": "Apps ask for data. LastDB saves and checks it on your device. LastDB Cloud carries encrypted data between devices.",
       "why": "Start here to see which work stays on the device and which work crosses the cloud boundary.",
       "children": [
         "apps",
@@ -192,7 +192,7 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "LastDB decides data semantics and whether local or cloud data may be retired.",
-        "ExeMem does not inspect record content or decide database retention."
+        "LastDB Cloud does not inspect record content or decide database retention."
       ],
       "contracts": [
         "keyed-data",
@@ -1146,8 +1146,8 @@ window.GUIDE_LAYERS = {
     },
     {
       "id": "exemem",
-      "title": "ExeMem",
-      "summary": "ExeMem stores and carries encrypted data, checks service access, and follows LastDB’s cleanup instructions.",
+      "title": "LastDB Cloud",
+      "summary": "LastDB Cloud stores and carries encrypted data, checks service access, and follows LastDB’s cleanup instructions.",
       "why": "The service can manage transport and account state without learning or interpreting database contents.",
       "children": [
         "relay",
@@ -1168,7 +1168,7 @@ window.GUIDE_LAYERS = {
         }
       ],
       "guarantees": [
-        "ExeMem does not decrypt database payloads or decide which records are obsolete.",
+        "LastDB Cloud does not decrypt database payloads or decide which records are obsolete.",
         "Database retention and backup correctness remain LastDB decisions."
       ],
       "contracts": [
@@ -1397,7 +1397,7 @@ window.GUIDE_LAYERS = {
     {
       "id": "encrypted-transport",
       "title": "Encrypted transport",
-      "summary": "LastDB protects database content before ExeMem routes it through cloud services.",
+      "summary": "LastDB protects database content before LastDB Cloud routes it through cloud services.",
       "participants": [
         {
           "layer": "sync",
@@ -1413,7 +1413,7 @@ window.GUIDE_LAYERS = {
         }
       ],
       "guarantees": [
-        "ExeMem does not decrypt or interpret database records.",
+        "LastDB Cloud does not decrypt or interpret database records.",
         "Account and payment checks do not change database ownership."
       ],
       "limits": [
@@ -1422,7 +1422,7 @@ window.GUIDE_LAYERS = {
       ],
       "how": [
         "LastDB seals entry payloads and signs device streams. Native snapshot files keep their existing storage encryption.",
-        "ExeMem stores ciphertext and reports transfer results.",
+        "LastDB Cloud stores ciphertext and reports transfer results.",
         "LastDB verifies signatures and decrypts received data before applying it."
       ],
       "parts": [

@@ -82,8 +82,8 @@ const GROUPS = [
         title: 'Backup and recovery',
         body:
           'Cloud backup is optional. It keeps an encrypted copy of your database and lets you recover onto a new Mac. It connects without a name or an email address. Cloud storage for backup is a paid subscription.',
-        to: '/docs',
-        link: 'Docs',
+        to: '/cloud',
+        link: 'Cloud backup and pricing',
       },
       {
         title: 'It carries shared changes',
@@ -116,7 +116,7 @@ const GROUPS = [
       {
         title: 'Publishing',
         body:
-          'An app has no server, so there is nothing to deploy. A release is a signed entry in the App Registry. Publishing needs a paid Exemem subscription. People who install the app pay nothing to use it.',
+          'An app has no server, so there is nothing to deploy. A release is a signed entry in the App Registry. Publishing needs a paid LastDB Cloud subscription. People who install the app pay nothing to use it.',
         to: '/developer#publish',
         link: 'Publish your app',
       },
