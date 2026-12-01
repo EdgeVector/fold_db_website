@@ -52,15 +52,23 @@ operation() {
 stop="$(operation stopFreshServices)"
 resume="$(operation resumeFreshServices)"
 remove="$(operation uninstallFormula)"
-bash -e -c "$stop"
+echo "Stopping the default managed services"
+bash -ex -c "$stop"
 for label in com.edgevector.lastdb-app-registry com.edgevector.lastdbd; do
-    if launchctl print "$domain/$label" >/dev/null 2>&1; then exit 1; fi
+    for attempt in {1..30}; do
+        if ! launchctl print "$domain/$label" >/dev/null 2>&1; then break; fi
+        sleep 1
+    done
+    if launchctl print "$domain/$label" >/dev/null 2>&1; then
+        echo "LaunchAgent still loaded after stopping: $label" >&2
+        exit 1
+    fi
 done
 bash -e -c "$remove"
 export PATH="$HOME/.local/bin:$PATH"
 hash -r
 [[ -x "$HOME/.lastdb/current/lastdb" ]]
-bash -e -c "$resume"
+bash -ex -c "$resume"
 wait_for_release "$version"
 read_first_record
 echo 'Removed the bootstrap formula, stopped both jobs and read both full records after restarting the managed node.' >> "$GITHUB_STEP_SUMMARY"
