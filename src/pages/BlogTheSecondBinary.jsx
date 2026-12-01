@@ -1,23 +1,12 @@
 import { Link } from 'react-router-dom';
+import HistoricalNotice from '../components/HistoricalNotice';
+import ArchFigure from '../components/ArchFigure';
 import { Helmet } from 'react-helmet-async';
 import Section from '../components/Section';
 
 // Hand-drawn architectural figures (draftsman style: thin uniform strokes,
 // poché hatch for stored data, dimension lines, joint marks, mono caps labels,
 // a single accent for the highlighted element). Inline SVG — no auto-layout.
-function ArchFigure({ svg, caption }) {
-  return (
-    <figure style={{ margin: '34px 0', textAlign: 'center' }}>
-      <div dangerouslySetInnerHTML={{ __html: svg }} />
-      {caption && (
-        <figcaption style={{ color: 'var(--muted)', fontSize: '11px', letterSpacing: '0.06em', marginTop: '10px', textTransform: 'uppercase' }}>
-          {caption}
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 const SVG_DEFS = `
   <defs>
     <pattern id="poche" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -138,6 +127,7 @@ export default function BlogTheSecondBinary() {
         <meta property="og:description" content="A separate dev binary is a standing invitation to drift: every fix lands twice, every release is a race, and the version string can't warn you. So we're deleting ours." />
         <link rel="canonical" href="https://thelastdb.com/blog/the-second-binary" />
       </Helmet>
+      <HistoricalNotice />
 
       <p><Link to="/blog" className="link-btn">&larr; Blog</Link></p>
 

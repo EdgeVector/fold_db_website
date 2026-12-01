@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { PRODUCT, FACTS } from '../content/product';
 
 /**
  * Features: a short list of what LastDB does today, each item linked to the
@@ -25,21 +26,21 @@ const GROUPS = [
       {
         title: 'Read and write by key',
         body:
-          'An app declares a schema, writes a record, and reads it back by key over a local Unix socket. The requests are plain HTTP with a JSON body, so any language can send them. There is no SQL and no read without a key.',
+          `${FACTS.reads} Apps use the local Unix socket. A write replaces the whole record.`,
         to: '/developer',
         link: 'Developer guide',
       },
       {
         title: 'Primary and alternate keys',
         body:
-          'A schema names its fields, its primary key, and any named alternate keys. One record can be found by its id or, for example, by its tag.',
+          'A schema names its fields, primary key, and named alternate keys. Record reads use known keys. A paged key listing returns primary keys only, not record fields.',
         to: '/developer#schema',
         link: 'Declare a schema',
       },
       {
         title: 'Encrypted storage on disk',
         body:
-          'Data lives in home folders of immutable runs. Blocks are compressed and encrypted at rest. Record writes land in a commit log first; a later seal publishes a new CURRENT.',
+          'Data is encrypted at rest. A successful directly permitted write follows a local disk commit. Cloud upload can finish later.',
         to: '/docs/how-storage-works',
         link: 'How storage works',
       },
@@ -53,21 +54,20 @@ const GROUPS = [
       {
         title: 'A database is shared whole',
         body:
-          'One person, the publisher, shares a database with other people. Data for a different audience goes in a different database: one for family, one for a team, one that stays private.',
+          `${FACTS.sharing} Data for a different audience goes in a different database.`,
         to: '/developer#share',
         link: 'Share a database',
       },
       {
         title: 'Shared databases and access',
         body:
-          'The publisher shares a whole database with signed Read, Submit, or Write grants. Grants expire after a set period. Removal stops renewal; access remains while any applicable grant is in force. Read, Submit, and Write all permit reading.',
+          'The publisher shares a whole database. Publisher-signed grants define access and expiry. The publisher’s LastDB alone reads and settles pending proposals.',
         to: '/#share',
         link: 'The sharing steps',
       },
       {
-        title: 'The publisher’s LastDB checks every change',
-        body:
-          'A change from another person arrives encrypted at the publisher’s LastDB. It checks the change against the sharing rules and the schema before anyone else receives it. The check does not live in the app.',
+        title: 'The publisher’s LastDB checks every proposal',
+        body: FACTS.sharing,
         to: '/developer#share',
         link: 'Who can write',
       },
@@ -107,9 +107,8 @@ const GROUPS = [
         link: 'Apps',
       },
       {
-        title: 'Starter apps: Brain and LastSecrets',
-        body:
-          'Brain keeps notes and decisions. LastSecrets keeps credentials. Both are command-line tools in public repositories. LastSeek, semantic search beside the database, is coming and is not in the App Registry yet.',
+        title: 'Apps on the signed registry',
+        body: 'The live catalog lists apps on stable and next. Brain and LastSecrets are starter apps. LastSeek is available on the next channel. Check the live registry for current entries and channels.',
         to: '/apps#starter',
         link: 'The starter apps',
       },
@@ -132,7 +131,7 @@ const POSTS = [
     date: '2026-08-05',
     tag: 'DASHBOARD',
     blurb:
-      'A live floor view of your own Kanban board. Cards move as the board changes, and scheduled jobs show up as a crew with names. Clone it, run one command, and open a browser tab. It reads your board and does not move cards. It listens on localhost only.',
+      'Archived demo from August 2026. The legacy page preserves its setup and dashboard behavior; its commands are not a current LastDB installation guide.',
   },
 ];
 
@@ -143,7 +142,7 @@ export default function Features() {
         <title>Features - LastDB</title>
         <meta
           name="description"
-          content="What LastDB does today: one database on each person's Mac, reads and writes by key, sharing a database by invitation, an encrypted cloud that cannot read the data, and apps installed by name from the App Registry. Alpha, macOS on Apple Silicon."
+          content={`What LastDB does today: reads and writes by key, whole-database sharing, encrypted cloud, and apps installed by name. ${PRODUCT.stage}, ${PRODUCT.platform}.`}
         />
         <meta property="og:title" content="Features - LastDB" />
         <meta
@@ -155,7 +154,7 @@ export default function Features() {
 
       {/* HERO */}
       <section className="fg-hero">
-        <div className="fg-eyebrow">Features &middot; alpha &middot; macOS on Apple Silicon</div>
+        <div className="fg-eyebrow">Features &middot; {PRODUCT.stage.toLowerCase()} &middot; {PRODUCT.platform}</div>
         <h1>What LastDB <em>does today.</em></h1>
         <div className="fg-hero-row">
           <p>
@@ -199,7 +198,7 @@ export default function Features() {
           <dl className="fg-faq" style={{ marginTop: '28px' }}>
             <div>
               <dt>Platform</dt>
-              <dd>macOS on Apple Silicon. There is no Intel, Linux, or Windows release today.</dd>
+              <dd>{PRODUCT.platform}. There is no Intel, Linux, or Windows release today.</dd>
             </div>
             <div>
               <dt>Readiness</dt>
@@ -229,7 +228,7 @@ export default function Features() {
       <section className="fg-section" id="posts">
         <div className="fg-rail">
           06 &middot; Feature posts
-          <p>One post per thing you can install and open. Each says what it does, how to get it, and how to open it.</p>
+          <p>Feature pages describe apps or demos. Check each page’s status before using any archived setup steps.</p>
         </div>
         <div className="fg-body">
           <h2>Built on LastDB.</h2>
@@ -238,7 +237,7 @@ export default function Features() {
               <li key={post.slug}>
                 <span className="fg-num">{post.date}</span>
                 <div>
-                  <h3><Link to={`/features/${post.slug}`}>{post.title}</Link></h3>
+                  <h3><Link to={`/features/${post.slug}`}>{post.title}</Link> <span className="label">Archived demo</span></h3>
                   <p>{post.blurb}</p>
                   <p><Link to={`/features/${post.slug}`}>Read &rarr;</Link></p>
                 </div>

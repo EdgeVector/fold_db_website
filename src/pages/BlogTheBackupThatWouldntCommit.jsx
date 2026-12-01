@@ -1,39 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import HistoricalNotice from '../components/HistoricalNotice';
+import ArchFigure from '../components/ArchFigure';
 import Section from '../components/Section';
 
 // Gruvbox-on-transparent technical figures (match other blog posts).
 // Site chrome is dark gray — ink is light fg / dim / aqua; no filled background.
-function ArchFigure({ svg, caption }) {
-  return (
-    <figure style={{ margin: '34px 0', textAlign: 'center' }}>
-      <div
-        style={{
-          background: 'transparent',
-          maxWidth: 660,
-          margin: '0 auto',
-        }}
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
-      {caption && (
-        <figcaption
-          style={{
-            color: 'var(--muted)',
-            fontSize: '11px',
-            letterSpacing: '0.06em',
-            marginTop: '12px',
-            textTransform: 'uppercase',
-            fontFamily:
-              "ui-monospace, SFMono-Regular, Menlo, Consolas, 'JetBrains Mono', monospace",
-          }}
-        >
-          {caption}
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 // fg var(--ink) · dim var(--muted) · aqua var(--accent) · hatch var(--line)
 const SVG_DEFS = `
   <defs>
@@ -186,6 +158,7 @@ export default function BlogTheBackupThatWouldntCommit() {
           href="https://thelastdb.com/blog/the-backup-that-wouldnt-commit"
         />
       </Helmet>
+      <HistoricalNotice />
 
       <p>
         <Link to="/blog" className="link-btn">

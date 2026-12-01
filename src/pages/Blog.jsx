@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { useMemo, useState } from 'react';
 
 // Posts are dated writing. Keep every entry, its link, its date, and its order.
 const POSTS = [
@@ -184,7 +185,26 @@ const POSTS = [
   },
 ];
 
+const HISTORICAL = new Set([
+  'the-lastdb-app-registry', 'kanban-factory', 'rows-that-expire', 'memory-first-disk-later',
+  'last-store', 'thin-tips-and-honest-history', 'evolving-a-live-schema',
+  'self-hosting-the-forge', 'the-second-binary',
+]);
+const TOPIC = (post) => {
+  if (['how-sharing-works', 'the-thrash-was-in-the-order', 'the-backup-that-wouldnt-commit', 'anatomy-of-a-sync-outage'].includes(post.slug)) return 'Operations & sharing';
+  if (['the-lastdb-app-registry', 'kanban-factory', 'rows-that-expire', 'memory-first-disk-later', 'last-store', 'thin-tips-and-honest-history', 'evolving-a-live-schema', 'we-deleted-the-molecules', 'checking-every-shelf', 'declared-not-registered'].includes(post.slug)) return 'Product & design';
+  return 'Engineering & process';
+};
+
 export default function Blog() {
+  const [query, setQuery] = useState('');
+  const [topic, setTopic] = useState('All topics');
+  const topics = ['All topics', 'Product & design', 'Operations & sharing', 'Engineering & process'];
+  const visiblePosts = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return POSTS.filter((post) => (topic === 'All topics' || TOPIC(post) === topic) &&
+      (!q || `${post.title} ${post.blurb} ${post.date} ${TOPIC(post)}`.toLowerCase().includes(q)));
+  }, [query, topic]);
   return (
     <>
       <Helmet>
@@ -197,7 +217,7 @@ export default function Blog() {
 
       {/* HERO */}
       <section className="fg-hero">
-        <div className="fg-eyebrow">Dev Blog &middot; {POSTS.length} posts &middot; newest first</div>
+        <div className="fg-eyebrow">Dev Blog &middot; {POSTS.length} dated posts &middot; newest first</div>
         <h1>How we <em>build it.</em></h1>
         <div className="fg-hero-row">
           <p>
@@ -222,18 +242,25 @@ export default function Blog() {
         </div>
         <div className="fg-body">
           <h2>Engineering notes.</h2>
+          <div className="fg-actions" role="group" aria-label="Filter blog by topic">
+            {topics.map((item) => <button key={item} type="button" className="fg-btn" aria-pressed={topic === item} onClick={() => setTopic(item)}>{item}</button>)}
+          </div>
+          <p><label htmlFor="blog-search">Search titles and summaries</label><br /><input id="blog-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search posts..." /></p>
+          <p className="fg-note">Historical labels mark posts whose design or implementation has changed. Article text, dates, and order remain as published. For current behavior, use the <Link to="/">product overview</Link> and <Link to="/developer">developer guide</Link>.</p>
           <ol className="fg-steps">
-            {POSTS.map((post) => (
+            {visiblePosts.map((post) => (
               <li key={post.slug}>
                 <span className="fg-num">{post.date}</span>
                 <div>
                   <h3><Link to={`/blog/${post.slug}`}>{post.title}</Link></h3>
+                  <p className="fg-note">{TOPIC(post)}{HISTORICAL.has(post.slug) ? " · Historical implementation" : " · Dated account"}</p>
                   <p>{post.blurb}</p>
                   <p><Link to={`/blog/${post.slug}`}>Read &rarr;</Link></p>
                 </div>
               </li>
             ))}
           </ol>
+          {visiblePosts.length === 0 && <p>No posts match. Change the topic or search text.</p>}
           <p className="fg-note">
             Looking for something you can install and open? See <Link to="/features">Features</Link>.
           </p>

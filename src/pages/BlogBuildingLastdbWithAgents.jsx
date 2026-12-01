@@ -1,24 +1,13 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import HistoricalNotice from '../components/HistoricalNotice';
+import ArchFigure from '../components/ArchFigure';
 import Section from '../components/Section';
 
 // Hand-drawn architectural figures (draftsman style: thin uniform strokes,
 // poché hatch for stored data, joint marks, mono caps labels, a single accent
 // for the shipped result). Rendered as inline SVG so there's no auto-layout.
 // Matches the house figure style used across the blog.
-function ArchFigure({ svg, caption }) {
-  return (
-    <figure style={{ margin: '34px 0', textAlign: 'center' }}>
-      <div dangerouslySetInnerHTML={{ __html: svg }} />
-      {caption && (
-        <figcaption style={{ color: 'var(--muted)', fontSize: '11px', letterSpacing: '0.06em', marginTop: '10px', textTransform: 'uppercase' }}>
-          {caption}
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 const SVG_DEFS = `
   <defs>
     <pattern id="poche" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -148,6 +137,7 @@ export default function BlogBuildingLastdbWithAgents() {
         <meta property="og:description" content="The North Star model, the dev = no gate contract, and the scheduled-routine loop that builds LastDB autonomously." />
         <link rel="canonical" href="https://thelastdb.com/blog/building-lastdb-with-agents" />
       </Helmet>
+      <HistoricalNotice />
 
       <p><Link to="/blog" className="link-btn">&larr; Blog</Link></p>
 

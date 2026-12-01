@@ -56,9 +56,15 @@
   /* type */
   --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --diagram-ink: #000000;
+  --diagram-dim: #666666;
+  --diagram-paper: #ffffff;
 }
 
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 body {
   font-family: var(--sans);
   color: var(--ink);

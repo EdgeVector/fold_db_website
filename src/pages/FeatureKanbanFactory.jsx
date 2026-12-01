@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CopyBlock from '../components/CopyBlock';
 import ArchFigure from '../components/ArchFigure';
+import HistoricalNotice from '../components/HistoricalNotice';
 
 // Diagram style: thin uniform strokes, hatch for stored data, mono caps labels.
 const SVG_DEFS = `
@@ -107,7 +108,9 @@ export default function FeatureKanbanFactory() {
         <div className="fg-eyebrow">
           <Link to="/features">Features</Link> &middot; 2026-08-05 &middot; dashboard &middot; macOS
         </div>
-        <h1>Kanban Factory: <em>a live view of your board.</em></h1>
+        <h1>Kanban Factory: <em>archived demo.</em></h1>
+        <HistoricalNotice topic="design" />
+        <p className="fg-note"><strong>Archived demonstration.</strong> This legacy page preserves the 2026 demo. Its clone, install, and autostart steps are not a current LastDB installation guide.</p>
         <div className="fg-hero-row">
           <p>
             Kanban Factory is a live floor view of the Kanban board you already have.

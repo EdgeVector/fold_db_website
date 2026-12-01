@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import ArchFigure from '../components/ArchFigure';
+import { PRODUCT, FACTS } from '../content/product';
 
 // Hand-drawn figures in the site's diagram style: thin uniform strokes, hatch
 // for stored data, joint marks, dimension lines, plain monospace labels.
@@ -225,7 +226,7 @@ export default function About() {
             <div className="fg-cardx fg-c3">
               <small>03 &middot; SHARING</small>
               <h3>Share on purpose.</h3>
-              <p>A database is shared whole. A signed Read, Submit, or Write grant controls access for a set period. Removal stops renewal; access remains while any applicable grant is in force. Read, Submit, and Write all permit reading.</p>
+              <p>A database is shared whole. Publisher-signed grants define access. Members send encrypted proposals; the publisher checks them before publishing accepted changes. See the sharing guide for current roles and expiry.</p>
             </div>
             <div className="fg-cardx fg-c4">
               <small>04 &middot; THE CLOUD</small>
@@ -248,7 +249,7 @@ export default function About() {
               <dt>Schemas and keys</dt>
               <dd>
                 A schema names its fields, its primary key, and any named alternate keys. A record holds one value
-                for each field. Every read names a key, either a hash or a hash plus a range. There is no SQL.
+                for each field. Record reads use a primary or alternate key, either a hash or a hash plus a range. A separate paged listing returns one schema’s primary keys without field values.
               </dd>
             </div>
             <div>
@@ -261,7 +262,7 @@ export default function About() {
             <div>
               <dt>Sharing</dt>
               <dd>
-                The recipient can export a contact file. The publisher can check it against a node key they already trust. The publisher makes an open read link for a whole shareable database, and the recipient registers that link. A link carries the database key but does not grant access. The publisher signs time-limited grants. Member changes go to the publisher as proposals for local review.
+                The publisher signs access grants. An encrypted relay carries member proposals. The publisher’s LastDB checks proposals against the confirmed sharing configuration and record rules; only the publisher can read or settle pending entries. The publisher commits accepted changes before marking them processed.
               </dd>
             </div>
             <div>
@@ -274,8 +275,7 @@ export default function About() {
             <div>
               <dt>Search</dt>
               <dd>
-                LastSeek is the search service. It keeps a semantic index beside the node, outside the database.
-                It is coming, and it is not in the App Registry yet. Until it is, Brain finds notes by name and by keyword.
+                {FACTS.lastseek} Brain finds notes by name and keyword; LastSeek adds semantic search.
               </dd>
             </div>
           </dl>
@@ -290,8 +290,8 @@ export default function About() {
           <h2>Alpha, on macOS.</h2>
           <div className="fg-two">
             <p>
-              LastDB is alpha and in active development. It runs on macOS on Apple Silicon only, and it is not ready
-              for production. The starter apps in the App Registry are Brain and LastSecrets.
+              LastDB is {PRODUCT.stage.toLowerCase()} and in active development. It runs on {PRODUCT.platform} only, and it is not ready
+              for production. The home installer includes Brain and LastSecrets; the live catalog lists other apps too.
             </p>
             <p>
               The database and the apps are free. Publishing an app needs a paid Exemem subscription;
@@ -303,7 +303,10 @@ export default function About() {
             <Link to="/#install">Install on the home page &rarr;</Link>{' '}&nbsp;{' '}
             <Link to="/apps">Apps &rarr;</Link>{' '}&nbsp;{' '}
             <Link to="/developer">Developer &rarr;</Link>{' '}&nbsp;{' '}
-            <a href="/papers/fold_db_paper.pdf" target="_blank" rel="noreferrer">Paper &rarr;</a>
+          </p>
+          <p className="fg-note">
+            <a href="/papers/fold_db_paper.pdf" target="_blank" rel="noreferrer">Historical design paper (4 March) &rarr;</a>{' '}
+            The paper describes an earlier design, including transforms, trust distance, and permanent history. It does not describe the current product. See the <Link to="/developer">current developer guide</Link>.
           </p>
         </div>
       </section>

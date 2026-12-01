@@ -9,6 +9,7 @@
  * already contains page text.
  */
 import fs from 'node:fs';
+import { agentGuide, guideSearchEntries, plainText } from './site-content.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -63,6 +64,7 @@ async function main() {
     const entry = await vite.ssrLoadModule('/scripts/prerender-entry.jsx');
     const { renderRoute, PRERENDER_PATHS: paths } = entry;
 
+    const searchEntries = guideSearchEntries(root);
     for (const routePath of paths) {
       let body;
       let helmet;
@@ -79,6 +81,13 @@ async function main() {
       );
       html = applyHelmet(html, helmet);
 
+      if (!['/search', '/docs/daily-loop'].includes(routePath)) {
+        const main = body.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || body;
+        const text = plainText(main);
+        const title = plainText(main.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] || routePath);
+        const description = html.match(/name="description" content="([^"]*)"/)?.[1];
+        searchEntries.push({ url: routePath, title, text, summary: plainText(description || text.slice(0, 200)), kind: routePath.startsWith('/blog/') ? 'Articles' : routePath.startsWith('/docs') || routePath === '/developer' || routePath === '/start' ? 'Docs' : routePath === '/apps' ? 'Apps' : 'Pages', historical: routePath.startsWith('/blog/') });
+      }
       const out = outFileForRoute(routePath);
       fs.mkdirSync(path.dirname(out), { recursive: true });
       fs.writeFileSync(out, html);
@@ -90,6 +99,9 @@ async function main() {
         );
       }
     }
+
+    fs.writeFileSync(path.join(dist, 'search-index.json'), JSON.stringify({ entries: searchEntries }));
+    fs.writeFileSync(path.join(dist, 'llms.txt'), agentGuide());
 
     // Keep sitemap in lockstep with prerendered routes (+ llms.txt for agents).
     const sitemapUrls = [
