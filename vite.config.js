@@ -12,6 +12,9 @@ export default defineConfig({
           if (/^\/explore\/?(?:\?|$)/.test(req.url || '')) {
             req.url = req.url.replace(/^\/explore\/?/, '/explore/index.html');
           }
+          if (/^\/cloud\/(privacy|terms)\/?(?:\?|$)/.test(req.url || '')) {
+            req.url = req.url.replace(/^\/cloud\/(privacy|terms)\/?/, '/cloud/$1/index.html');
+          }
           next();
         });
       },

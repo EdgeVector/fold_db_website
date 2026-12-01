@@ -68,7 +68,7 @@ const FAQ = [
   },
   {
     q: 'Do I need an account?',
-    a: <>Not for local use. Cloud backup connects your database without a name or an email address.</>,
+    a: <>Not for local use. We don’t collect your name, email, or phone number at signup. Your node signs the registration request with its private key. Stripe handles checkout. <a href="/cloud/privacy">See how account and payment information is handled →</a></>,
   },
   {
     q: 'What does it cost?',
