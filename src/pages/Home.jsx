@@ -17,10 +17,6 @@ export default function Home() {
       <link rel="canonical" href="https://thelastdb.com/" />
     </Helmet>
     <header className="fg-hero home-intro">
-      <aside className="alpha-notice" aria-labelledby="alpha-notice-title">
-        <p id="alpha-notice-title" className="alpha-notice-title">{PRODUCT.stage} — Heavy development</p>
-        <p>Use at your own risk. <strong>Data loss is possible.</strong></p>
-      </aside>
       <p className="fg-eyebrow">{PRODUCT.platform} · Open source</p>
       <h1>Massively multi-user apps with <em>no central database.</em></h1>
       <p className="hero-sub">Build an app that lets people choose who they share data with. Their devices encrypt each change before LastDB Cloud relays it. The relay can’t read their records, and each device can check the history it receives.</p>

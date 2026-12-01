@@ -794,7 +794,7 @@ main { min-width: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .home-intro { padding-bottom: 0; }
 .home-intro .hero-sub { max-width: 640px; margin: 24px 0; font-size: 20px; line-height: 1.5; }
-.alpha-notice { margin: 0 0 32px; padding: 22px 24px; border-left: 6px solid var(--warn); background: var(--tint-rose); color: var(--ink); }
+.alpha-notice { margin: 0; padding: 22px 24px; border-left: 6px solid var(--warn); background: var(--tint-rose); color: var(--ink); }
 .alpha-notice p { margin: 8px 0 0; font-size: 20px; line-height: 1.4; }
 .alpha-notice .alpha-notice-title { margin: 0; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.15; font-weight: 700; text-transform: uppercase; letter-spacing: -0.02em; }
 .home-explore { padding: 40px 0 44px; }

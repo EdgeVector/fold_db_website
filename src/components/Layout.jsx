@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import Nav from './Nav';
 import Footer from './Footer';
+import { PRODUCT } from '../content/product';
 
 export default function Layout({ children }) {
   const { pathname } = useLocation();
@@ -17,7 +18,13 @@ export default function Layout({ children }) {
         <meta name="twitter:description" content="Local app data with declared keys and permissions. Optional encrypted cloud backup and sharing." />
         <link rel="canonical" href={url} />
       </Helmet>
-      <Nav />
+      <header className="site-header">
+        <Nav />
+        <aside className="alpha-notice" aria-labelledby="alpha-notice-title">
+          <p id="alpha-notice-title" className="alpha-notice-title">{PRODUCT.stage} — Heavy development</p>
+          <p>Use at your own risk. <strong>Data loss is possible.</strong></p>
+        </aside>
+      </header>
       <main id="main-content" tabIndex={-1}>{children}</main>
       <Footer compact={pathname === '/'} />
     </div>
