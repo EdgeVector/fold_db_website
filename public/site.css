@@ -3,8 +3,6 @@
    Explore guide under /explore/, and its design notes. Colours and fonts live
    here and nowhere else. Other stylesheets hold layout only and read these
    variables. To change the palette, change this file. */
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
 :root {
   /* ground and text */
   --bg: #fbfaf7;
@@ -75,3 +73,22 @@ a { color: var(--accent); }
 a:hover { color: var(--accent-hover); }
 code, kbd, pre, samp { font-family: var(--mono); }
 ::selection { background: var(--tint-blue); }
+
+/* First-party legal documents use the same tokens without loading remote fonts
+   or the React site's analytics bundle. */
+.policy-page { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+.policy-nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.policy-brand { color: var(--ink); font-weight: 700; font-size: 20px; }
+.policy-nav-links, .policy-footer-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.policy-main { max-width: 760px; margin: 56px auto 80px; }
+.policy-main h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.05; letter-spacing: -0.035em; margin-bottom: 12px; }
+.policy-main h2 { margin-top: 2em; }
+.policy-main .policy-updated { color: var(--muted); font-size: 0.92em; margin: 0 0 2em; }
+.policy-main p, .policy-main li { color: var(--sub); }
+.policy-main code { overflow-wrap: anywhere; }
+.policy-footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14.5px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 32px; }
+@media (max-width: 640px) {
+  .policy-page { padding: 0 20px; }
+  .policy-nav { align-items: flex-start; flex-direction: column; }
+  .policy-main { margin-top: 40px; }
+}

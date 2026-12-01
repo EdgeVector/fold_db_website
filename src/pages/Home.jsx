@@ -37,6 +37,7 @@ export default function Home() {
       <h2>Share through a publisher.</h2>
       <p>{FACTS.sharing}</p><p><Link to="/cloud">Cloud backup, pricing, and setup →</Link></p>
       <p>The relay connects devices; it is a central service. A local write can succeed while the device is offline. Upload and acceptance by another publisher are separate steps.</p>
+      <p>Local use needs no account. Cloud signup does not collect your name, email, or phone number. Your node’s public key identifies the account; Stripe handles checkout. <a href="/cloud/privacy">Read the privacy policy.</a></p>
       <Link to="/docs/sharing">Understand permissions and the sharing flow →</Link>
     </section>
     <section className="home-section" id="install">

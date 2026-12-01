@@ -128,6 +128,8 @@ Use LastSecrets for credentials. Store values on stdin, keep lastsecrets:// loca
 ## More pages
 
 - https://thelastdb.com/cloud — Cloud backup, sharing, pricing, and setup.
+- https://thelastdb.com/cloud/privacy — Account, website, and payment privacy.
+- https://thelastdb.com/cloud/terms — Cloud terms of service.
 - https://thelastdb.com/docs/install — Install the node and starter apps.
 - https://thelastdb.com/start — Use Brain, LastSecrets, and MCP.
 - https://thelastdb.com/docs/upgrade — Check, update, roll back, or adopt a managed service.

@@ -19,6 +19,10 @@
       "destination": "https://lastdb-app-registry-prod-152335099025.s3.us-east-1.amazonaws.com/v1/lists/next/api/:file"
     },
     { "source": "/cloud", "destination": "/cloud/index.html" },
+    { "source": "/cloud/privacy", "destination": "/cloud/privacy/index.html" },
+    { "source": "/cloud/privacy/", "destination": "/cloud/privacy/index.html" },
+    { "source": "/cloud/terms", "destination": "/cloud/terms/index.html" },
+    { "source": "/cloud/terms/", "destination": "/cloud/terms/index.html" },
     { "source": "/explore", "destination": "/explore/index.html" },
     { "source": "/explore/", "destination": "/explore/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }

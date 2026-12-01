@@ -100,12 +100,21 @@ async function main() {
       }
     }
 
+    // The first-party policies deliberately stay outside the React bundle.
+    for (const slug of ['privacy', 'terms']) {
+      const html = fs.readFileSync(path.join(dist, 'cloud', slug, 'index.html'), 'utf8');
+      const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || html;
+      searchEntries.push({ url: `/cloud/${slug}`, title: plainText(main.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] || slug), summary: `LastDB Cloud ${slug === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}`, text: plainText(main), kind: 'Pages' });
+    }
+
     fs.writeFileSync(path.join(dist, 'search-index.json'), JSON.stringify({ entries: searchEntries }));
     fs.writeFileSync(path.join(dist, 'llms.txt'), agentGuide());
 
     // Keep sitemap in lockstep with prerendered routes (+ llms.txt for agents).
     const sitemapUrls = [
       ...paths.map((p) => (p === '/' ? 'https://thelastdb.com/' : `https://thelastdb.com${p}`)),
+      'https://thelastdb.com/cloud/privacy',
+      'https://thelastdb.com/cloud/terms',
       'https://thelastdb.com/llms.txt',
       'https://thelastdb.com/explore/',
     ];

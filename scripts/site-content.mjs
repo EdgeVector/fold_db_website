@@ -70,6 +70,8 @@ Use LastSecrets for credentials. Store values on stdin, keep lastsecrets:// loca
 ## More pages
 
 - https://thelastdb.com/cloud — Cloud backup, sharing, pricing, and setup.
+- https://thelastdb.com/cloud/privacy — Account, website, and payment privacy.
+- https://thelastdb.com/cloud/terms — Cloud terms of service.
 ${OPERATIONS_GUIDES.map(page => `- https://thelastdb.com${page.path} — ${page.summary}`).join('\n')}
 - https://thelastdb.com/docs/how-storage-works — Storage layout and an explicitly simplified simulator.
 - https://thelastdb.com/features — Current capabilities and boundaries.

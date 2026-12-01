@@ -18,6 +18,8 @@ export default function Footer() {
           )
         ))}
         <Link to="/cloud">LastDB Cloud</Link>
+        <a href="/cloud/privacy">Cloud Privacy</a>
+        <a href="/cloud/terms">Cloud Terms</a>
         <Link to="/docs/install">Install</Link>
         <Link to="/features">Capabilities</Link>
         <Link to="/about">About</Link>
