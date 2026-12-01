@@ -17,6 +17,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 
+// The rendered pages, agent instructions and public CI use these same commands.
+const quickstart = JSON.parse(fs.readFileSync(path.join(root, 'src/quickstart.json'), 'utf8'));
+const agentGuide = fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8');
+for (const command of Object.values(quickstart)) {
+  if (!agentGuide.includes(command)) throw new Error('Update the quickstart in public/llms.txt');
+}
+
 function outFileForRoute(routePath) {
   if (routePath === '/') return path.join(dist, 'index.html');
   return path.join(dist, routePath.replace(/^\//, ''), 'index.html');

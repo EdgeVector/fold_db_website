@@ -4,21 +4,7 @@ import Card from '../components/Card';
 import CopyBlock from '../components/CopyBlock';
 import HubToMesh from '../components/HubToMesh';
 
-// Paste-facing script: no `#` comment lines.
-// Default interactive zsh has interactivecomments OFF, so `# 0) …` is executed
-// as shell input → `parse error near ')'` / `command not found: #`.
-// Explanations live in the surrounding prose, not in the copy block.
-// Commands are the ones the App Registry CLI lists (lastdb app list / install / status).
-const INSTALL_STEP_1 = `curl -fsSL https://thelastdb.com/install.sh -o install.sh
-sh install.sh`;
-
-const INSTALL_STEP_2 = `sh install.sh --accept-install`;
-
-const UNINSTALL_STEPS = `launchctl bootout "gui/$(id -u)/com.edgevector.lastdb-app-registry"
-rm "$HOME/Library/LaunchAgents/com.edgevector.lastdb-app-registry.plist"
-rm -rf "$HOME/.local/share/lastdb-apps" "$HOME/.local/state/lastdb-app-registry"
-brew services stop lastdb
-brew uninstall lastdb`;
+import quickstart from '../quickstart.json';
 
 // The write request an app sends. Same shape as the Developer guide; keep them in step.
 const CODE_WRITE = `curl -s --unix-socket ~/.lastdb/data/folddb.sock \\
@@ -512,25 +498,20 @@ export default function Home() {
       <section className="fg-band" id="install">
         <div className="fg-band-text">
           <small>Install</small>
-          <h2>Two steps, about five minutes.</h2>
-          <p>
-            You need Apple Silicon, Homebrew, and Bun. The installer checks for all three and stops if one is missing.
-            Read the script first: <a href="/install.sh">install.sh</a>.
-          </p>
+          <h2>Start your own LastDB.</h2>
+          <p>Open Terminal on an Apple Silicon Mac with Homebrew installed. One command starts your local database. A coding agent can run it too.</p>
         </div>
         <div className="fg-band-steps">
           <div>
-            <h3>1. Install LastDB and review the plan</h3>
-            <CopyBlock text={INSTALL_STEP_1} label="Copy" />
-            <p>
-              The first run installs LastDB, prints the plan for the starter apps, and stops with RESULT: CONSENT NEEDED.
-              That stop is expected.
-            </p>
+            <h3>Install and start LastDB</h3>
+            <CopyBlock text={quickstart.install} label="Copy quickstart command" />
+            <p>Look for <code>"ready": true</code>. The result includes the version of the daemon serving your database.</p>
           </div>
           <div>
-            <h3>2. Consent to the starter apps</h3>
-            <CopyBlock text={`${INSTALL_STEP_2}\nbrain init`} label="Copy" />
-            <p>It ends with RESULT: PASS when the apps are current and healthy.</p>
+            <h3>Choose an app when you need one</h3>
+            <CopyBlock text={quickstart.choose} />
+            <p>Pick a compatible registry ID. Use it in place of <code>APP_ID</code> to accept that app’s install steps.</p>
+            <CopyBlock text={quickstart.app} />
           </div>
         </div>
       </section>
@@ -538,27 +519,12 @@ export default function Home() {
       <div className="fg-detail">
         <Card>
           <h3 id="what-it-changes">What it changes</h3>
-          <ul>
-            <li>Homebrew installs the <code>lastdb</code> and <code>lastdbd</code> commands and starts the LastDB service.</li>
-            <li>The App Registry clones each starter app into <code>~/.local/share/lastdb-apps</code> and links its commands into <code>~/.local/bin</code>.</li>
-            <li>The first app install adds a background job that checks the registry and upgrades the apps on the stable channel.</li>
-            <li>It does not edit your shell profile, and it does not install Bun.</li>
-          </ul>
+          <p>Homebrew installs the commands. LastDB starts a login service and keeps your database in your local home, normally <code>~/.lastdb</code>. Running setup again reuses a healthy database.</p>
         </Card>
         <Card>
-          <h3>Remove it</h3>
-          <CopyBlock text={UNINSTALL_STEPS} label="Copy" />
-          <p>
-            Your data stays in <code>~/.lastdb</code>. Delete that folder only if you want to lose the data.
-            This cannot be undone.
-          </p>
-        </Card>
-        <Card>
-          <h3>Database only</h3>
-          <pre>{`brew install edgevector/lastdb/lastdb
-brew services start lastdb
-lastdb status`}</pre>
-          <p>Add apps later with <code>lastdb app install</code>.</p>
+          <h3>Check your installation</h3>
+          <CopyBlock text="lastdb status --json" />
+          <p>For app requirements, automation output and recovery instructions, see the <Link to="/docs/install">install guide</Link>.</p>
         </Card>
       </div>
 

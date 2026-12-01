@@ -95,26 +95,7 @@ const NODE_FIGURE = `<svg viewBox="0 0 660 436" xmlns="http://www.w3.org/2000/sv
   <text x="330" y="428" text-anchor="middle" fill="var(--muted)" font-size="10" letter-spacing="0.5">ONE NODE PER PERSON · SEVERAL NAMED DATABASES</text>
 </svg>`;
 
-// Paste-facing blocks: no `#` comment lines. Interactive zsh does not treat them as comments.
-const INSTALL_SCRIPT_1 = `curl -fsSL https://thelastdb.com/install.sh -o install.sh
-sh install.sh`;
-
-const INSTALL_SCRIPT_2 = `sh install.sh --accept-install
-brain init`;
-
-const INSTALL_HAND_1 = `brew install edgevector/lastdb/lastdb
-brew services start lastdb
-lastdb status
-curl --fail --silent --show-error --unix-socket ~/.lastdb/data/folddb.sock http://localhost/health
-lastdb app list
-lastdb app install brain lastsecrets`;
-
-const INSTALL_HAND_2 = `lastdb app install brain lastsecrets --accept-install
-lastdb app status
-brain init`;
-
-const DATABASE_ONLY = `brew install edgevector/lastdb/lastdb
-brew services start lastdb`;
+import quickstart from '../quickstart.json';
 
 const HEALTH = `curl -s --unix-socket ~/.lastdb/data/folddb.sock \\
   http://localhost/health`;
@@ -330,84 +311,36 @@ export function DocsInstall() {
         title="Install LastDB"
         path="/docs/install"
         heading="Install LastDB"
-        lede="Install the node and the starter apps on your Mac. You need Apple Silicon, Homebrew, and Bun on your PATH."
-        description="Install LastDB and the starter apps on macOS with Apple Silicon: the installer script, the same steps by hand, the database on its own, and version checks."
+        lede="Start your database from Terminal, then choose the apps that use it."
+        description="Install LastDB with Homebrew on Apple Silicon and verify the database and any selected registry app from the CLI."
       />
-
       <section className="fg-section" id="script">
-        <div className="fg-rail">
-          01 &middot; The installer script
-          <p>Read it first: <a href="/install.sh">install.sh</a>.</p>
-        </div>
+        <div className="fg-rail">01 &middot; Quickstart</div>
         <div className="fg-body">
-          <h2>Two runs, with a stop in between.</h2>
-          <div className="fg-code-stack">
-            <Code head="1. Install LastDB and review the plan">{INSTALL_SCRIPT_1}</Code>
-            <Code head="2. Consent to the starter apps">{INSTALL_SCRIPT_2}</Code>
-          </div>
-          <p className="fg-note">
-            The first run installs LastDB, starts the service, prints the install plan for each starter app, and
-            stops with <code>RESULT: CONSENT NEEDED</code>. That stop is expected. The second run ends with
-            <code> RESULT: PASS</code> when the apps are current and healthy. <code>RESULT: FAIL</code> means a
-            step failed, and the line above it says which one. Running the script again is safe.
-          </p>
-          <p className="fg-note">
-            On the first LastDB start, save any recovery phrase in a password manager. Do not put it in a chat,
-            a source file, or a log.
-          </p>
-          <p className="fg-more"><Link to="/#what-it-changes">What the install changes, and how to remove it &rarr;</Link></p>
+          <h2>Start a local database</h2>
+          <p>Use your logged-in account on an Apple Silicon Mac with Homebrew on your PATH. Local setup needs no cloud account.</p>
+          <Code>{quickstart.install}</Code>
+          <p>Success exits zero and returns <code>"ready": true</code>. The JSON includes your home directory and the running daemon build. The command can run with stdin closed.</p>
         </div>
       </section>
-
       <section className="fg-section" id="by-hand">
-        <div className="fg-rail">
-          02 &middot; The same steps by hand
-          <p>The blocks have no comment lines, so they paste cleanly into zsh.</p>
-        </div>
+        <div className="fg-rail">02 &middot; Optional apps</div>
         <div className="fg-body">
-          <h2>Homebrew, then the App Registry.</h2>
-          <div className="fg-code-stack">
-            <Code head="Install the node and ask for the apps">{INSTALL_HAND_1}</Code>
-            <Code head="Accept the plan" sub="after you read it">{INSTALL_HAND_2}</Code>
-          </div>
-          <p className="fg-note">
-            The first <code>lastdb app install</code> prints the install plan for each app and stops. Read the plan,
-            then run the same command with <code>--accept-install</code>. The install runs each app&rsquo;s own package
-            step with Bun and links its commands into <code>~/.local/bin</code>. Nothing edits your shell profile.
-          </p>
-          <p className="fg-note">
-            <code>lastdb app list</code> shows the apps proved with your LastDB release.
-            <code> lastdb app install brain</code> installs the proved commit, and
-            <code> lastdb app upgrade brain</code> moves an existing install to the newest proved commit.
-            <code> lastdb app rollback brain</code> returns it to its previous release.
-            If no entry is proved with your release, the install stops. Upgrade LastDB with
-            <code> brew upgrade lastdb</code>, or wait for the next proved set.
-          </p>
+          <h2>Install an app by its registry ID</h2>
+          <Code>{quickstart.choose}</Code>
+          <p>Pick an ID compatible with your node. Check the app's prerequisites and replace <code>APP_ID</code> below. This authorizes the selected app’s signed install steps and runs its checks.</p>
+          <Code>{quickstart.app}</Code>
+          <p>Use <code>lastdb app status APP_ID --check --json</code> to verify it independently. Each app documents its own commands for working with data.</p>
         </div>
       </section>
-
       <section className="fg-section" id="database-only">
-        <div className="fg-rail">03 &middot; Database only</div>
+        <div className="fg-rail">03 &middot; Automation and recovery</div>
         <div className="fg-body">
-          <h2>The node without the apps.</h2>
-          <div className="fg-code-stack">
-            <Code>{DATABASE_ONLY}</Code>
-          </div>
-          <div className="fg-two">
-            <p>
-              The Homebrew package ships <code>lastdbd</code>, the daemon, and <code>lastdb</code>, the command line.
-              It does not install a desktop app. Add apps later with <code>lastdb app install</code>.
-            </p>
-            <p>
-              <code>lastdb --help</code> lists the commands on your release. <code>lastdb backup</code> connects cloud
-              backup and restores a database. <code>lastdb cloud</code> manages the paid subscription and developer keys.
-              <code> lastdb share</code> and <code>lastdb db</code> are covered in the{' '}
-              <Link to="/developer#share">developer guide</Link>.
-            </p>
-          </div>
+          <h2>Read the result and retry safely</h2>
+          <p>Capture Homebrew output separately if your script parses JSON. The setup process writes one result to stdout. On failure it exits nonzero. Inspect <code>error.stage</code> and <code>error.detail</code>, resolve the cause and rerun the same command. A ready database stays available if an app fails.</p>
+          <p>A fresh home gets a login service. If setup finds a stopped, unmanaged installation, it reports the existing home for inspection. A running installation can be reused.</p>
         </div>
       </section>
-
       <section className="fg-section" id="confirm">
         <div className="fg-rail">04 &middot; Confirm it is running</div>
         <div className="fg-body">
@@ -571,10 +504,10 @@ export function DocsNodeHealth() {
       <section className="fg-section" id="restart">
         <div className="fg-rail">03 &middot; Restart boundary</div>
         <div className="fg-body">
-          <h2>Restart last, not first.</h2>
-          <p className="fg-lede">Restart only after the socket health check fails and ordinary app reads fail.</p>
+          <h2>Recover a stopped service.</h2>
+          <p className="fg-lede">If the health check and app reads both fail, rerun setup and inspect its result.</p>
           <div className="fg-code-stack">
-            <Code>{`brew services restart lastdb`}</Code>
+            <Code>{quickstart.install.split(" && ")[1]}</Code>
           </div>
         </div>
       </section>

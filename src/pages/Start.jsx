@@ -46,7 +46,7 @@ export default function Start() {
         <h1>How to use it</h1>
         <div className="fg-hero-row">
           <p>
-            This page assumes LastDB and the starter apps are installed.
+            The examples on this page use two optional apps, Brain and LastSecrets. Install whichever app you want to try from the registry.
             It covers daily use, for you and for your AI agent.
           </p>
           <div className="fg-actions">
@@ -201,7 +201,7 @@ export default function Start() {
           </div>
           <p className="fg-note">
             The health check returns JSON with <span className="bold">{`"status":"ok"`}</span>. If both commands succeed, the node is up.
-            Restart only when both fail: <span className="bold">brew services restart lastdb</span>.
+            If both fail, run <code>lastdb setup --non-interactive --json</code> and inspect the result.
           </p>
           <p className="fg-more">
             <Link to="/#install">Install &rarr;</Link>{' '}&nbsp;{' '}

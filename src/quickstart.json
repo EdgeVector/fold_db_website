@@ -1,0 +1,5 @@
+{
+  "install": "brew install edgevector/lastdb/lastdb && lastdb setup --non-interactive --json",
+  "choose": "lastdb app list",
+  "app": "lastdb setup --app APP_ID --non-interactive --json"
+}
