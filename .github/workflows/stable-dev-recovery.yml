@@ -20,41 +20,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install the public package and identify its exact source
+      - uses: ./.github/actions/released-mac
         id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HOMEBREW_NO_AUTO_UPDATE: '1'
-        run: |
-          set -euo pipefail
-          [[ "$(uname -m)" == arm64 && ! -e "$HOME/.lastdb" ]]
-          brew install edgevector/lastdb/lastdb
-          version="$(brew list --versions lastdb | awk '{print $2}')"
-          name=lastdb-aarch64-apple-darwin.manifest.json
-          gh release download "v$version" --repo EdgeVector/homebrew-lastdb -p "$name" -D "$RUNNER_TEMP"
-          file="$RUNNER_TEMP/$name"
-          sha="$(jq -er --arg v "$version" 'select(.version == $v) | .source_git_oid | select(test("^[a-f0-9]{40}$"))' "$file")"
-          for bin in lastdb lastdbd; do
-            expected="$(jq -er --arg name "$bin" '.binaries[] | select(.name == $name) | .sha256' "$file")"
-            actual="$(shasum -a 256 "$(brew --prefix lastdb)/bin/$bin" | cut -d' ' -f1)"
-            [[ "$expected" == "$actual" ]]
-          done
-          printf 'sha=%s\nversion=%s\n' "$sha" "$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
         with:
-          repository: EdgeVector/lastdb
-          ref: main
-          fetch-depth: 0
-          path: engine
-          persist-credentials: false
-      - name: Select the release from trusted LastDB main history
-        working-directory: engine
-        env:
-          RELEASE_SHA: ${{ steps.release.outputs.sha }}
-        run: |
-          set -euo pipefail
-          git merge-base --is-ancestor "$RELEASE_SHA" HEAD
-          git checkout --detach "$RELEASE_SHA"
+          token: ${{ github.token }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -73,9 +42,16 @@ jobs:
           root="$(mktemp -d /tmp/ldev.XXXXXX)"
           python ../scripts/released-dev-relay.py "$PWD" "$(brew --prefix lastdb)" "$root"
 
+  two-macs:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/two-mac-dev.yml
+    permissions:
+      actions: read
+      contents: read
+
   incident:
-    if: always() && needs.qualify.result != 'skipped'
-    needs: qualify
+    if: always() && github.ref == 'refs/heads/main'
+    needs: [qualify, two-macs]
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -85,7 +61,7 @@ jobs:
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-          RESULT: ${{ needs.qualify.result }}
+          RESULT: ${{ needs.qualify.result == 'success' && needs.two-macs.result == 'success' && 'success' || 'failure' }}
         run: |
           set -euo pipefail
           title='Released Mac recovery or sharing on DEV is failing'

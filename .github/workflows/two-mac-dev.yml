@@ -1,0 +1,97 @@
+name: Two Macs share through DEV
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  participant:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: true
+      matrix:
+        role: [publisher, recipient]
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/released-mac
+        id: release
+        with:
+          token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start the participant in a fresh home
+        env:
+          ROLE: ${{ matrix.role }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          SOURCE: ${{ steps.release.outputs.sha }}
+        run: |
+          set -euo pipefail
+          brew install age
+          python -m pip install cryptography
+          root="$(mktemp -d /tmp/ldpair.XXXXXX)"
+          echo "ALPHA_PAIR_ROOT=$root" >> "$GITHUB_ENV"
+          (rc=0; python -u scripts/two-mac-dev.py "$ROLE" "$root" "$(brew --prefix lastdb)" "$RELEASE_VERSION" "$SOURCE" || rc=$?
+           echo "$rc" > "$root/worker.exit.tmp" && mv "$root/worker.exit.tmp" "$root/worker.exit") > "$root/worker.log" 2>&1 </dev/null &
+      - name: Exchange contact.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ matrix.role == 'recipient' && 'send' || 'receive' }}
+        run: bash scripts/dev-mac-handoff.sh "$MODE" contact.json
+      - uses: actions/upload-artifact@v4
+        if: matrix.role == 'recipient'
+        with:
+          name: dev-pair-${{ github.run_attempt }}-contact.json
+          path: ${{ env.ALPHA_PAIR_ROOT }}/contact.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Exchange invite.age
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ matrix.role == 'publisher' && 'send' || 'receive' }}
+        run: bash scripts/dev-mac-handoff.sh "$MODE" invite.age
+      - uses: actions/upload-artifact@v4
+        if: matrix.role == 'publisher'
+        with:
+          name: dev-pair-${{ github.run_attempt }}-invite.age
+          path: ${{ env.ALPHA_PAIR_ROOT }}/invite.age
+          if-no-files-found: error
+          retention-days: 1
+      - name: Exchange offline.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ matrix.role == 'recipient' && 'send' || 'receive' }}
+        run: bash scripts/dev-mac-handoff.sh "$MODE" offline.json
+      - uses: actions/upload-artifact@v4
+        if: matrix.role == 'recipient'
+        with:
+          name: dev-pair-${{ github.run_attempt }}-offline.json
+          path: ${{ env.ALPHA_PAIR_ROOT }}/offline.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Exchange committed.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ matrix.role == 'publisher' && 'send' || 'receive' }}
+        run: bash scripts/dev-mac-handoff.sh "$MODE" committed.json
+      - uses: actions/upload-artifact@v4
+        if: matrix.role == 'publisher'
+        with:
+          name: dev-pair-${{ github.run_attempt }}-committed.json
+          path: ${{ env.ALPHA_PAIR_ROOT }}/committed.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Require the actual participant operation to finish
+        run: |
+          set -euo pipefail
+          for attempt in {1..120}; do
+            if [[ -f "$ALPHA_PAIR_ROOT/worker.exit" ]]; then break; fi
+            sleep 3
+          done
+          cat "$ALPHA_PAIR_ROOT/worker.log"
+          [[ "$(cat "$ALPHA_PAIR_ROOT/worker.exit")" == 0 ]]
