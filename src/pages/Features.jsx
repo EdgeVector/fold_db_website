@@ -4,7 +4,7 @@ import { PRODUCT, FACTS } from '../content/product';
 
 /**
  * Features: a short list of what LastDB does today, each item linked to the
- * page that covers it. The home page is the source of truth for the wording.
+ * page that covers it. Shared product facts live in src/content/product.js.
  *
  * The page also indexes the feature posts under /features/<slug>. A feature
  * post is about something you can install and open; engineering notes live
@@ -20,7 +20,8 @@ const GROUPS = [
         title: 'One node per person',
         body:
           'LastDB is one background service on your Mac. That is your node. It holds several named databases, some private and some shared. Local use needs no account and no network.',
-        to: '/#how',
+        to: '/explore/#diagram',
+        document: true,
         link: 'How it fits together',
       },
       {
@@ -62,7 +63,7 @@ const GROUPS = [
         title: 'Shared databases and access',
         body:
           'The publisher shares a whole database. Publisher-signed grants define access and expiry. The publisher’s LastDB alone reads and settles pending proposals.',
-        to: '/#share',
+        to: '/docs/sharing',
         link: 'The sharing steps',
       },
       {
@@ -89,7 +90,7 @@ const GROUPS = [
         title: 'It carries shared changes',
         body:
           'The cloud is a central service. It stores and passes along end-to-end encrypted bytes, and it runs none of an app’s code. Reads and writes happen on each person’s Mac.',
-        to: '/#faq',
+        to: '/cloud',
         link: 'Questions about the cloud',
       },
     ],
@@ -163,7 +164,7 @@ export default function Features() {
             This page lists each part and links to the page that covers it.
           </p>
           <div className="fg-actions">
-            <Link to="/#install" className="fg-btn fg-btn-primary">Install LastDB</Link>
+            <Link to="/docs/install" className="fg-btn fg-btn-primary">Install LastDB</Link>
             <Link to="/developer" className="fg-btn">Developer guide</Link>
           </div>
         </div>
@@ -181,7 +182,7 @@ export default function Features() {
                   <div>
                     <h3>{item.title}</h3>
                     <p>{item.body}</p>
-                    <p><Link to={item.to}>{item.link} &rarr;</Link></p>
+                    <p>{item.document ? <a href={item.to}>{item.link} &rarr;</a> : <Link to={item.to}>{item.link} &rarr;</Link>}</p>
                   </div>
                 </li>
               ))}
@@ -220,7 +221,7 @@ export default function Features() {
               </dd>
             </div>
           </dl>
-          <p className="fg-more"><Link to="/#faq">More questions, answered on the home page &rarr;</Link></p>
+          <p className="fg-more"><Link to="/docs">Read the documentation &rarr;</Link></p>
         </div>
       </section>
 

@@ -1,4 +1,4 @@
-"""Compare the deployed copy block and agent guide to the locally reviewed commands."""
+"""Compare the deployed install guide and agent guide to the reviewed commands."""
 from html.parser import HTMLParser
 import json
 import os
@@ -39,12 +39,12 @@ deadline = time.monotonic() + (480 if os.environ.get("WAIT_FOR_PUBLICATION") == 
 while True:
     try:
         page = Blocks()
-        page.feed(fetch(""))
+        page.feed(fetch("docs/install"))
         guide = fetch("llms.txt")
         missing = [name for name, command in commands.items() if command not in page.blocks or command not in guide]
         if not missing:
             break
-        detail = "The deployed website or agent guide differs at " + ", ".join(missing)
+        detail = "The deployed install guide or agent guide differs at " + ", ".join(missing)
     except (URLError, TimeoutError) as error:
         detail = f"Unable to read the deployed quickstart: {error}"
     if time.monotonic() >= deadline:

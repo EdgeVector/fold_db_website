@@ -49,7 +49,7 @@ export default function Start() {
             It covers daily use, for you and for your AI agent.
           </p>
           <div className="fg-actions">
-            <Link to="/#install" className="fg-btn fg-btn-primary">Not installed? Install</Link>
+            <Link to="/docs/install" className="fg-btn fg-btn-primary">Not installed? Install</Link>
             <Link to="/apps" className="fg-btn">Apps</Link>
           </div>
         </div>
@@ -216,7 +216,7 @@ export default function Start() {
             If these checks fail, read <code>lastdb status</code> and the service logs first. Homebrew restart applies only to a Homebrew-managed service. A managed LaunchAgent uses a different lifecycle; see <Link to="/docs/node-health">Node Health</Link>.
           </p>
           <p className="fg-more">
-            <Link to="/#install">Install &rarr;</Link>{' '}&nbsp;{' '}
+            <Link to="/docs/install">Install &rarr;</Link>{' '}&nbsp;{' '}
             <Link to="/apps">Apps &rarr;</Link>{' '}&nbsp;{' '}
             <Link to="/about">About &rarr;</Link>{' '}&nbsp;{' '}
             <Link to="/developer">Developer guide &rarr;</Link>

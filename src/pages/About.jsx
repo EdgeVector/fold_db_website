@@ -129,7 +129,7 @@ export default function About() {
             LastDB starts with one person and one node, on their own Mac, and lets people share from there.
           </p>
           <div className="fg-actions">
-            <Link to="/#install" className="fg-btn fg-btn-primary">Install LastDB</Link>
+            <Link to="/docs/install" className="fg-btn fg-btn-primary">Install LastDB</Link>
             <Link to="/apps" className="fg-btn">See the apps</Link>
           </div>
         </div>
@@ -299,7 +299,7 @@ export default function About() {
             </p>
           </div>
           <p className="fg-more">
-            <Link to="/#install">Install on the home page &rarr;</Link>{' '}&nbsp;{' '}
+            <Link to="/docs/install">Install LastDB &rarr;</Link>{' '}&nbsp;{' '}
             <Link to="/apps">Apps &rarr;</Link>{' '}&nbsp;{' '}
             <Link to="/developer">Developer &rarr;</Link>{' '}&nbsp;{' '}
           </p>
