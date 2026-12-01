@@ -29,6 +29,14 @@ export default function Cloud() {
         </div>
       </section>
 
+      <section className="fg-section cloud-account-note" aria-label="Cloud account privacy">
+        <div className="fg-rail">Account</div>
+        <div className="fg-body">
+          <h2>We don’t collect your name, email, or phone number at signup.</h2>
+          <p>Your node’s public key identifies your account. Stripe handles checkout. We use an opaque reference to link your subscription status to your cloud account. Your billing email and card details stay out of your cloud account.</p>
+        </div>
+      </section>
+
       <figure className="fg-figure cloud-figure" id="paths">
         <ol className="cloud-transfer" aria-label="How a shared change travels">
           <li><strong>Ana’s Mac</strong><span>Encrypts a change</span></li>
@@ -55,8 +63,8 @@ export default function Cloud() {
           <ol className="fg-steps">
             <li><span className="fg-num" aria-hidden="true">01</span><div>
               <h3>Register your node and open checkout.</h3>
-              <p>Your node registers with its public key. Open the Stripe link printed by the second command to start your subscription.</p>
-              <CopyBlock text={'lastdb backup connect --env prod\nlastdb cloud payment checkout'} />
+              <p>Your Mac signs the registration request. If your version of <code>lastdb cloud --help</code> does not list <code>connect</code>, use <code>lastdb backup connect --env prod</code> for the first line. The second command prints your Stripe checkout link.</p>
+              <CopyBlock text={'lastdb cloud connect --env prod\nlastdb cloud payment checkout'} />
             </div></li>
             <li><span className="fg-num" aria-hidden="true">02</span><div>
               <h3>Check your subscription.</h3>
@@ -64,7 +72,7 @@ export default function Cloud() {
               <CopyBlock text="lastdb cloud payment status" />
             </div></li>
           </ol>
-          <p><a href="https://exemem.com/privacy">Cloud privacy policy</a> · <a href="https://exemem.com/terms">Cloud terms of service</a></p>
+          <p>Read the <a href="/cloud/privacy">Cloud Privacy Policy</a> and <a href="/cloud/terms">Cloud Terms of Service</a>.</p>
         </div>
       </section>
     </main>

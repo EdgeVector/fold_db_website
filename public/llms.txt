@@ -10,7 +10,8 @@
 > write your own app on the same socket and publish it to the registry.
 >
 > Local use needs no account. Optional cloud backup connects your local database
-> with `lastdb backup connect --env prod`. Paid cloud storage is set up with `lastdb cloud`.
+> with `lastdb cloud connect --env prod`. Older CLI versions may use
+> `lastdb backup connect --env prod`. Paid storage is managed with `lastdb cloud`.
 
 Website: https://thelastdb.com
 Pages are prerendered at build time so agents and curl can read them without executing JavaScript.
@@ -243,6 +244,8 @@ People who use a published app pay nothing to use it. Building and running an ap
 - https://thelastdb.com/apps — live App Registry catalog and starter apps
 - https://thelastdb.com/start — daily use and agent MCP
 - https://thelastdb.com/cloud — paid cloud backup, recovery, database sharing, and setup
+- https://thelastdb.com/cloud/privacy — LastDB Cloud privacy policy
+- https://thelastdb.com/cloud/terms — LastDB Cloud terms of service
 - https://thelastdb.com/about — product thesis
 - https://thelastdb.com/developer — socket API for builders
 - https://thelastdb.com/explore/#diagram — interactive system guide

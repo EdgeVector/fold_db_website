@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="index,follow">
+  <title>Cloud Privacy Policy — LastDB</title>
+  <meta name="description" content="What LastDB Cloud uses for public-key account access, encrypted backup, and Stripe billing.">
+  <link rel="canonical" href="https://thelastdb.com/cloud/privacy">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <div class="policy-page">
+    <nav class="policy-nav" aria-label="Cloud policy navigation">
+      <a class="policy-brand" href="/cloud">LastDB Cloud</a>
+      <div class="policy-nav-links"><a href="/cloud">Cloud overview</a><a href="/cloud/terms">Terms</a></div>
+    </nav>
+    <main class="policy-main">
+      <h1>Cloud Privacy Policy</h1>
+      <p class="policy-updated">Last updated: 1 December 2026</p>
+      <p>LastDB Cloud provides account access and encrypted LastDB backup storage. This page describes the service architecture and the limits of source review. Source review alone does not prove live operational configuration without deployment verification.</p>
+
+      <h2>Signup information</h2>
+      <p>CLI registration submits your node’s Ed25519 public key, a signed timestamp, and a canonical device UUID. The registration request has no name, email address, telephone number, postal address, or payment field. Your device signs registration requests locally. Your private signing key stays on the device.</p>
+
+      <h2>Account and access information</h2>
+      <p>The service stores access records in DynamoDB, including:</p>
+      <ul>
+        <li>Your Ed25519 public key and an opaque account identifier (<code>user_hash</code>) derived from that key.</li>
+        <li>Device UUIDs, public-key credentials, and shared-database membership rosters.</li>
+        <li>SHA-256 hashed API-key records, including key prefix, status, device UUID when device-scoped, and debounced timestamps.</li>
+        <li>Storage byte counters, configured storage allowance, and backup log metadata.</li>
+      </ul>
+      <p>The account identifier contains no name or email address. These records link requests made under the same account; they are pseudonymous and do not provide anonymity.</p>
+
+      <h2>Website analytics, fonts, and fault telemetry</h2>
+      <p>These policy pages are static documents. They do not load the LastDB website’s analytics or error-reporting SDKs, and they use the browser’s system fonts without requesting remote fonts. Other pages on the LastDB website can load PostHog analytics, Sentry error reporting where configured, and Google Fonts. Those requests and the hosting/CDN requests needed to serve pages can expose network information such as IP address and request metadata to the relevant providers.</p>
+      <p>Cloud backend fault reporting sends sanitized metadata such as severity, fault category, service name, version, environment, and client version; it is designed to exclude keys, request payloads, and user content.</p>
+
+      <h2>Encrypted backup data</h2>
+      <p>LastDB encrypts backup data locally before upload. LastDB Cloud stores encrypted backup objects in service-managed Cloudflare R2 and Backblaze B2 object storage accessed through short-lived presigned transfer URLs, alongside backup metadata and status in DynamoDB. LastDB Cloud does not issue long-lived object-storage provider credentials to client nodes. Account records remain separate from encrypted backup contents.</p>
+
+      <h2>Host requests and logs</h2>
+      <p>AWS network and API Gateway endpoints process client IP addresses and request headers in transit to serve each request. Configured HTTP API access logs record gateway metadata (request ID, route key, HTTP and integration status, integration error message, request time, and latency) without client IP addresses, headers, query strings, or request bodies. CloudWatch log groups for HTTP access logs and Lambda functions have a 7-day (<code>ONE_WEEK</code>) retention policy. Lambda fault logs may include sanitized client-version metadata.</p>
+
+      <h2>Payments</h2>
+      <p>The active plan is $10 USD per month for 1 TiB (1,099,511,627,776 bytes). A larger existing storage allowance stays unchanged.</p>
+      <p>Stripe hosts Checkout and the customer billing portal and handles billing. Stripe may collect billing, payment, device, and fraud-prevention information under <a href="https://stripe.com/privacy" target="_blank" rel="noreferrer">Stripe’s Privacy Policy</a>. No name, email address, phone number, or card details are required for your LastDB Cloud account. LastDB Cloud links subscription status to your account using an opaque payment reference and does not store your billing email or card details.</p>
+      <p>The account service stores an HMAC-derived <code>payment_reference</code>, subscription status, checkout attempt UUID, checkout expiry, a temporary Checkout URL while checkout is pending, subscription ID, event creation time, and current period end. A <code>stripe-checkout:&lt;session_id&gt;</code> reverse lookup has a 7-day TTL after session expiry. The Stripe customer identifier is fetched transiently to open the billing portal and is not stored. The service uses thin Stripe event notifications and does not store full webhook payloads or customer contact records. Payment status comes from verified service state, not the checkout return page. Opaque Stripe identifiers can still correlate a LastDB account with Stripe records.</p>
+
+      <h2>Changes and contact</h2>
+      <p>We update this page when source or verified service behavior changes, using the review date above. For privacy questions, use <a href="https://github.com/EdgeVector/lastdb/issues" target="_blank" rel="noreferrer">the public issue tracker</a>. Public issues are visible to everyone; do not post personal information, credentials, or private data.</p>
+    </main>
+    <footer class="policy-footer">
+      <span>© 2026 LastDB Cloud</span>
+      <div class="policy-footer-links"><a href="/cloud">Cloud overview</a><a href="/cloud/terms">Terms</a></div>
+    </footer>
+  </div>
+</body>
+</html>

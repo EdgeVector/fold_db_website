@@ -18,6 +18,8 @@ export default function Footer() {
           )
         ))}
         <Link to="/cloud">LastDB Cloud</Link>
+        <a href="/cloud/privacy">Cloud Privacy</a>
+        <a href="/cloud/terms">Cloud Terms</a>
         <Link to="/#install">Install</Link>
         <a href="https://thelastdb.com/llms.txt">llms.txt</a>
         <a href="https://github.com/EdgeVector/lastdb" target="_blank" rel="noreferrer">GitHub</a>

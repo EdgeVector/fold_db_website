@@ -94,6 +94,8 @@ async function main() {
     // Keep sitemap in lockstep with prerendered routes (+ llms.txt for agents).
     const sitemapUrls = [
       ...paths.map((p) => (p === '/' ? 'https://thelastdb.com/' : `https://thelastdb.com${p}`)),
+      'https://thelastdb.com/cloud/privacy',
+      'https://thelastdb.com/cloud/terms',
       'https://thelastdb.com/llms.txt',
       'https://thelastdb.com/explore/',
     ];
