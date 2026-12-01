@@ -24,7 +24,7 @@ export default function Home() {
     <section className="home-section" id="how">
       <h2>Three layers, with clear responsibilities.</h2>
       <SystemOverview />
-      <p>Apps request data. LastDB checks permissions and commits records on your device. ExeMem carries encrypted bytes and checks account eligibility. LastDB decides what those bytes mean and when backup data is safe to remove.</p>
+      <p>Apps request data. LastDB checks permissions and commits records on your device. LastDB Cloud carries encrypted bytes and checks account eligibility. LastDB decides what those bytes mean and when backup data is safe to remove.</p>
       <p><a href="/explore/#diagram">Open a layer, then follow its inputs and outputs →</a></p>
     </section>
     <section className="home-section" id="code">
@@ -35,7 +35,7 @@ export default function Home() {
     </section>
     <section className="home-section" id="share">
       <h2>Share through a publisher.</h2>
-      <p>{FACTS.sharing}</p>
+      <p>{FACTS.sharing}</p><p><Link to="/cloud">Cloud backup, pricing, and setup →</Link></p>
       <p>The relay connects devices; it is a central service. A local write can succeed while the device is offline. Upload and acceptance by another publisher are separate steps.</p>
       <Link to="/docs/sharing">Understand permissions and the sharing flow →</Link>
     </section>

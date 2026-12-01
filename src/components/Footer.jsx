@@ -17,6 +17,7 @@ export default function Footer() {
             <Link key={link.to} to={link.to}>{link.label}</Link>
           )
         ))}
+        <Link to="/cloud">LastDB Cloud</Link>
         <Link to="/docs/install">Install</Link>
         <Link to="/features">Capabilities</Link>
         <Link to="/about">About</Link>

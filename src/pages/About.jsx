@@ -201,7 +201,7 @@ export default function About() {
             <p>
               The cloud is a central service, and it is optional until a person wants backup or sharing.
               It stores and passes along end-to-end encrypted bytes that it cannot read. It runs none of the app&rsquo;s code.
-              Backup is set up with <span className="bold">lastdb backup connect</span>.
+              Backup is set up with <span className="bold">lastdb backup connect --env prod</span>.
             </p>
           </div>
         </div>
@@ -294,8 +294,7 @@ export default function About() {
               for production. The home installer includes Brain and LastSecrets; the live catalog lists other apps too.
             </p>
             <p>
-              The database and the apps are free. Publishing an app needs a paid Exemem subscription;
-              Exemem is the cloud service LastDB uses for backup and sharing. People who use a published app
+              The database and the apps are free. Publishing an app needs a paid <Link to="/cloud">LastDB Cloud</Link> subscription. People who use a published app
               pay nothing to use it.
             </p>
           </div>

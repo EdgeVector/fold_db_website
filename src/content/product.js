@@ -17,7 +17,7 @@ export const FACTS = {
   reads: 'Read records by primary or alternate key, read a range under one hash, or list a schema’s primary keys one page at a time. Key listing returns keys, not record fields.',
   writes: 'A record replacement supplies the whole record. For directly permitted writes, local success follows the disk commit; it does not mean cloud upload has finished.',
   sharing: 'Each shared database has a publisher. Members send proposals through an encrypted cloud relay; the publisher’s LastDB checks and accepts them. The publisher must be online to process new proposals.',
-  cloud: 'ExeMem stores and carries encrypted data. LastDB owns record rules, recovery correctness, and cleanup decisions. This uses a central relay, not a peer-to-peer network.',
+  cloud: 'LastDB Cloud stores and carries encrypted data. LastDB owns record rules, recovery correctness, and cleanup decisions. This uses a central relay, not a peer-to-peer network.',
 };
 export const COMMANDS = {
   installReview: OPERATION_COMMANDS.installReview,

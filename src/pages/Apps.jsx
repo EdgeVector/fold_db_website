@@ -181,7 +181,7 @@ export default function Apps() {
               The <Link to="/developer">Developer guide</Link> has the requests.
               Its sharing section explains how people <Link to="/developer#share">share a database</Link>.
               Its publishing section shows how to <Link to="/developer#publish">publish your app</Link> to the App Registry,
-              which needs a paid Exemem subscription. People who install a published app pay nothing to use it.
+              which needs a paid LastDB Cloud subscription. People who install a published app pay nothing to use it.
             </p>
           </div>
           <p className="fg-more"><Link to="/developer">Developer guide &rarr;</Link></p>

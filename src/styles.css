@@ -804,7 +804,7 @@ main { min-width: 0; }
 .plain-list { padding-left: 22px; }
 .plain-list li { margin: 16px 0; }
 .system-overview { margin: 28px 0; padding: 12px; background: var(--diagram-paper); border: 1px solid var(--line); overflow-x: auto; }
-.system-overview svg { width: 100%; min-width: 600px; display: block; }
+.system-overview svg { width: 100%; max-width: 540px; display: block; margin: 0 auto; }
 .system-overview figcaption { font-size: 14px; margin: 12px; color: var(--muted); }
 .site-search { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 10px 20px; max-width: 800px; }
 .site-search label:first-child { grid-column: 1; grid-row: 1; }
@@ -827,5 +827,49 @@ details > summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
 }
 .fg-code .copy-block pre { padding-top: 58px; }
 .system-overview { border-radius: 0; }
-.system-overview svg { max-width: 540px; min-width: 0; margin: 0 auto; }
 #blog-search { box-sizing: border-box; width: 100%; max-width: 620px; padding: 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
+/* The three stops along one encrypted connection on the Cloud page. */
+.cloud-transfer {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+.cloud-transfer li {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 24px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+}
+.cloud-transfer li:nth-child(2) { background: var(--tint-blue); border-color: var(--tint-blue-line); }
+.cloud-transfer li + li::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 33px;
+  border-top: 2px dashed var(--accent-soft);
+}
+.cloud-transfer strong { color: var(--ink); }
+.cloud-transfer span, .cloud-figure figcaption { color: var(--sub); font-size: 15px; }
+.cloud-figure figcaption { margin-top: 18px; }
+@media (max-width: 700px) {
+  .cloud-transfer { grid-template-columns: 1fr; gap: 20px; }
+  .cloud-transfer li { padding: 14px 12px; }
+  .cloud-transfer li + li::before {
+    top: auto;
+    right: 50%;
+    bottom: 100%;
+    width: 0;
+    height: 21px;
+    border-top: 0;
+    border-left: 2px dashed var(--accent-soft);
+  }
+}
