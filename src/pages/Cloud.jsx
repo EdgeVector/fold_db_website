@@ -63,8 +63,8 @@ export default function Cloud() {
           <ol className="fg-steps">
             <li><span className="fg-num" aria-hidden="true">01</span><div>
               <h3>Register your node and open checkout.</h3>
-              <p>Your Mac signs the registration request. If your version of <code>lastdb cloud --help</code> does not list <code>connect</code>, use <code>lastdb backup connect --env prod</code> for the first line. The second command prints your Stripe checkout link.</p>
-              <CopyBlock text={'lastdb cloud connect --env prod\nlastdb cloud payment checkout'} />
+              <p>Your Mac signs the registration request. The first command registers the node and saves its backup connection. Read its result: a running node may need a managed restart before automatic backup starts. The second command prints your Stripe checkout link.</p>
+              <CopyBlock text={'lastdb backup connect --env prod\nlastdb cloud payment checkout'} />
             </div></li>
             <li><span className="fg-num" aria-hidden="true">02</span><div>
               <h3>Check your subscription.</h3>

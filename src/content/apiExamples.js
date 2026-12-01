@@ -1,5 +1,5 @@
 // Copyable examples for the current app API. Reviewed against LastDB source
-// revision b2d0bf971e52ad3d1913a746c080b6b47c843535.
+// revision 6d898fa972c4f9063f8d3c8a5b11fb497bc57936.
 export const OWNER_SOCKET = '$HOME/.lastdb/data/folddb.sock';
 
 export const SCHEMA_DECLARE = `curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \\

@@ -4,8 +4,9 @@
 #
 # This is an operational check of the real product path, run by
 # .github/workflows/install-proof.yml on a fresh runner. Do not run it on a
-# machine that already has LastDB: it installs LastDB, writes records, and then
-# removes the install.
+# machine that already has LastDB: it installs LastDB and writes records. At the
+# end, it removes the qualified Homebrew bootstrap formula and the two exact
+# LaunchAgents created on this clean runner; it leaves managed data and apps.
 #
 # Raw command output stays under $RUNNER_TEMP. The job summary gets one row per
 # step. Nothing here is committed.
@@ -57,10 +58,10 @@ finding() {
 api() {
     # api <METHOD> <path> [json body]
     if [ "$#" -ge 3 ]; then
-        curl -sS --max-time 30 --unix-socket "$SOCK" -X "$1" "http://localhost$2" \
+        curl --fail-with-body -sS --max-time 30 --unix-socket "$SOCK" -X "$1" "http://localhost$2" \
             -H "Content-Type: application/json" -d "$3"
     else
-        curl -sS --max-time 30 --unix-socket "$SOCK" -X "$1" "http://localhost$2"
+        curl --fail-with-body -sS --max-time 30 --unix-socket "$SOCK" -X "$1" "http://localhost$2"
     fi
 }
 
@@ -73,13 +74,20 @@ api() {
     echo "|---|---|---|"
 } >> "$SUMMARY"
 
-# 0. The machine must be clean, or the run proves nothing.
-if command -v lastdb >/dev/null 2>&1 || [ -e "$HOME/.lastdb" ]; then
-    row "clean machine" "FAIL" "lastdb or ~/.lastdb already present"
+# 0. The machine must be clean, or the run proves nothing. The managed service
+# and updater LaunchAgents must be absent and unloaded before this run can own them.
+NODE_PLIST="$HOME/Library/LaunchAgents/com.edgevector.lastdbd.plist"
+UPDATER_PLIST="$HOME/Library/LaunchAgents/com.edgevector.lastdb-app-registry.plist"
+RUNNER_GUI_DOMAIN="gui/$(id -u)"
+if command -v lastdb >/dev/null 2>&1 || [ -e "$HOME/.lastdb" ] || \
+    [ -e "$NODE_PLIST" ] || [ -e "$UPDATER_PLIST" ] || \
+    launchctl print "$RUNNER_GUI_DOMAIN/com.edgevector.lastdbd" >/dev/null 2>&1 || \
+    launchctl print "$RUNNER_GUI_DOMAIN/com.edgevector.lastdb-app-registry" >/dev/null 2>&1; then
+    row "clean machine" "FAIL" "lastdb, ~/.lastdb, or a LastDB LaunchAgent already present or loaded"
     echo "This machine already has LastDB. Refusing to run." >&2
     exit 1
 fi
-row "clean machine" "pass" "no lastdb, no ~/.lastdb"
+row "clean machine" "pass" "no lastdb, no ~/.lastdb, no LastDB LaunchAgents"
 
 # 1. First run: installs LastDB, prints the app plan, stops for consent.
 step "install.sh first run" 3 "RESULT: CONSENT NEEDED" -- sh "$REPO_ROOT/public/install.sh"
@@ -141,58 +149,88 @@ step "lastsecrets list" 0 "redacted" -- lastsecrets list
 # 6. The socket requests from the home page and the Developer guide.
 step "GET /health" 0 '"status":"ok"' -- api GET /health
 
-step "declare schema" 0 "" -- api POST /api/schemas/declare '{
-    "namespace": "notes",
+step "declare schema" 0 "notes/note" -- api POST /api/apps/declare-schema '{
+    "app_id": "notes",
     "schema": {
-      "name": "note",
+      "name": "notes/note",
       "schema_type": "Hash",
       "record_keys": {
         "primary": { "kind": "hash" },
         "alternates": { "by_tag": { "kind": "hash" } }
       },
       "fields": ["id", "tag", "body"],
-      "field_types": { "id": "String", "tag": "String", "body": "String" }
+      "field_types": { "id": "String", "tag": "String", "body": "String" },
+      "field_descriptions": { "id": "note id", "tag": "note tag", "body": "note body" },
+      "field_versions": { "id": 1, "tag": 1, "body": 1 }
     }
   }'
 
-step "write record" 0 "" -- api POST /api/mutation '{
-    "type": "mutation",
-    "schema": "notes/note",
-    "record": { "id": "n1", "tag": "work", "body": "Ship the page" },
-    "key_value": { "hash": "n1", "range": null },
-    "alternates": { "by_tag": { "hash": "work", "range": null } },
-    "mutation_type": "create",
-    "expected": { "type": "absent" }
+step "write record" 0 '"written":1' -- api POST /v1/write '{
+    "mutations": [{
+      "schema": "notes/note",
+      "op": "create",
+      "key": { "hash": "n1" },
+      "record": { "id": "n1", "tag": "work", "body": "Ship the page" },
+      "alternates": { "by_tag": { "hash": "work" } }
+    }]
   }'
 
-step "read by primary key" 0 "Ship the page" -- api POST /api/query '{"schema_name":"notes/note","filter":{"HashKey":"n1"}}'
-step "read by alternate key" 0 "Ship the page" -- api POST /api/query '{"schema_name":"notes/note","filter":{"HashKey":"work"},"key_name":"by_tag"}'
-step "list keys" 0 "n1" -- api GET "/api/list?schema=notes/note&limit=2"
-step "read with no key is refused" 0 "full_schema_scan_not_allowed" -- api POST /api/query '{"schema_name":"notes/note"}'
+step "read by primary key" 0 "Ship the page" -- api POST /v1/read '{"reads":[{"schema":"notes/note","key":{"hash":"n1"}}]}'
+step "read by alternate key" 0 "Ship the page" -- api POST /v1/read '{"reads":[{"schema":"notes/note","via":"by_tag","key":{"hash":"work"}}]}'
+step "list schema keys" 0 '"hash":"n1"' -- api POST /v1/read '{"reads":[{"schema":"notes/note","keys_only":true,"limit":2}]}'
+# A keyed-read refusal is reported inside its result item, so HTTP stays 200.
+# --fail-with-body also preserves bodies and fails curl for actual HTTP errors.
+step "record read without a key returns an item error" 0 "only keys_only lists a schema" -- api POST /v1/read '{"reads":[{"schema":"notes/note"}]}'
 
 step "lastdb get" 0 "Ship the page" -- lastdb get notes/note --key-hash n1
 step "lastdb get-keys" 0 "n1" -- lastdb get-keys notes/note --limit 2
 
-# 7. The removal steps from the home page. The data folder must survive.
-remove_it() {
-    # Chained, so one failed line fails the step.
-    launchctl bootout "gui/$(id -u)/com.edgevector.lastdb-app-registry" &&
-        rm "$HOME/Library/LaunchAgents/com.edgevector.lastdb-app-registry.plist" &&
-        rm -rf "$HOME/.local/share/lastdb-apps" "$HOME/.local/state/lastdb-app-registry" &&
-        brew services stop lastdb &&
-        brew uninstall lastdb
-}
-step "remove it" 0 "" -- remove_it
+# 7. The website documents removal of the qualified Homebrew bootstrap formula.
+# That leaves the managed service, command link, apps, and database home intact.
+step "uninstall current Homebrew bootstrap formula" 0 "" -- brew uninstall edgevector/lastdb/lastdb
 if [ -d "$HOME/.lastdb" ]; then
     row "data folder kept" "pass" "~/.lastdb still present"
 else
     row "data folder kept" "FAIL" "~/.lastdb is gone"
     failures=$((failures + 1))
 fi
-# Forget cached command paths, or bash still reports the removed program.
+# 8. The clean-runner guard proved these exact LaunchAgent paths were absent
+# before this run. Validate their labels and executable paths before unloading
+# them; remove only the two plist files created by this install. Keep all app
+# data, LastDB state, and the managed command link for the ephemeral runner.
+cleanup_owned_agents() {
+    local uid domain label plist actual_label program
+    uid="$(id -u)"
+    domain="gui/$uid"
+
+    if [ -f "$UPDATER_PLIST" ]; then
+        label="com.edgevector.lastdb-app-registry"
+        plist="$UPDATER_PLIST"
+        actual_label="$(/usr/libexec/PlistBuddy -c 'Print :Label' "$plist")" || return 1
+        program="$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:3' "$plist")" || return 1
+        [ "$actual_label" = "$label" ] && [ "$program" = "$HOME/.local/bin/lastdb" ] || return 1
+        launchctl bootout "$domain/$label" || return 1
+        rm "$plist" || return 1
+    fi
+
+    if [ -f "$NODE_PLIST" ]; then
+        label="com.edgevector.lastdbd"
+        plist="$NODE_PLIST"
+        actual_label="$(/usr/libexec/PlistBuddy -c 'Print :Label' "$plist")" || return 1
+        program="$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:0' "$plist")" || return 1
+        [ "$actual_label" = "$label" ] && [ "$program" = "$HOME/.lastdb/current/lastdbd" ] || return 1
+        launchctl bootout "$domain/$label" || return 1
+        rm "$plist" || return 1
+    fi
+}
+step "unload and remove owned LastDB LaunchAgents" 0 "" -- cleanup_owned_agents
+
+# Forget cached command paths. The managed command remains installed by design.
 hash -r
 if command -v lastdb >/dev/null 2>&1; then
-    finding "lastdb after removal" "still on PATH at $(command -v lastdb)"
+    row "managed lastdb remains on PATH" "pass" "$(command -v lastdb)"
+else
+    finding "managed lastdb after formula removal" "the documented managed command link is missing"
 fi
 
 {
