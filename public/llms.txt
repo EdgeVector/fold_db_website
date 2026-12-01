@@ -41,7 +41,7 @@ The default starts your local database. Choose an optional app by name from the 
 lastdb app list
 ```
 
-For example, to install LastSecrets:
+For example, to install LastSecrets with Git and Bun on PATH:
 
 ```sh
 lastdb setup --app lastsecrets --non-interactive --json

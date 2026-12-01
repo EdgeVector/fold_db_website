@@ -34,7 +34,7 @@ On an Apple Silicon Mac with Homebrew on PATH, run as the logged-in user:
 ${fence(QUICKSTART.install)}
 The default starts your local database. Choose an optional app by name from the first column:
 ${fence(QUICKSTART.choose)}
-For example, to install LastSecrets:
+For example, to install LastSecrets with Git and Bun on PATH:
 ${fence(QUICKSTART.app)}
 Selecting an app accepts its signed install steps. Check its prerequisites first. Each app provides its own commands for working with data.
 For automation, capture Homebrew output separately. Parse setup stdout as one JSON object. Exit zero and ready:true indicate success. database.build identifies the running daemon, and app.revision identifies the installed app commit. On a nonzero exit, read error.stage and error.detail and repeat setup after resolving the cause.
