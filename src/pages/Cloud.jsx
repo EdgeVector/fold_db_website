@@ -21,7 +21,7 @@ export default function Cloud() {
         <div className="fg-eyebrow">LastDB Cloud</div>
         <h1>Back up and share <em>your LastDB.</em></h1>
         <div className="fg-hero-row">
-          <p>Recover your personal database on a new Mac, keep your Macs in sync, or share a database with people you choose. Your Mac encrypts the data before it leaves.</p>
+          <p>LastDB Cloud is the backup and sharing service built into LastDB. Recover your personal database on a new Mac, keep your Macs in sync, or share a database with people you choose. Your Mac encrypts the data before it leaves.</p>
           <div className="fg-actions">
             <a className="fg-btn fg-btn-primary" href="#access">Set up cloud backup</a>
             <a className="fg-btn" href="#pricing">See pricing</a>
@@ -64,7 +64,7 @@ export default function Cloud() {
             <li><span className="fg-num" aria-hidden="true">01</span><div>
               <h3>Register your node and open checkout.</h3>
               <p>Your Mac signs the registration request. The first command registers the node and saves its backup connection. Read its result: a running node may need a managed restart before automatic backup starts. The second command prints your Stripe checkout link.</p>
-              <CopyBlock text={'lastdb backup connect --env prod\nlastdb cloud payment checkout'} />
+              <CopyBlock text={'lastdb cloud connect --env prod\nlastdb cloud payment checkout'} />
             </div></li>
             <li><span className="fg-num" aria-hidden="true">02</span><div>
               <h3>Check your subscription.</h3>
@@ -72,6 +72,7 @@ export default function Cloud() {
               <CopyBlock text="lastdb cloud payment status" />
             </div></li>
           </ol>
+          <p>These commands describe current source. If your installed release does not yet offer <code>cloud connect</code>, use <code>lastdb backup connect --env prod</code>. The <code>backup</code> spelling remains supported.</p>
           <p>Read the <a href="/cloud/privacy">Cloud Privacy Policy</a> and <a href="/cloud/terms">Cloud Terms of Service</a>.</p>
         </div>
       </section>

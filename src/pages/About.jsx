@@ -201,7 +201,7 @@ export default function About() {
             <p>
               The cloud is a central service, and it is optional until a person wants backup or sharing.
               It stores and passes along end-to-end encrypted bytes that it cannot read. It runs none of the app&rsquo;s code.
-              Backup is set up with <span className="bold">lastdb backup connect --env prod</span>. Read the command result and follow any managed restart requirement.
+              Backup is set up with <span className="bold">lastdb cloud connect --env prod</span>. Read the command result and follow any managed restart requirement.
             </p>
           </div>
         </div>

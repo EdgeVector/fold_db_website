@@ -5,10 +5,10 @@ export const PRODUCT = {
   name: 'LastDB',
   stage: 'Alpha',
   platform: 'macOS on Apple Silicon',
-  revision: '6d898fa972c4f9063f8d3c8a5b11fb497bc57936',
+  revision: '7ed99964c9e08eff4ea0edac28314228921dea5f',
   reviewed: '1 December 2026',
   reviewedISO: '2026-12-01',
-  source: 'https://github.com/EdgeVector/lastdb/blob/6d898fa972c4f9063f8d3c8a5b11fb497bc57936/',
+  source: 'https://github.com/EdgeVector/lastdb/blob/7ed99964c9e08eff4ea0edac28314228921dea5f/',
   guide: '/explore/#diagram',
 };
 export const FACTS = {
@@ -17,7 +17,7 @@ export const FACTS = {
   reads: 'Read records by primary or alternate key, read a range under one hash, or list a schema’s primary keys one page at a time. Key listing returns keys, not record fields.',
   writes: 'A record replacement supplies the whole record. For directly permitted writes, local success follows the disk commit; it does not mean cloud upload has finished.',
   sharing: 'Each shared database has a publisher. Members send proposals through an encrypted cloud relay; the publisher’s LastDB checks and accepts them. The publisher must be online to process new proposals.',
-  cloud: 'LastDB Cloud stores and carries encrypted data. LastDB owns record rules, recovery correctness, and cleanup decisions. This uses a central relay, not a peer-to-peer network.',
+  cloud: 'LastDB Cloud is the backup and sharing service built into LastDB. It stores and carries encrypted data. LastDB owns record rules, recovery correctness, and cleanup decisions. This uses a central relay, not a peer-to-peer network.',
 };
 export const COMMANDS = {
   installReview: OPERATION_COMMANDS.installReview,

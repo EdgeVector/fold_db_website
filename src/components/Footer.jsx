@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="site-footer">
       <p>
         <span className="bold white">LastDB</span>{' '}
-        <span className="dim">Local data for your apps. Encrypted cloud sharing. Open source. Alpha.</span>
+        <span className="dim">Multi-user apps. Local data, cloud backup, and sharing. Open source. Alpha.</span>
       </p>
       <p className="footer-links">
         {NAV_LINKS.map(link => (
@@ -17,7 +17,6 @@ export default function Footer() {
             <Link key={link.to} to={link.to}>{link.label}</Link>
           )
         ))}
-        <Link to="/cloud">LastDB Cloud</Link>
         <a href="/cloud/privacy">Cloud Privacy</a>
         <a href="/cloud/terms">Cloud Terms</a>
         <Link to="/docs/install">Install</Link>

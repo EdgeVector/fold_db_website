@@ -8,85 +8,85 @@ import { DocsHeader, RelatedDocs } from './Docs';
 const INSTALL_FIGURE = `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:720px;display:block;margin:0 auto;font-family:var(--mono)">
   <defs>
     <pattern id="storage-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="var(--line)" stroke-width="1"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="var(--diagram-dim)" stroke-width="1"/>
     </pattern>
   </defs>
 
-  <rect x="24" y="20" width="672" height="372" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
-  <text x="40" y="44" fill="var(--ink)" font-size="12" letter-spacing="1">LASTDB FOLDER · ONE PER INSTALLATION</text>
+  <rect x="24" y="20" width="672" height="372" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="40" y="44" fill="var(--diagram-ink)" font-size="12" letter-spacing="1">LASTDB FOLDER · ONE PER INSTALLATION</text>
 
-  <rect x="40" y="60" width="200" height="48" fill="url(#storage-hatch)" stroke="var(--ink)" stroke-width="1"/>
-  <text x="140" y="82" text-anchor="middle" fill="var(--ink)" font-size="11" letter-spacing="0.5">identity.key</text>
-  <text x="140" y="98" text-anchor="middle" fill="var(--muted)" font-size="9">seed · kept off the relay</text>
+  <rect x="40" y="60" width="200" height="48" fill="url(#storage-hatch)" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="140" y="82" text-anchor="middle" fill="var(--diagram-ink)" font-size="11" letter-spacing="0.5">identity.key</text>
+  <text x="140" y="98" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">seed · kept off the relay</text>
 
-  <rect x="256" y="60" width="200" height="48" fill="none" stroke="var(--ink)" stroke-width="1"/>
-  <text x="356" y="82" text-anchor="middle" fill="var(--ink)" font-size="11" letter-spacing="0.5">cloud-credentials</text>
-  <text x="356" y="98" text-anchor="middle" fill="var(--muted)" font-size="9">relay connection</text>
+  <rect x="256" y="60" width="200" height="48" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="356" y="82" text-anchor="middle" fill="var(--diagram-ink)" font-size="11" letter-spacing="0.5">cloud-credentials</text>
+  <text x="356" y="98" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">relay connection</text>
 
-  <rect x="472" y="60" width="200" height="48" fill="none" stroke="var(--ink)" stroke-width="1"/>
-  <text x="572" y="82" text-anchor="middle" fill="var(--ink)" font-size="11" letter-spacing="0.5">ops-history/</text>
-  <text x="572" y="98" text-anchor="middle" fill="var(--muted)" font-size="9">local request log</text>
+  <rect x="472" y="60" width="200" height="48" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="572" y="82" text-anchor="middle" fill="var(--diagram-ink)" font-size="11" letter-spacing="0.5">ops-history/</text>
+  <text x="572" y="98" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">local request log</text>
 
-  <rect x="40" y="128" width="310" height="152" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
-  <text x="56" y="150" fill="var(--accent)" font-size="11" letter-spacing="1">data/ · PERSONAL DATABASE</text>
-  <rect x="56" y="164" width="130" height="96" fill="url(#storage-hatch)" stroke="var(--ink)" stroke-width="1"/>
-  <text x="121" y="198" text-anchor="middle" fill="var(--ink)" font-size="11">disk-run/</text>
-  <text x="121" y="216" text-anchor="middle" fill="var(--muted)" font-size="9">records store</text>
-  <text x="121" y="232" text-anchor="middle" fill="var(--muted)" font-size="9">logged</text>
-  <rect x="204" y="164" width="130" height="96" fill="none" stroke="var(--ink)" stroke-width="1"/>
-  <text x="269" y="198" text-anchor="middle" fill="var(--ink)" font-size="11">disk-cas/</text>
-  <text x="269" y="216" text-anchor="middle" fill="var(--muted)" font-size="9">file blob store</text>
-  <text x="269" y="232" text-anchor="middle" fill="var(--muted)" font-size="9">unlogged</text>
+  <rect x="40" y="128" width="310" height="152" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="56" y="150" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">data/ · PERSONAL DATABASE</text>
+  <rect x="56" y="164" width="130" height="96" fill="url(#storage-hatch)" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="121" y="198" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">disk-run/</text>
+  <text x="121" y="216" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">records store</text>
+  <text x="121" y="232" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">logged</text>
+  <rect x="204" y="164" width="130" height="96" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="269" y="198" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">disk-cas/</text>
+  <text x="269" y="216" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">file blob store</text>
+  <text x="269" y="232" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">unlogged</text>
 
-  <rect x="370" y="128" width="302" height="72" fill="none" stroke="var(--ink)" stroke-width="1"/>
-  <text x="386" y="150" fill="var(--ink)" font-size="11" letter-spacing="1">databases/</text>
-  <text x="386" y="172" fill="var(--muted)" font-size="10">registry.json · &lt;id&gt;/data/ siblings</text>
-  <text x="386" y="190" fill="var(--muted)" font-size="10">same records + file stores</text>
+  <rect x="370" y="128" width="302" height="72" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="386" y="150" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">databases/</text>
+  <text x="386" y="172" fill="var(--diagram-dim)" font-size="10">&lt;id&gt;/data/ · owned siblings</text>
+  <text x="386" y="190" fill="var(--diagram-dim)" font-size="10">same records + file stores</text>
 
-  <rect x="370" y="212" width="302" height="68" fill="none" stroke="var(--ink)" stroke-width="1"/>
-  <text x="386" y="234" fill="var(--ink)" font-size="11" letter-spacing="1">received-databases/</text>
-  <text x="386" y="256" fill="var(--muted)" font-size="10">&lt;id&gt;/ received share registrations</text>
+  <rect x="370" y="212" width="302" height="68" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="386" y="234" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">received-databases/</text>
+  <text x="386" y="256" fill="var(--diagram-dim)" font-size="10">&lt;id&gt;/replica/ · received stores</text>
 
-  <rect x="40" y="300" width="632" height="72" fill="none" stroke="var(--ink)" stroke-width="1"/>
-  <text x="56" y="324" fill="var(--ink)" font-size="11" letter-spacing="1">log-sync/&lt;database id&gt;/ · PER-DEVICE SYNC BOOKKEEPING</text>
-  <text x="56" y="346" fill="var(--muted)" font-size="10">birth · snapshot-* · reclaim-* · incoming/ · restore-pending</text>
-  <text x="56" y="364" fill="var(--muted)" font-size="10">Each device has its own store; sharing metadata lives in store rows.</text>
+  <rect x="40" y="300" width="632" height="52" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="56" y="324" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">log-sync/&lt;database id&gt;/ · PER-DEVICE SYNC BOOKKEEPING</text>
+  <text x="56" y="346" fill="var(--diagram-dim)" font-size="10">birth · snapshot-* · reclaim-* · incoming/ · restore-pending</text>
+  <text x="56" y="382" fill="var(--diagram-dim)" font-size="10">One registry: databases/registry.json · names, keys, and relay settings.</text>
 </svg>`;
 
 const RECORDS_FIGURE = `<svg viewBox="0 0 660 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:660px;display:block;margin:0 auto;font-family:var(--mono)">
   <defs>
     <pattern id="storage-run-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="var(--line)" stroke-width="1"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="var(--diagram-dim)" stroke-width="1"/>
     </pattern>
   </defs>
-  <rect x="30" y="24" width="600" height="200" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
-  <text x="46" y="48" fill="var(--ink)" font-size="11" letter-spacing="1">RECORDS STORE · disk-run/</text>
+  <rect x="30" y="24" width="600" height="200" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="46" y="48" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">RECORDS STORE · disk-run/</text>
 
-  <rect x="46" y="64" width="170" height="56" fill="none" stroke="var(--ink)" stroke-width="1"/>
-  <text x="131" y="88" text-anchor="middle" fill="var(--ink)" font-size="11">descriptor</text>
-  <text x="131" y="106" text-anchor="middle" fill="var(--muted)" font-size="9">laststore-run-home-v2</text>
+  <rect x="46" y="64" width="170" height="56" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="131" y="88" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">descriptor</text>
+  <text x="131" y="106" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">laststore-run-home-v2</text>
 
-  <rect x="232" y="64" width="120" height="56" fill="none" stroke="var(--accent)" stroke-width="1"/>
-  <text x="292" y="88" text-anchor="middle" fill="var(--ink)" font-size="11">CURRENT</text>
-  <text x="292" y="106" text-anchor="middle" fill="var(--accent)" font-size="9">live run list</text>
+  <rect x="232" y="64" width="120" height="56" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="292" y="88" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">CURRENT</text>
+  <text x="292" y="106" text-anchor="middle" fill="var(--diagram-ink)" font-size="9">live run list</text>
 
-  <rect x="368" y="64" width="240" height="56" fill="url(#storage-run-hatch)" stroke="var(--ink)" stroke-width="1"/>
-  <text x="488" y="88" text-anchor="middle" fill="var(--ink)" font-size="11">runs/*.ldrun</text>
-  <text x="488" y="106" text-anchor="middle" fill="var(--muted)" font-size="9">immutable sorted runs</text>
+  <rect x="368" y="64" width="240" height="56" fill="url(#storage-run-hatch)" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="488" y="88" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">runs/*.ldrun</text>
+  <text x="488" y="106" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">immutable sorted runs</text>
 
-  <rect x="46" y="136" width="200" height="64" fill="none" stroke="var(--accent)" stroke-width="1"/>
-  <text x="146" y="162" text-anchor="middle" fill="var(--ink)" font-size="11">commit-log/</text>
-  <text x="146" y="180" text-anchor="middle" fill="var(--muted)" font-size="9">16 MiB files · then seal</text>
+  <rect x="46" y="136" width="200" height="64" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="146" y="162" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">commit-log/</text>
+  <text x="146" y="180" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">16 MiB files · then seal</text>
 
-  <rect x="262" y="136" width="120" height="64" fill="none" stroke="var(--ink)" stroke-width="1"/>
-  <text x="322" y="162" text-anchor="middle" fill="var(--ink)" font-size="11">LOCK</text>
-  <text x="322" y="180" text-anchor="middle" fill="var(--muted)" font-size="9">one writer</text>
+  <rect x="262" y="136" width="120" height="64" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="322" y="162" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">LOCK</text>
+  <text x="322" y="180" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">one writer</text>
 
-  <rect x="398" y="136" width="210" height="64" fill="none" stroke="var(--ink)" stroke-width="1"/>
-  <text x="503" y="162" text-anchor="middle" fill="var(--ink)" font-size="11">accepted-files/</text>
-  <text x="503" y="180" text-anchor="middle" fill="var(--muted)" font-size="9">not in a snapshot</text>
+  <rect x="398" y="136" width="210" height="64" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
+  <text x="503" y="162" text-anchor="middle" fill="var(--diagram-ink)" font-size="11">accepted-files/</text>
+  <text x="503" y="180" text-anchor="middle" fill="var(--diagram-dim)" font-size="9">not in a snapshot</text>
 
-  <text x="330" y="252" text-anchor="middle" fill="var(--muted)" font-size="10" letter-spacing="0.4">PLUS local-file-refs.json · app-grants.json BESIDE THE TWO STORES</text>
+  <text x="330" y="252" text-anchor="middle" fill="var(--diagram-dim)" font-size="10" letter-spacing="0.4">PLUS local-file-refs.json · app-grants.json BESIDE THE TWO STORES</text>
 </svg>`;
 
 export default function DocsHowStorageWorks() {
@@ -98,7 +98,7 @@ export default function DocsHowStorageWorks() {
         heading={<>How LastDB lays out <em>one install</em> on disk.</>}
         lede="One folder per installation. Databases inside it. Each database is a records store plus a file blob store. This page explains the picture, why it looks like that, how writes and sync move through it, and offers an optional scaled simulator."
         description="How LastDB storage works: one install folder, records store and file store, LSM seals and merges, cloud logs, snapshots, and an interactive simulator."
-        reviewed="Last reviewed 30 November 2026 against lastdb docs/home-format.md and vendor/laststore (seal, commit_log, compaction, writer)."
+        reviewed={`Reviewed ${PRODUCT.reviewed} against LastDB ${PRODUCT.revision.slice(0, 9)}: format 16 registry and store paths; LastStore mechanics unchanged.`}
       />
 
       <section className="fg-section" id="contract">
@@ -134,9 +134,10 @@ export default function DocsHowStorageWorks() {
             <p>
               <strong>data/</strong> is the personal database. Owned siblings live under{' '}
               <code>databases/&lt;id&gt;/data/</code>. Received shares live under{' '}
-              <code>received-databases/&lt;id&gt;/</code>. The registry lists owned databases.
+              <code>received-databases/&lt;id&gt;/replica/</code>. One version-2 registry at <code>databases/registry.json</code> lists all of them, with an explicit default database ID.
             </p>
           </div>
+          <p>The registry stores how to get each read key: derive it locally for an owned database, or use the key and signed link supplied by its publisher for a received database. Names are unique across both kinds. Home format 16 refuses older registries and store markers; startup does not convert them in place.</p>
           <p className="fg-lede fg-lede-follow">
             Each database has two stores: a <strong>records store</strong> (<code>disk-run/</code>,
             opened logged) and a <strong>file blob store</strong> (<code>disk-cas/</code>, unlogged,
@@ -327,8 +328,8 @@ export default function DocsHowStorageWorks() {
               laststore README
             </a>
             . Install layout:{' '}
-            <a href={`${PRODUCT.source}docs/home-format.md`}>
-              home-format.md
+            <a href={`${PRODUCT.source}lastdb_node/src/host/owned/registry.rs`}>
+              database registry
             </a>
             .
           </p>

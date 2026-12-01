@@ -7,14 +7,19 @@ import { PRODUCT, FACTS, COMMANDS } from '../content/product';
 export default function Home() {
   return <>
     <Helmet>
-      <title>LastDB — Local data for your apps</title>
-      <meta name="description" content="Keep app data on your device. Share encrypted data through a cloud relay. Start using LastDB, build an app, or explore how it works." />
+      <title>LastDB — Massively multi-user apps with no central database</title>
+      <meta name="description" content="Build massively multi-user apps with no central database. LastDB combines local data on each person’s device with encrypted cloud backup and sharing." />
+      <meta property="og:title" content="LastDB — Massively multi-user apps with no central database" />
+      <meta property="og:description" content="One product for local data, encrypted cloud backup, and sharing. Your app runs on your users’ machines." />
+      <meta name="twitter:title" content="LastDB — Massively multi-user apps with no central database" />
+      <meta name="twitter:description" content="One product for local data, encrypted cloud backup, and sharing. Your app runs on your users’ machines." />
       <link rel="canonical" href="https://thelastdb.com/" />
     </Helmet>
-    <header className="hero home-intro">
-      <p className="eyebrow">{PRODUCT.stage} · {PRODUCT.platform} · Open source</p>
-      <h1>Your apps.<br />Your data.<br /><em>On your device.</em></h1>
-      <p className="hero-sub">LastDB gives apps a local database with declared keys and permissions. An optional cloud relay carries encrypted backups and shared changes between devices.</p>
+    <header className="fg-hero home-intro">
+      <p className="fg-eyebrow">{PRODUCT.stage} · {PRODUCT.platform} · Open source</p>
+      <h1>Massively multi-user apps with <em>no central database.</em></h1>
+      <p className="hero-sub">Each person keeps their data on their own device. LastDB brings local data, encrypted cloud backup, and sharing together in one product. Your app runs on your users’ machines; LastDB Cloud connects them.</p>
+      <div className="fg-actions"><Link className="fg-btn fg-btn-primary" to="/developer">Build with LastDB</Link><Link className="fg-btn" to="/cloud">Explore LastDB Cloud</Link></div>
     </header>
     <section className="intent-grid" aria-label="Choose where to start">
       <Link className="intent-card" to="/docs"><span>01</span><h2>Use LastDB</h2><p>Install it, choose an app, and look after your data.</p><strong>Start using →</strong></Link>
@@ -22,23 +27,24 @@ export default function Home() {
       <a className="intent-card" href="/explore/#diagram"><span>03</span><h2>Understand it</h2><p>Explore the layers and the contracts between them.</p><strong>Explore the system →</strong></a>
     </section>
     <section className="home-section" id="how">
-      <h2>Three layers, with clear responsibilities.</h2>
+      <h2>One product, from your device to the cloud.</h2>
       <SystemOverview />
       <p>Apps request data. LastDB checks permissions and commits records on your device. LastDB Cloud carries encrypted bytes and checks account eligibility. LastDB decides what those bytes mean and when backup data is safe to remove.</p>
       <p><a href="/explore/#diagram">Open a layer, then follow its inputs and outputs →</a></p>
+    </section>
+    <section className="home-section" id="share">
+      <h2>LastDB Cloud backs up your data and connects your apps.</h2>
+      <p>Keep your Macs in sync, recover your personal database on a new Mac, and share databases with people you choose. Your device encrypts the data before LastDB Cloud stores or relays it.</p>
+      <p>{FACTS.sharing}</p><p><Link to="/cloud">Cloud backup, pricing, and setup →</Link></p>
+      <p>The relay connects devices; it is a central service. A local write can succeed while the device is offline. Upload and acceptance by another publisher are separate steps.</p>
+      <p>Local use needs no account. Cloud signup does not collect your name, email, or phone number. Your node’s public key identifies the account; Stripe handles checkout. <a href="/cloud/privacy">Read the privacy policy.</a></p>
+      <Link to="/docs/sharing">Understand permissions and the sharing flow →</Link>
     </section>
     <section className="home-section" id="code">
       <h2>Build around records and keys.</h2>
       <p>A notes app can keep each note in one schema, use its primary key to edit it, and declare an alternate key for notes under a project. Separate schemas own separate values.</p>
       <p>{FACTS.reads} {FACTS.writes}</p>
       <Link to="/developer">Follow a complete read and write example →</Link>
-    </section>
-    <section className="home-section" id="share">
-      <h2>Share through a publisher.</h2>
-      <p>{FACTS.sharing}</p><p><Link to="/cloud">Cloud backup, pricing, and setup →</Link></p>
-      <p>The relay connects devices; it is a central service. A local write can succeed while the device is offline. Upload and acceptance by another publisher are separate steps.</p>
-      <p>Local use needs no account. Cloud signup does not collect your name, email, or phone number. Your node’s public key identifies the account; Stripe handles checkout. <a href="/cloud/privacy">Read the privacy policy.</a></p>
-      <Link to="/docs/sharing">Understand permissions and the sharing flow →</Link>
     </section>
     <section className="home-section" id="install">
       <h2>Start with the installer.</h2>
@@ -51,7 +57,7 @@ export default function Home() {
       <ul className="plain-list">
         <li><strong>Alpha software.</strong> The supported local platform is {PRODUCT.platform}. Keep a recoverable copy of important data.</li>
         <li><strong>Keyed access.</strong> There is no arbitrary field filter or SQL query interface. <Link to="/developer#records">Choose keys for the reads your app needs.</Link></li>
-        <li><strong>Cloud is a separate step.</strong> Activation needs an eligible account. Local success does not prove backup completion. <Link to="/docs/backup-recovery">Check backup and recovery requirements.</Link></li>
+        <li><strong>Cloud backup needs a connection.</strong> Activation needs an eligible account. Local success does not prove backup completion. <Link to="/docs/backup-recovery">Check backup and recovery requirements.</Link></li>
         <li><strong>Search lives beside the database.</strong> {FACTS.lastseek} <Link to="/apps">Browse apps and channels.</Link></li>
       </ul>
     </section>
