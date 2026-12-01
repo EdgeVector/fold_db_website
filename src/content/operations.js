@@ -21,6 +21,22 @@ export const OPERATION_COMMANDS = {
   snapshot: `lastdb cloud snapshot --wait`,
   connectBackup: `lastdb cloud connect --env prod`,
   restore: `read -s RECOVERY_PHRASE\nprintf '\\n'\nprintf '%s' "$RECOVERY_PHRASE" | lastdb --data-dir "$HOME/.lastdb" cloud restore --recovery-phrase-stdin --into "$HOME/.lastdb-recovered"\nunset RECOVERY_PHRASE`,
+  stopFreshServices: `(
+set -e
+domain="gui/$(id -u)"
+for label in com.edgevector.lastdb-app-registry com.edgevector.lastdbd; do
+  launchctl disable "$domain/$label"
+  launchctl bootout "$domain/$label"
+done
+)`,
+  resumeFreshServices: `(
+set -e
+domain="gui/$(id -u)"
+for label in com.edgevector.lastdbd com.edgevector.lastdb-app-registry; do
+  launchctl enable "$domain/$label"
+  launchctl bootstrap "$domain" "$HOME/Library/LaunchAgents/$label.plist"
+done
+)`,
   uninstallFormula: `brew uninstall edgevector/lastdb/lastdb`,
 };
 

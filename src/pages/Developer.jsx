@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CopyBlock from '../components/CopyBlock';
 import { FACTS, PRODUCT } from '../content/product';
-import { APP_SOCKET_READ, LIST_KEYS, READ_ONE, SCHEMA_DECLARE, WRITE_CREATE, WRITE_REPLACE } from '../content/apiExamples';
+import { APP_SOCKET_READ, CLI_READ_ONE, LIST_KEYS, READ_ONE, SCHEMA_DECLARE, WRITE_CREATE, WRITE_REPLACE } from '../content/apiExamples';
 
 function Code({ head, children }) {
   return <div className="fg-code"><div className="fg-code-head">{head}</div><CopyBlock text={children} /></div>;
@@ -56,6 +56,9 @@ export default function Developer() {
     <GuideSection id="records" number="04" title="Read and write">
       <h2>Create, read, then replace with its revision.</h2><p>These owner-socket commands continue the local setup example. After accepted app installation, application code uses its registered app socket as shown below.</p>
       <div className="fg-code-stack"><div><Code head="Create · POST /v1/write">{WRITE_CREATE}</Code><p className="fg-note">Create succeeds only when the key is absent. A list may contain up to 64 mutations; the whole list commits together or reports a conflict.</p></div><div><Code head="Read by primary key · POST /v1/read">{READ_ONE}</Code><p className="fg-note">The matching result contains the complete record and its <code>revision</code>. A record read names a primary or alternate key, or a range. Key listing uses the separate keys_only form below.</p></div><div><Code head="Replace · pass the revision from the read">{WRITE_REPLACE}</Code><p className="fg-note">Replace sends the complete new record. If its revision is stale, LastDB returns <code>409 conflict</code>; read again and resolve the change.</p></div></div>
+      <h3>Open a second Terminal and read your note.</h3>
+      <Code head="Read from the LastDB CLI">{CLI_READ_ONE}</Code>
+      <p>Look for <code>First note</code> and <code>Hello</code> in the returned fields. The CLI reads the record you created above. You can close the first Terminal.</p>
       <details><summary>Use the registered app socket</summary><Code head="Installed app · registered notes grant required">{APP_SOCKET_READ}</Code><p>The app must be installed and hold a grant for this schema. Declaring a schema through the owner socket does not register that grant; setting the header alone does not authorize access.</p></details>
       <p className="fg-note">Named alternate keys go in <code>alternates</code> when the schema declares them. Fields marked as alternate keys are computed by LastDB from the record; do not send their values separately.</p>
     </GuideSection>

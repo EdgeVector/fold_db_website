@@ -58,6 +58,8 @@ export function DocsInstall() {
         <p>Use your login account on an Apple Silicon Mac with <a href="https://brew.sh">Homebrew</a> on your PATH.</p>
         <CopyBlock text={QUICKSTART.install} />
         <p>Success returns <code>"ready": true</code> and the running daemon version in <code>database.build</code>. For scripts, run the Homebrew and setup commands separately. Setup writes one JSON object to stdout and accepts closed stdin.</p>
+        <p><Link to="/developer#schema">Write your first sample note and read it from a second Terminal</Link>. This uses your own schema and needs no catalog app.</p>
+        <p><a href="https://github.com/EdgeVector/fold_db_website/issues/new?template=alpha-feedback.yml">Report an alpha problem</a> to the LastDB maintainers. Include the command and the error with private data removed.</p>
         <h2>Choose an app by name</h2>
         <CopyBlock text={QUICKSTART.choose} />
         <p>The first column lists the names you can use. You can also <Link to="/apps">find an app by its title and copy its install command</Link>. The example below installs LastSecrets, which uses Git and Bun. Check <code>git --version</code> and <code>bun --version</code> first. Substitute any other listed name to choose that app. Check the app’s prerequisites first. Selecting it accepts its install steps and runs its checks.</p>

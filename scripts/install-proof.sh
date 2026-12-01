@@ -3,6 +3,10 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(uname -m) == arm64 && ! -e "$HOME/.lastdb" ]]
 ! command -v lastdb >/dev/null || { echo 'Expected a clean runner' >&2; exit 1; }
+for label in com.edgevector.lastdbd com.edgevector.lastdb-app-registry; do
+    [[ ! -e "$HOME/Library/LaunchAgents/$label.plist" ]]
+    if launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1; then exit 1; fi
+done
 exec </dev/null
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
@@ -13,6 +17,7 @@ if [[ ${CHECK_PUBLIC_SITE:-false} == true ]]; then
     python3 scripts/verify-live-quickstart.py "$commands"
 fi
 out="$(mktemp -d "$RUNNER_TEMP/quickstart.XXXXXX")"
+source scripts/quickstart-record.sh
 started=$SECONDS
 # Execute the copy block as published. Homebrew's stdout is human-readable.
 bash -c "$install" > "$out/install.log"
@@ -35,3 +40,27 @@ for app in lastsecrets brain; do
         jq -e --arg rev "$rev" '.[0] | .state == "current" and .installed_release == $rev'
     echo "$app ready in $((SECONDS - start))s at $rev." >> "$GITHUB_STEP_SUMMARY"
 done
+
+write_first_record
+read_first_record
+# Unload both fresh-install services, then restore them from their retained
+# definitions. bootout returning and print failing establish an actual stop.
+domain="gui/$(id -u)"
+operation() {
+    node --input-type=module -e 'import { OPERATION_COMMANDS as ops } from "./src/content/operations.js"; console.log(ops[process.argv[1]])' "$1"
+}
+stop="$(operation stopFreshServices)"
+resume="$(operation resumeFreshServices)"
+remove="$(operation uninstallFormula)"
+bash -e -c "$stop"
+for label in com.edgevector.lastdb-app-registry com.edgevector.lastdbd; do
+    if launchctl print "$domain/$label" >/dev/null 2>&1; then exit 1; fi
+done
+bash -e -c "$remove"
+export PATH="$HOME/.local/bin:$PATH"
+hash -r
+[[ -x "$HOME/.lastdb/current/lastdb" ]]
+bash -e -c "$resume"
+wait_for_release "$version"
+read_first_record
+echo 'Removed the bootstrap formula, stopped both jobs and read both full records after restarting the managed node.' >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,32 @@
+name: LastDB alpha feedback
+description: Tell the LastDB maintainers where you got stuck or what worked.
+title: "[Alpha] "
+body:
+  - type: markdown
+    attributes:
+      value: "This report is public. Use sample data. Omit recovery phrases, keys, private records and raw logs."
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step did you reach?
+      options:
+        - Install Homebrew or LastDB
+        - Start the database
+        - Write or read the first record
+        - Install an app
+        - Upgrade or recover
+        - Completed the task
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      description: Include your LastDB version, what you expected and any redacted error.
+    validations:
+      required: true
+  - type: input
+    id: timing
+    attributes:
+      label: Minutes to a ready database and to reading the first record
+      description: Include whether Homebrew was already installed and whether you needed help.
