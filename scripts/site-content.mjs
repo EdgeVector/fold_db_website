@@ -25,7 +25,7 @@ Reviewed merged source: ${PRODUCT.revision} (${PRODUCT.reviewed}). Installed rel
 
 ${Object.values(FACTS).join('\n\n')}
 
-Interactive layers start with Apps, LastDB, and ExeMem. Each layer names its inputs, outputs, guarantees, and limits. Shared contracts cross layers. Guided stories are optional. Pinned sources and detailed limits: https://thelastdb.com/explore/#sources
+Interactive layers start with Apps, LastDB, and LastDB Cloud. Each layer names its inputs, outputs, guarantees, and limits. Shared contracts cross layers. Guided stories are optional. Pinned sources and detailed limits: https://thelastdb.com/explore/#sources
 
 ## Install
 
@@ -68,6 +68,7 @@ Use LastSecrets for credentials. Store values on stdin, keep lastsecrets:// loca
 
 ## More pages
 
+- https://thelastdb.com/cloud — Cloud backup, sharing, pricing, and setup.
 ${OPERATIONS_GUIDES.map(page => `- https://thelastdb.com${page.path} — ${page.summary}`).join('\n')}
 - https://thelastdb.com/docs/how-storage-works — Storage layout and an explicitly simplified simulator.
 - https://thelastdb.com/features — Current capabilities and boundaries.
