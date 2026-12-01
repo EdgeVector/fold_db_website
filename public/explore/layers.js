@@ -121,7 +121,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "from": "lastdb",
-          "text": "The app API version and the local schema definitions needed for activation."
+          "text": "The running app API version and any schema definitions already installed locally."
         }
       ],
       "outputs": [
@@ -132,6 +132,7 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "Activation checks publisher signatures, API compatibility, and declared schemas.",
+        "Publication takes schema IDs from the manifest. Installation checks the signed definitions and whether the node can accept them.",
         "An installed app keeps its publisher key until the owner accepts the exact replacement key. Automatic updates cannot accept it.",
         "Rollback restores app files and links; it does not reverse database writes or other install effects."
       ],
@@ -139,7 +140,7 @@ window.GUIDE_LAYERS = {
         "app-access"
       ],
       "how": [
-        "Verify the signed catalog, publisher continuity, and compatible app release.",
+        "Publish the manifest’s schema IDs with its source commit, then verify the signed release and publisher.",
         "Activate the version and register its declared schema access.",
         "Use a retained version for rollback if checks fail."
       ]
@@ -1547,7 +1548,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "layer": "app-lifecycle",
-          "role": "Check publisher continuity and owner acceptance, then verify the release and manifest."
+          "role": "Compute schema IDs from the manifest when publishing; check the signed definitions and publisher before activation."
         },
         {
           "layer": "interface",
@@ -1557,14 +1558,15 @@ window.GUIDE_LAYERS = {
       "guarantees": [
         "App API compatibility is separate from owner socket compatibility.",
         "Removing app code can remove its grant while preserving records.",
-        "A changed app publisher needs explicit owner acceptance; signature and install checks still apply."
+        "A changed app publisher needs explicit owner acceptance; signature and install checks still apply.",
+        "Publishing a new definition does not install it. The local node still checks compatibility when it is declared."
       ],
       "limits": [
         "Managed app installation is not a sandbox.",
         "Rollback does not undo database mutations or arbitrary install effects."
       ],
       "how": [
-        "Verify a signed catalog and pinned app source.",
+        "Sign the manifest’s schema IDs and pinned source commit, then verify them during installation.",
         "Check API compatibility and schema definitions.",
         "Register declared access when activating the app."
       ],
@@ -1579,7 +1581,8 @@ window.GUIDE_LAYERS = {
         "app-remove",
         "app-rollback",
         "app-publish",
-        "app-updates"
+        "app-updates",
+        "app-publish-rules"
       ]
     }
   ]
