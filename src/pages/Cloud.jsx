@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import CopyBlock from '../components/CopyBlock';
+import { OPERATION_COMMANDS } from '../content/operations';
 
 const description = 'Back up your LastDB, recover it on a new Mac, and share a database with people you choose. Your Mac encrypts the data before it leaves.';
 
@@ -63,8 +64,9 @@ export default function Cloud() {
           <ol className="fg-steps">
             <li><span className="fg-num" aria-hidden="true">01</span><div>
               <h3>Register your node and open checkout.</h3>
-              <p>Your Mac signs the registration request. The first command registers the node and saves its backup connection. Read its result: a running node may need a managed restart before automatic backup starts. The second command prints your Stripe checkout link.</p>
-              <CopyBlock text={'lastdb cloud connect --env prod\nlastdb cloud payment checkout'} />
+              <p>Your Mac signs the registration request. The first command registers the node and saves its backup connection. Check the result to see whether your running node needs a managed restart before automatic backup starts. The second command prints your Stripe checkout link.</p>
+              <CopyBlock text={`${OPERATION_COMMANDS.connectBackup}\nlastdb cloud payment checkout`} />
+              <p>If your installed version of <code>lastdb cloud --help</code> omits <code>connect</code>, use <code>lastdb backup connect --env prod</code> for the first command.</p>
             </div></li>
             <li><span className="fg-num" aria-hidden="true">02</span><div>
               <h3>Check your subscription.</h3>
@@ -72,7 +74,6 @@ export default function Cloud() {
               <CopyBlock text="lastdb cloud payment status" />
             </div></li>
           </ol>
-          <p>These commands describe current source. If your installed release does not yet offer <code>cloud connect</code>, use <code>lastdb backup connect --env prod</code>. The <code>backup</code> spelling remains supported.</p>
           <p>Read the <a href="/cloud/privacy">Cloud Privacy Policy</a> and <a href="/cloud/terms">Cloud Terms of Service</a>.</p>
         </div>
       </section>

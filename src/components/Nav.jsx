@@ -4,11 +4,11 @@ import { Link, useLocation } from 'react-router-dom';
 // One list drives the nav and the footer. `document` marks a static file under
 // public/ (not a router route), so it stays a plain anchor and reloads the page.
 export const NAV_LINKS = [
-  { to: '/docs', label: 'Use' },
-  { to: '/developer', label: 'Build' },
-  { to: '/explore/#diagram', label: 'Understand', document: true },
+  { to: '/apps', label: 'App Registry' },
+  { to: '/developer', label: 'Developer guide' },
+  { to: '/docs', label: 'Docs' },
+  { to: '/explore/#diagram', label: 'Explore', document: true },
   { to: '/cloud', label: 'Cloud' },
-  { to: '/apps', label: 'Apps' },
   { to: '/blog', label: 'Blog' },
   { to: '/search', label: 'Search' },
 ];

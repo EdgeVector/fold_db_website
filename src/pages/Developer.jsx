@@ -21,8 +21,14 @@ export default function Developer() {
     </Helmet>
     <section className="fg-hero">
       <div className="fg-eyebrow">Developer guide · {PRODUCT.stage} · reviewed {PRODUCT.reviewed}</div>
-      <h1>Build an app around <em>records and keys.</em></h1>
-      <div className="fg-hero-row"><p>LastDB runs as a local daemon. Apps read and write through a Unix socket. This guide follows the current API in merged source revision <code>{PRODUCT.revision.slice(0, 9)}</code>; installed releases can differ.</p><div className="fg-actions"><Link to="/#install" className="fg-btn fg-btn-primary">Install LastDB</Link><Link to="/docs" className="fg-btn">Docs</Link></div></div>
+      <h1>Build an app on <em>your own LastDB.</em></h1>
+      <div className="fg-hero-row">
+        <p>Start with a notes app for yourself. Give a note a key, save it on your Mac, then read it back. You can keep using the app locally or publish it for other people to run with their own notes.</p>
+        <div className="fg-actions">
+          <Link to="/#install" className="fg-btn fg-btn-primary">Install LastDB</Link>
+          <Link to="/docs/publishing" className="fg-btn">Publish an app</Link>
+        </div>
+      </div>
       <nav className="fg-more" aria-label="On this page">On this page: <a href="#concepts">Concepts</a> · <a href="#health">Health</a> · <a href="#schema">Schema</a> · <a href="#records">Read and write</a> · <a href="#list">List keys</a> · <a href="#batching">Batching</a> · <a href="#errors">Errors</a> · <a href="#share">Sharing</a> · <a href="#publish">Publishing</a></nav>
     </section>
 
