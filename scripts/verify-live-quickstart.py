@@ -1,7 +1,10 @@
 """Compare the deployed copy block and agent guide to the locally reviewed commands."""
 from html.parser import HTMLParser
 import json
+import os
 import sys
+import time
+from urllib.error import URLError
 from urllib.request import urlopen
 
 
@@ -31,9 +34,19 @@ def fetch(path):
 
 
 commands = json.loads(sys.argv[1])
-page = Blocks()
-page.feed(fetch(""))
-guide = fetch("llms.txt")
-for name, command in commands.items():
-    if command not in page.blocks or command not in guide:
-        raise SystemExit(f"The deployed website or agent guide differs at the {name} command")
+# The deployment worker may still be publishing the main build.
+deadline = time.monotonic() + (480 if os.environ.get("WAIT_FOR_PUBLICATION") == "true" else 0)
+while True:
+    try:
+        page = Blocks()
+        page.feed(fetch(""))
+        guide = fetch("llms.txt")
+        missing = [name for name, command in commands.items() if command not in page.blocks or command not in guide]
+        if not missing:
+            break
+        detail = "The deployed website or agent guide differs at " + ", ".join(missing)
+    except (URLError, TimeoutError) as error:
+        detail = f"Unable to read the deployed quickstart: {error}"
+    if time.monotonic() >= deadline:
+        raise SystemExit(detail)
+    time.sleep(20)

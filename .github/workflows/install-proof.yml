@@ -13,13 +13,19 @@ on:
   schedule:
     - cron: '17 14 * * *'
   deployment_status:
+  workflow_run:
+    workflows: [ci-required]
+    branches: [main]
+    types: [completed]
 
 permissions:
   contents: read
 
 jobs:
   install-proof:
-    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'production')
+    if: >-
+      (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) &&
+      (github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'production'))
     runs-on: macos-15
     timeout-minutes: 25
     steps:
@@ -31,14 +37,15 @@ jobs:
           bun-version: '1.3.10'
       - name: Run the Homebrew quickstart and verify two optional apps
         env:
-          CHECK_PUBLIC_SITE: ${{ inputs.check_public_site || github.event_name == 'schedule' || github.event_name == 'deployment_status' }}
+          CHECK_PUBLIC_SITE: ${{ inputs.check_public_site || github.event_name == 'schedule' || github.event_name == 'deployment_status' || github.event_name == 'workflow_run' }}
+          WAIT_FOR_PUBLICATION: ${{ github.event_name == 'workflow_run' }}
           HOMEBREW_NO_AUTO_UPDATE: '1'
           HOMEBREW_NO_INSTALL_CLEANUP: '1'
         run: bash scripts/install-proof.sh
 
   incident:
     needs: install-proof
-    if: always() && needs.install-proof.result != 'skipped' && (github.event_name == 'schedule' || github.event_name == 'deployment_status' || inputs.check_public_site)
+    if: always() && needs.install-proof.result != 'skipped' && (github.event_name == 'schedule' || github.event_name == 'deployment_status' || github.event_name == 'workflow_run' || inputs.check_public_site)
     runs-on: ubuntu-latest
     permissions:
       issues: write
