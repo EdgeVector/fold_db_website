@@ -80,56 +80,9 @@ export const KNOWN_APP_META = {
 
 const TINT_ROTATION = ['fg-c1', 'fg-c2', 'fg-c3', 'fg-c4', 'fg-c5', 'fg-c6'];
 
-// Minimal starter fallback rendered during build-time SSR prerender (curl / non-JS readers)
-// and if the live network fetch is unreachable.
-export const FALLBACK_STARTER_ITEMS = [
-  {
-    app_id: 'brain',
-    title: 'Brain',
-    tint: 'fg-c4',
-    starter: true,
-    summary: KNOWN_APP_META.brain.summary,
-    stable: {
-      app_id: 'brain',
-      channel: 'stable',
-      app_version: 'stable',
-      source: 'https://github.com/EdgeVector/brain.git',
-      sha: '',
-      lastdb_build: 'Homebrew stable',
-      published_at: '',
-      publisher_key: '',
-      read_count: 25,
-      write_count: 25,
-      read_schemas: ['brain/Concept', 'brain/Decision', 'brain/Design', 'brain/Reference', 'brain/Sop', 'brain/Task'],
-      write_schemas: ['brain/Concept', 'brain/Decision', 'brain/Design', 'brain/Reference', 'brain/Sop', 'brain/Task'],
-      extensions: [],
-    },
-    next: null,
-  },
-  {
-    app_id: 'lastsecrets',
-    title: 'LastSecrets',
-    tint: 'fg-c1',
-    starter: true,
-    summary: KNOWN_APP_META.lastsecrets.summary,
-    stable: {
-      app_id: 'lastsecrets',
-      channel: 'stable',
-      app_version: 'stable',
-      source: 'https://github.com/EdgeVector/lastsecrets.git',
-      sha: '',
-      lastdb_build: 'Homebrew stable',
-      published_at: '',
-      publisher_key: '',
-      read_count: 2,
-      write_count: 2,
-      read_schemas: ['lastsecrets/LastSecret', 'lastsecrets/LastSecretIndex'],
-      write_schemas: ['lastsecrets/LastSecret', 'lastsecrets/LastSecretIndex'],
-      extensions: [],
-    },
-    next: null,
-  },
-];
+// A static fallback must not claim current app permissions or registry counts.
+// Empty until the signed catalogue loads; the UI reports unavailable on failure.
+export const FALLBACK_STARTER_ITEMS = [];
 
 function bytesToHex(buffer) {
   const bytes = new Uint8Array(buffer);

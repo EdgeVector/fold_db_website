@@ -1,0 +1,24 @@
+// Copyable commands shared by the operations pages and generated site guides.
+export const OPERATION_COMMANDS = {
+  installReview: `curl -fsSL https://thelastdb.com/install.sh -o install.sh\nsh install.sh`,
+  installAccept: `sh install.sh --accept-install\nbrain init`,
+  installerAdopt: `sh install.sh --adopt-service homebrew.mxcl.lastdb`,
+  health: `lastdb status\ncurl --fail --silent --show-error --unix-socket ~/.lastdb/data/folddb.sock http://localhost/health`,
+  managedStatus: `lastdb upgrade --status`,
+  managedUpgrade: `lastdb upgrade --check\nlastdb upgrade`,
+  managedRollback: `lastdb upgrade --rollback`,
+  serviceInstall: `lastdb service install`,
+  adoptService: `lastdb service adopt --label homebrew.mxcl.lastdb`,
+  snapshot: `lastdb backup snapshot --wait`,
+  connectBackup: `lastdb backup connect --env prod`,
+  restore: `read -s RECOVERY_PHRASE\nprintf '\\n'\nprintf '%s' "$RECOVERY_PHRASE" | lastdb --data-dir "$HOME/.lastdb" backup restore --recovery-phrase-stdin --into "$HOME/.lastdb-recovered"\nunset RECOVERY_PHRASE`,
+  uninstallFormula: `brew uninstall edgevector/lastdb/lastdb`,
+};
+
+export const OPERATIONS_GUIDES = [
+  { path: '/docs/install', title: 'Install', summary: 'Install the node and starter apps.' },
+  { path: '/start', title: 'Use LastDB', summary: 'Use Brain, LastSecrets, and MCP.' },
+  { path: '/docs/upgrade', title: 'Upgrade', summary: 'Check, update, roll back, or adopt a managed service.' },
+  { path: '/docs/backup-recovery', title: 'Backup and recovery', summary: 'Connect cloud backup and restore into a fresh home.' },
+  { path: '/docs/node-health', title: 'Node health', summary: 'Check the socket and service before changing anything.' },
+];

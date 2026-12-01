@@ -72,16 +72,15 @@ export default function Apps() {
           01 &middot; Active Registry
           <p>
             Fetched live from the signed public index and verified in your browser. Inspect any app to review its
-            declared schema permissions and proved commit before installing.
+            declared schema permissions and publication provenance before installing.
           </p>
         </div>
         <div className="fg-body">
           <h2>Active apps on the registry.</h2>
           <LiveAppRegistry />
           <p className="fg-note">
-            <span className="bold">stable</span> entries are proved against the public Homebrew release and install by
-            default. <span className="bold">next</span> entries are proved against recent nightly builds and install
-            with <span className="bold">--channel next</span>.
+            <span className="bold">stable</span> entries install by default. <span className="bold">next</span> entries install
+            with <span className="bold">--channel next</span>. Registry build metadata records publication provenance; it does not require an exact local build match.
           </p>
         </div>
       </section>
@@ -96,12 +95,12 @@ export default function Apps() {
           <h2>Inspect the plan, then accept.</h2>
           <div className="fg-two">
             <p>
-              An app has no server. A release is an Ed25519-signed entry in the App Registry naming the exact commit,
-              the schemas it reads and writes, and any node extensions. The home-page installer sets up two starter
-              apps out of the box: <span className="bold">Brain</span> and <span className="bold">LastSecrets</span>.
+              An app has no server. A release is an Ed25519-signed entry in the App Registry naming the app source revision,
+              declared schemas it reads and writes, and any node extensions. The home-page installer sets up two starter
+              apps out of the box: <span className="bold">Brain</span> and <span className="bold">LastSecrets</span>. The live catalog also lists other apps, including LastSeek on next.
             </p>
             <p>
-              Each listed app was proved with a specific LastDB build in a fresh home. The first{' '}
+              The registry records publication provenance for each release. The first{' '}
               <span className="bold">lastdb app install</span> prints the consent plan and stops. Repeat the command
               with <span className="bold">--accept-install</span> to build with Bun and link its commands into{' '}
               <span className="bold">~/.local/bin</span>.
@@ -140,7 +139,7 @@ export default function Apps() {
           </div>
           <p className="fg-note">
             <span className="bold">brain get</span> reads the note by name. <span className="bold">brain ask</span>{' '}
-            matches by keyword until LastSeek is installed.
+            can use keyword search. LastSeek adds semantic search by meaning.
           </p>
           <div className="fg-code-stack">
             <div className="fg-code">
@@ -180,8 +179,8 @@ export default function Apps() {
             </p>
             <p>
               The <Link to="/developer">Developer guide</Link> has the requests.
-              Step 8 shows how people <Link to="/developer#share">share a database</Link>.
-              Step 9 shows how to <Link to="/developer#publish">publish your app</Link> to the App Registry,
+              Its sharing section explains how people <Link to="/developer#share">share a database</Link>.
+              Its publishing section shows how to <Link to="/developer#publish">publish your app</Link> to the App Registry,
               which needs a paid LastDB Cloud subscription. People who install a published app pay nothing to use it.
             </p>
           </div>

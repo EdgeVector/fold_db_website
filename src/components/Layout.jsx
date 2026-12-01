@@ -8,16 +8,17 @@ export default function Layout({ children }) {
   const url = 'https://thelastdb.com' + pathname;
   return (
     <div className="page">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <Helmet>
-        <meta property="og:title" content="LastDB - Massively multi-user apps with no central database" />
-        <meta property="og:description" content="Each person keeps their own data on their own Mac and shares what they choose over an end-to-end encrypted cloud. Your app runs on those machines. You host nothing. Open source, alpha." />
+        <meta property="og:title" content="LastDB — Local data for your apps" />
+        <meta property="og:description" content="Local app data with declared keys and permissions. Optional encrypted cloud backup and sharing. Open source, alpha." />
         <meta property="og:url" content={url} />
-        <meta name="twitter:title" content="LastDB - Massively multi-user apps with no central database" />
-        <meta name="twitter:description" content="Each person keeps their own data on their own Mac and shares what they choose. Your app runs on those machines. You host nothing." />
+        <meta name="twitter:title" content="LastDB — Local data for your apps" />
+        <meta name="twitter:description" content="Local app data with declared keys and permissions. Optional encrypted cloud backup and sharing." />
         <link rel="canonical" href={url} />
       </Helmet>
       <Nav />
-      {children}
+      <main id="main-content" tabIndex={-1}>{children}</main>
       <Footer />
     </div>
   );

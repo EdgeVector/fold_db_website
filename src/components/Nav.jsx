@@ -4,15 +4,12 @@ import { Link, useLocation } from 'react-router-dom';
 // One list drives the nav and the footer. `document` marks a static file under
 // public/ (not a router route), so it stays a plain anchor and reloads the page.
 export const NAV_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/start', label: 'Start' },
+  { to: '/docs', label: 'Use' },
+  { to: '/developer', label: 'Build' },
+  { to: '/explore/#diagram', label: 'Understand', document: true },
   { to: '/apps', label: 'Apps' },
-  { to: '/about', label: 'About' },
-  { to: '/developer', label: 'Developer' },
-  { to: '/docs', label: 'Docs' },
-  { to: '/explore/#diagram', label: 'Explore', document: true },
-  { to: '/features', label: 'Features' },
-  { to: '/blog', label: 'Dev Blog' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/search', label: 'Search' },
 ];
 
 // A link is active on its own path and on sub-paths (/docs/install is under /docs).
@@ -36,11 +33,12 @@ export default function Nav() {
         className="nav-toggle"
         onClick={() => setMenuOpen(!menuOpen)}
         aria-expanded={menuOpen}
+        aria-controls="navigation-links"
         aria-label="Toggle navigation menu"
       >
         {menuOpen ? '✕' : '☰'}
       </button>
-      <div className={`nav-links${menuOpen ? ' open' : ''}`}>
+      <div id="navigation-links" className={`nav-links${menuOpen ? ' open' : ''}`}>
         {NAV_LINKS.map(link => {
           if (link.document) {
             return (
@@ -49,7 +47,7 @@ export default function Nav() {
           }
           if (isActive(link.to, pathname)) {
             return (
-              <span key={link.to} className="link-btn active" aria-current="page">{link.label}</span>
+              <Link key={link.to} to={link.to} className="link-btn active" aria-current={pathname === link.to ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{link.label}</Link>
             );
           }
           return (

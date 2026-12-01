@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="site-footer">
       <p>
         <span className="bold white">LastDB</span>{' '}
-        <span className="dim">Massively multi-user apps with no central database. Open source. Alpha.</span>
+        <span className="dim">Local data for your apps. Encrypted cloud sharing. Open source. Alpha.</span>
       </p>
       <p className="footer-links">
         {NAV_LINKS.map(link => (
@@ -20,7 +20,9 @@ export default function Footer() {
         <Link to="/cloud">LastDB Cloud</Link>
         <a href="/cloud/privacy">Cloud Privacy</a>
         <a href="/cloud/terms">Cloud Terms</a>
-        <Link to="/#install">Install</Link>
+        <Link to="/docs/install">Install</Link>
+        <Link to="/features">Capabilities</Link>
+        <Link to="/about">About</Link>
         <a href="https://thelastdb.com/llms.txt">llms.txt</a>
         <a href="https://github.com/EdgeVector/lastdb" target="_blank" rel="noreferrer">GitHub</a>
       </p>

@@ -1,261 +1,142 @@
 # LastDB
 
-> Massively multi-user apps with no central database.
->
-> LastDB is one local daemon on each person's Mac (a node), reached over a Unix
-> socket. Apps read and write it by key. A person can share a whole database
-> with other people by open read link and signed grants; the cloud carries end-to-end
-> encrypted bytes and cannot read them. All app code runs on the users' machines.
-> Starter apps install from the App Registry: Brain and LastSecrets. You can
-> write your own app on the same socket and publish it to the registry.
->
-> Local use needs no account. Optional cloud backup connects your local database
-> with `lastdb cloud connect --env prod`. Older CLI versions may use
-> `lastdb backup connect --env prod`. Paid storage is managed with `lastdb cloud`.
+Local data for your apps. Alpha. macOS on Apple Silicon.
+Website: https://thelastdb.com/
+Reviewed merged source: 6d898fa972c4f9063f8d3c8a5b11fb497bc57936 (1 December 2026). Installed releases may differ.
 
-Website: https://thelastdb.com
-Pages are prerendered at build time so agents and curl can read them without executing JavaScript.
+## Choose a path
 
-Status: alpha. macOS on Apple Silicon only.
+- Use: https://thelastdb.com/docs
+- Build: https://thelastdb.com/developer
+- Understand: https://thelastdb.com/explore/#diagram
+- Search every page, layer, and contract: https://thelastdb.com/search
 
-## Understand LastDB
+## Current contracts
 
-Interactive system guide: https://thelastdb.com/explore/#diagram
-Start with Apps, LastDB, and LastDB Cloud. Open layers and sublayers for inputs, outputs, guarantees, and shared contracts. Optional guided stories follow saving, reading, sharing, and recovery. Search reaches all 150 detailed parts, including examples, limits, connected parts, and pinned sources.
-Reviewed LastDB revision: `b2d0bf971e52ad3d1913a746c080b6b47c843535` (460 commits after `c70e6fdc`; this review covers 1 after `cf41afc71`). The 1 December 2026 review covers schema definition IDs computed from an app’s own manifest. Publication can describe a new definition while the node still holds the old one; installation checks the signed definition and compatibility separately. Layers and shared contracts show that boundary. LastDB owns record rules and safe retention; LastDB Cloud carries encrypted data. Member attachments, arbitrary metadata in signed entries, bundle loading, and PROD recovery retain limits.
-JavaScript enables the interactive layers. Public source notes: https://thelastdb.com/explore/sources/design-notes.html
+LastSeek provides semantic search beside LastDB. It is available on the next channel; the live app catalog shows the current release.
 
-## Install (macOS Apple Silicon)
+The signed registry lists pinned app releases for the node’s supported app API versions. Installation also checks declared compatibility, publisher identity, and consent. A recorded build is publication provenance, not a requirement to run that exact build.
 
-Needs Homebrew and Bun on PATH. The app installs run `bun install`.
+Read records by primary or alternate key, read a range under one hash, or list a schema’s primary keys one page at a time. Key listing returns keys, not record fields.
 
-Recommended: the installer script. Read it first: https://thelastdb.com/install.sh
+A record replacement supplies the whole record. For directly permitted writes, local success follows the disk commit; it does not mean cloud upload has finished.
 
-```bash
+Each shared database has a publisher. Members send proposals through an encrypted cloud relay; the publisher’s LastDB checks and accepts them. The publisher must be online to process new proposals.
+
+LastDB Cloud stores and carries encrypted data. LastDB owns record rules, recovery correctness, and cleanup decisions. This uses a central relay, not a peer-to-peer network.
+
+Interactive layers start with Apps, LastDB, and LastDB Cloud. Each layer names its inputs, outputs, guarantees, and limits. Shared contracts cross layers. Guided stories are optional. Pinned sources and detailed limits: https://thelastdb.com/explore/#sources
+
+## Install
+
+Read https://thelastdb.com/install.sh first. It needs Homebrew and Bun on PATH. The first run installs and starts the node, then prints starter-app plans and stops for consent (exit 3).
+
+```sh
 curl -fsSL https://thelastdb.com/install.sh -o install.sh
 sh install.sh
 ```
 
-The first run installs LastDB, starts the service, prints the install plan for each starter app, and stops.
-It ends with `RESULT: CONSENT NEEDED` (exit 3). That stop is expected. Read the plan. Then run:
+Only after the user has reviewed and accepted the app plans:
 
-```bash
+```sh
 sh install.sh --accept-install
 brain init
 ```
 
-The second run ends with `RESULT: PASS` when the apps are current and healthy.
-`RESULT: FAIL` means a step failed; the line above it says which one. Running the script again is safe.
-An agent must not pass `--accept-install` before the user has read the plan.
+Save the recovery phrase securely, outside chat, logs, and source files. The script's PASS or FAIL describes that install run.
 
-The same steps by hand. Paste-safe for macOS zsh: the block has no `#` comment lines.
+## Operate the node
 
-```bash
-brew install edgevector/lastdb/lastdb
-brew services start lastdb
+Check health and managed update state:
+
+```sh
 lastdb status
 curl --fail --silent --show-error --unix-socket ~/.lastdb/data/folddb.sock http://localhost/health
-lastdb app list
-lastdb app install brain lastsecrets
+lastdb upgrade --status
 ```
 
-The first `lastdb app install` prints the install plan for each app and stops.
-Read the plan. Then run the same command again with `--accept-install`.
+Managed upgrades use the signed update and rollback path. Do not substitute Homebrew upgrades or manual symlink changes for a managed installation. Service adoption is a state-changing operation; read its prerequisites at https://thelastdb.com/docs/upgrade.
 
-```bash
-lastdb app install brain lastsecrets --accept-install
-lastdb app status
-brain init
+Backup, restore, and service changes need the user's authorization and their own prerequisites. A connected account is not proof of a completed backup. Restore uses a fresh destination, needs the recovery phrase and relay access, and restores the personal database. This documentation review did not perform production recovery. Follow https://thelastdb.com/docs/backup-recovery.
+
+## Build: local owner tutorial
+
+The owner socket is $HOME/.lastdb/data/folddb.sock. These bootstrap examples use owner privileges; they do not register an installed app grant. Declare the schema, create the record, then read it:
+
+```sh
+curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+  -X POST http://localhost/api/apps/declare-schema \
+  -H 'Content-Type: application/json' \
+  -d '{"app_id":"notes","schema":{"name":"notes/Note","schema_type":"Hash","record_keys":{"primary":{"kind":"hash"},"alternates":{}},"fields":["id","title","body"],"field_types":{"id":"String","title":"String","body":"String"},"field_descriptions":{"id":"Note id","title":"Title","body":"Note text"},"field_versions":{"id":1,"title":1,"body":1}}}'
 ```
 
-The health check returns JSON with `"status":"ok"`. The socket path is `~/.lastdb/data/folddb.sock`.
-Use `lastdb status` for host vitals and request activity.
-
-On the first LastDB start, save any recovery phrase in a password manager.
-Never put the phrase in chat, a source file, or a log.
-
-## What the install changes
-
-- Homebrew installs the `lastdb` and `lastdbd` commands and starts the LastDB service.
-- The App Registry clones each app into `~/.local/share/lastdb-apps/<app>/` and links its commands into `~/.local/bin`.
-- Each app installs its own packages with Bun.
-- On macOS, the first app install adds a LaunchAgent, `com.edgevector.lastdb-app-registry`. It checks the registry every 60 seconds and upgrades the installed apps on the stable channel.
-- Nothing edits the shell profile. If `~/.local/bin` is not on PATH, add it yourself.
-- Your data is in `~/.lastdb`.
-
-## Remove it
-
-Your data stays in `~/.lastdb`. These steps do not touch it.
-
-```bash
-launchctl bootout "gui/$(id -u)/com.edgevector.lastdb-app-registry"
-rm "$HOME/Library/LaunchAgents/com.edgevector.lastdb-app-registry.plist"
-rm -rf "$HOME/.local/share/lastdb-apps" "$HOME/.local/state/lastdb-app-registry"
-brew services stop lastdb
-brew uninstall lastdb
+```sh
+curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+  -X POST http://localhost/v1/write \
+  -H 'Content-Type: application/json' \
+  -d '{"mutations":[{"schema":"notes/Note","op":"create","key":{"hash":"n1"},"record":{"id":"n1","title":"First note","body":"Hello"}}]}'
 ```
 
-## Database only
-
-```bash
-brew install edgevector/lastdb/lastdb
-brew services start lastdb
+```sh
+curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+  -X POST http://localhost/v1/read \
+  -H 'Content-Type: application/json' \
+  -d '{"reads":[{"schema":"notes/Note","key":{"hash":"n1"}}]}'
 ```
 
-The package ships `lastdbd` (the daemon) and `lastdb` (the control CLI).
-Run `lastdb --help` to see the commands for your installed release.
+Use the returned revision for replacement; omitted fields are not preserved:
 
-## App Registry
-
-The App Registry is the install path for apps. It is a signed list. No account is needed.
-
-`lastdb app list` shows the apps proved with your LastDB release. Install checks out the
-exact proved commit, not `main`. Each app is proved in a fresh home before it is listed.
-If no entry is proved with your release, install stops. Upgrade LastDB with
-`brew upgrade lastdb`, or wait for the next proved set.
-
-```bash
-lastdb app list
-lastdb app install brain
-lastdb app upgrade brain
-lastdb app status
+```sh
+curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+  -X POST http://localhost/v1/write \
+  -H 'Content-Type: application/json' \
+  -d '{"mutations":[{"schema":"notes/Note","op":"replace","key":{"hash":"n1"},"revision":"REVISION_FROM_READ","record":{"id":"n1","title":"Revised title","body":"Updated text"}}]}'
 ```
 
-- `lastdb app install <app>` installs one or more apps at their proved commit.
-- `lastdb app upgrade <app>` moves an app to the newest proved commit. Use `--all` for every app.
-- `lastdb app status` shows what is installed and the active release. Add `--check` to run the app's own checks.
-- `lastdb app rollback <app>` returns an app to its previous release.
+List primary keys one page at a time. Follow the returned continuation before claiming complete membership:
 
-The list changes as apps are proved. Trust `lastdb app list` on the machine over any list on a web page.
-
-## Apps: first commands
-
-Brain (long-term notes and decisions):
-
-```bash
-brain init
-brain concept new hello --title "Hello" --body "my first note"
-brain get hello
-brain ask "first note"
+```sh
+curl --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+  -X POST http://localhost/v1/read \
+  -H 'Content-Type: application/json' \
+  -d '{"reads":[{"schema":"notes/Note","keys_only":true,"limit":100}]}'
 ```
 
-`brain get` reads by name. `brain ask` matches by keyword until LastSeek is installed; use a term from the body.
-`brain mcp` runs Brain as a stdio MCP server for an agent.
+Batch independent reads and mutations. Inspect each result, not only the HTTP status. See the request and error contracts in https://thelastdb.com/developer.
 
-LastSecrets (credentials):
+## Installed app boundary
 
-```bash
-lastsecrets init
-printf '%s' "$TOKEN" | lastsecrets put my-api-token \
-  --label "My API token" \
-  --provider example \
-  --purpose demo \
-  --env dev \
-  --value-stdin
-lastsecrets ref my-api-token
-lastsecrets list
+Installed apps use apps.sock and their registered X-LastDB-App identity. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
+
+```sh
+curl --fail-with-body --unix-socket "$HOME/.lastdb/data/apps.sock" \
+  -X POST http://localhost/v1/read \
+  -H 'Content-Type: application/json' \
+  -H 'X-LastDB-App: notes' \
+  -d '{"reads":[{"schema":"notes/Note","key":{"hash":"n1"}}]}'
 ```
 
-`lastsecrets ref` prints a `lastsecrets://…` locator. List and search always print `value=<redacted>`.
+Sharing prerequisites, signed role grants, expiry, proposal status, and limits: https://thelastdb.com/docs/sharing.
+Manifest, publisher signing, clean source checkout, compatibility and consent: https://thelastdb.com/docs/publishing.
 
-LastSeek (semantic search): LastSeek keeps a read-only semantic index beside the node and is published on the `next` channel (`lastdb app install lastseek --channel next`). Without LastSeek installed, Brain matches notes by name and by keyword.
-Do not install the older Search app on a new machine.
+## Apps and credentials
 
-## Secrets policy (agents)
+The live catalog is https://thelastdb.com/apps. Check lastdb app list on the actual node for compatibility. Read the install plan before accepting installation. Daily use and MCP setup: https://thelastdb.com/start.
 
-- Store with `lastsecrets put <slug> … --value-stdin` (value on stdin only).
-- Persist only `lastsecrets://<slug>` locators in Brain, docs, CI, and logs.
-- Retrieve with `lastsecrets get <slug>` only at the point of use; do not print or re-store the value.
-- If LastSecrets is unavailable, stop before handling raw secret material.
+Use LastSecrets for credentials. Store values on stdin, keep lastsecrets:// locators in documents, and retrieve secrets only at the point of use. Do not print or retain returned secrets. Stop if LastSecrets is unavailable.
 
-## Mental model
+## More pages
 
-- **LastDB**: the database. Homebrew service `lastdb`, daemon `lastdbd`.
-- **Schemas and keys**: a schema names its fields, its primary key, and any named alternate keys.
-  A query needs a key (a hash, or a hash plus a range). A read with no key is refused.
-  `lastdb get-keys` lists the keys of one schema, one page at a time. It does not return field values.
-- **Apps**: programs that talk to the node over the socket (`brain`, `lastsecrets`, and your own).
-- **LastSeek**: a read-only semantic index beside the node (`lastseek` on the `next` channel in the App Registry). It is not part of the database daemon.
-- **App Registry**: the signed list of apps you install by name with `lastdb app install`.
-
-Socket: `~/.lastdb/data/folddb.sock` (Unix socket). The file name is historical; the product is LastDB.
-
-## Build your own app
-
-The developer guide has working requests for each step: declare a schema, write a record,
-read it by primary key, read it by alternate key, and list keys.
-https://thelastdb.com/developer
-
-## Share a database
-
-A node holds several named databases. One person, the publisher, shares a whole
-database with other people. Data for a different audience goes in a different database.
-
-Optional: the recipient can export a contact file for identity verification. Creating an open link does not require this step:
-
-```bash
-lastdb share contact --out ben.contact
-```
-
-The publisher creates a shareable database and makes an open read link. The link is not
-sealed to a recipient, so share it only through a channel the recipient trusts. People can
-wrap it in a consent code.
-
-```bash
-lastdb db create family-notes
-lastdb share link family-notes
-```
-
-The recipient accepts the link. This registers a separate received database on their node.
-
-```bash
-lastdb share accept --link "$OPEN_LINK" --name family-notes
-```
-
-The link carries the database key, but grants no relay access. Reading and proposal rights come from publisher-signed
-grants through the `databases` app API extension; the old `share contributors` commands
-do not exist. A grant names a role (`read`, `submit`, or `write`) and an expiry. Grants add:
-the strongest role among a person's unexpired grants applies. Owner devices can renew a
-grant while its `renew_until_ms` remains ahead. `remove_member` stops renewal; access lasts
-while any applicable grant remains unexpired. The owner signs accepted record changes. A received
-replica checks signed entries and stores replay progress with changes. Owners and members use
-the same native sync engine. Grants, decisions, and pending proposals are store rows; the old
-history caches are removed. Shared owners publish snapshots and clean up covered history and
-unneeded files. A fresh owner device or member can restore a snapshot and read later entries.
-Startup catch-up keeps signed streams and unsent changes while replacing the store. It normally reopens stores in the same process. A running node still restarts to begin catch-up. Status explains paused replay; inconsistent streams block replacement.
-The cloud is a central service that stores and passes along encrypted bytes. It is not peer-to-peer.
-
-## Publish an app
-
-An app has no server. A release is a signed entry in the App Registry.
-
-```bash
-lastdb app publish --manifest manifest.json
-```
-
-Each person installs the app by name with `lastdb app install <app>`.
-Publishing needs a paid LastDB Cloud subscription. See https://thelastdb.com/cloud for pricing and setup.
-People who use a published app pay nothing to use it. Building and running an app locally needs no subscription.
-
-## Key pages
-
-- https://thelastdb.com/ — what it is and install
-- https://thelastdb.com/install.sh — the installer script
-- https://thelastdb.com/apps — live App Registry catalog and starter apps
-- https://thelastdb.com/start — daily use and agent MCP
-- https://thelastdb.com/cloud — paid cloud backup, recovery, database sharing, and setup
-- https://thelastdb.com/cloud/privacy — LastDB Cloud privacy policy
-- https://thelastdb.com/cloud/terms — LastDB Cloud terms of service
-- https://thelastdb.com/about — product thesis
-- https://thelastdb.com/developer — socket API for builders
-- https://thelastdb.com/explore/#diagram — interactive system guide
-- https://thelastdb.com/docs — docs index
-- https://thelastdb.com/docs/install — install and version checks
-- https://thelastdb.com/docs/daily-loop — Brain and LastSecrets daily use
-- https://thelastdb.com/docs/node-health — node health and socket checks
-- https://thelastdb.com/docs/how-storage-works — install layout, records/file stores, LSM + cloud logs, interactive simulator
-- https://thelastdb.com/blog — engineering writing
-- https://github.com/EdgeVector/lastdb — LastDB source (Apache-2.0)
-- https://github.com/EdgeVector/brain — Brain source
-- https://github.com/EdgeVector/lastsecrets — LastSecrets source
-- https://github.com/EdgeVector/lastseek — LastSeek source
+- https://thelastdb.com/cloud — Cloud backup, sharing, pricing, and setup.
+- https://thelastdb.com/cloud/privacy — Account, website, and payment privacy.
+- https://thelastdb.com/cloud/terms — Cloud terms of service.
+- https://thelastdb.com/docs/install — Install the node and starter apps.
+- https://thelastdb.com/start — Use Brain, LastSecrets, and MCP.
+- https://thelastdb.com/docs/upgrade — Check, update, roll back, or adopt a managed service.
+- https://thelastdb.com/docs/backup-recovery — Connect cloud backup and restore into a fresh home.
+- https://thelastdb.com/docs/node-health — Check the socket and service before changing anything.
+- https://thelastdb.com/docs/how-storage-works — Storage layout and an explicitly simplified simulator.
+- https://thelastdb.com/features — Current capabilities and boundaries.
+- https://thelastdb.com/blog — Dated engineering history, not the current API contract.
+- https://thelastdb.com/about — Product background; the FoldDB paper is historical.
+- https://github.com/EdgeVector/lastdb — Apache-2.0 source.

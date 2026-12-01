@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import CopyBlock from '../components/CopyBlock';
+import { OPERATION_COMMANDS } from '../content/operations';
 
 // Commands on this page are checked against the installed CLI help:
 // `brain help <command>`, `lastsecrets --help`, `lastdb status --help`.
@@ -22,9 +24,6 @@ lastsecrets ref my-api-token`;
 const CODE_MCP_CLAUDE = `brain mcp install`;
 
 const CODE_MCP_OTHER = `brain mcp`;
-
-const CODE_HEALTH = `lastdb status
-curl --fail --silent --show-error --unix-socket ~/.lastdb/data/folddb.sock http://localhost/health`;
 
 const stepBody = { flex: '1 1 0', minWidth: 0 };
 const stepCode = { marginTop: '12px' };
@@ -53,6 +52,19 @@ export default function Start() {
             <Link to="/#install" className="fg-btn fg-btn-primary">Not installed? Install</Link>
             <Link to="/apps" className="fg-btn">Apps</Link>
           </div>
+        </div>
+      </section>
+
+      <section className="fg-section" id="contents">
+        <div className="fg-rail">On this page</div>
+        <div className="fg-body">
+          <ol>
+            <li><a href="#where">Where this sits</a></li>
+            <li><a href="#humans">Daily use</a></li>
+            <li><a href="#agent">For your agent</a></li>
+            <li><a href="#health">Node health</a></li>
+          </ol>
+          <p className="fg-more"><Link to="/docs/upgrade">Upgrade LastDB</Link> &middot; <Link to="/docs/backup-recovery">Backup and recovery</Link> &middot; <Link to="/docs">All task guides</Link></p>
         </div>
       </section>
 
@@ -196,12 +208,12 @@ export default function Start() {
           <div className="fg-code-stack">
             <div className="fg-code">
               <div className="fg-code-head">Two checks <span>both read only</span></div>
-              <pre>{CODE_HEALTH}</pre>
+              <CopyBlock text={OPERATION_COMMANDS.health} />
             </div>
           </div>
           <p className="fg-note">
             The health check returns JSON with <span className="bold">{`"status":"ok"`}</span>. If both commands succeed, the node is up.
-            Restart only when both fail: <span className="bold">brew services restart lastdb</span>.
+            If these checks fail, read <code>lastdb status</code> and the service logs first. Homebrew restart applies only to a Homebrew-managed service. A managed LaunchAgent uses a different lifecycle; see <Link to="/docs/node-health">Node Health</Link>.
           </p>
           <p className="fg-more">
             <Link to="/#install">Install &rarr;</Link>{' '}&nbsp;{' '}
