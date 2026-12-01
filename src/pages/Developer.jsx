@@ -78,8 +78,6 @@ lastdb dev exec owner -- lastdb status
 lastdb dev down`}</Code><p>Sessions keep their own database homes and app directories. <code>down</code> stops the processes and retains their data. Python 3 is required. These commands describe the reviewed source; check <code>lastdb dev --help</code> on your installed release.</p><p><a href={`${PRODUCT.source}scripts/dev/session.py`}>Session implementation</a></p></details>
     </GuideSection>
 
-
-
     <GuideSection id="errors" number="08" title="Handle errors">
       <h2>Use the status and error code.</h2><p className="fg-lede">HTTP errors include an error code and message. A stale write condition returns <code>409 conflict</code>; an unkeyed read is refused because a scan does not exist.</p><div className="fg-two"><p>For a conflict, read the record again and decide whether to retry with its new revision.</p><p>On the app socket, check that the app is installed and its grant names the schema for the requested read or write.</p></div>
     </GuideSection>
