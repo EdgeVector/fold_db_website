@@ -8,20 +8,19 @@ import { PRODUCT, FACTS, COMMANDS } from '../content/product';
 export default function Home() {
   return <>
     <Helmet>
-      <title>LastDB — Multi-user apps without a central database</title>
-      <meta name="description" content="Run apps on your own Mac, build tools for your projects, or publish an app for others to install. Each person keeps their data in their own LastDB." />
+      <title>LastDB — Massively multi-user apps with no central database</title>
+      <meta name="description" content="Build massively multi-user apps with no central database. LastDB combines local data on each person’s device with encrypted cloud backup and sharing." />
+      <meta property="og:title" content="LastDB — Massively multi-user apps with no central database" />
+      <meta property="og:description" content="One product for local data, encrypted cloud backup, and sharing. Your app runs on your users’ machines." />
+      <meta name="twitter:title" content="LastDB — Massively multi-user apps with no central database" />
+      <meta name="twitter:description" content="One product for local data, encrypted cloud backup, and sharing. Your app runs on your users’ machines." />
       <link rel="canonical" href="https://thelastdb.com/" />
     </Helmet>
     <header className="fg-hero home-intro">
-      <div className="fg-eyebrow">{PRODUCT.stage} · {PRODUCT.platform} · Open source</div>
-      <h1>Multi-user apps with <em>no central database.</em></h1>
-      <div className="fg-hero-row">
-        <p>Your app runs on each person’s Mac, alongside their data. You can build it for yourself, give it to someone else, or use it together by sharing a database. Each person chooses what to share.</p>
-        <div className="fg-actions">
-          <a href="#install" className="fg-btn fg-btn-primary">Install LastDB</a>
-          <a href="#build" className="fg-btn">Build with LastDB</a>
-        </div>
-      </div>
+      <p className="fg-eyebrow">{PRODUCT.stage} · {PRODUCT.platform} · Open source</p>
+      <h1>Massively multi-user apps with <em>no central database.</em></h1>
+      <p className="hero-sub">Each person keeps their data on their own device. LastDB brings local data, encrypted cloud backup, and sharing together in one product. Your app runs on your users’ machines; LastDB Cloud connects them.</p>
+      <div className="fg-actions"><Link className="fg-btn fg-btn-primary" to="/developer">Build with LastDB</Link><Link className="fg-btn" to="/cloud">Explore LastDB Cloud</Link></div>
     </header>
     <HubToMesh />
     <section id="build" className="intent-grid" aria-label="Ways to build with LastDB">
@@ -43,11 +42,11 @@ export default function Home() {
       </article>
     </section>
     <section className="home-section" id="how">
-      <h2>Where does an app keep its data?</h2>
+      <h2>One product, from your device to the cloud.</h2>
       <p>Say you build a recipe box. You save a recipe and close the app. The recipe stays in LastDB on your Mac. When you reopen the app offline, it can still read that recipe.</p>
       <p>When Ben installs your recipe box from the registry, he gets the same code and starts his own collection. Each copy talks to LastDB on its own Mac. You can distribute the app without running a database for everyone who uses it.</p>
       <SystemOverview />
-      <p><a href="/explore/#diagram">Explore the apps, local database, and cloud relay</a></p>
+      <p><a href="/explore/#diagram">Explore apps, local LastDB, and LastDB Cloud</a></p>
     </section>
     <section className="home-section" id="code">
       <h2>How does the recipe box work?</h2>
@@ -55,7 +54,8 @@ export default function Home() {
       <Link to="/developer#records">See the requests for creating, reading, and updating a record</Link>
     </section>
     <section className="home-section" id="share">
-      <h2>What if you want to cook from the same collection?</h2>
+      <h2>LastDB Cloud backs up your data and connects your apps.</h2>
+      <p>Keep your Macs in sync, recover your personal database on a new Mac, and share databases with people you choose. Your device encrypts the data before LastDB Cloud stores or relays it.</p>
       <p>Create a family recipe database and invite Ben to it. The invitation is for that whole database. Recipes you keep in your personal database stay there.</p>
       <p>If you grant Ben permission to suggest changes, his edits travel through LastDB Cloud encrypted. Your Mac, as the owner of the shared database, checks his proposals when it’s online. Once it accepts a change, the other members can see it.</p>
       <p><Link to="/docs/sharing">Share a database by invitation</Link> · <Link to="/cloud">Cloud backup, pricing, and setup</Link></p>
@@ -72,7 +72,7 @@ export default function Home() {
       <ul className="plain-list">
         <li><strong>Alpha software.</strong> The supported local platform is {PRODUCT.platform}. Keep a recoverable copy of important data.</li>
         <li><strong>Keyed access.</strong> There is no arbitrary field filter or SQL query interface. <Link to="/developer#records">Choose keys for the reads your app needs.</Link></li>
-        <li><strong>Cloud is a separate step.</strong> Activation needs an eligible account. Local success does not prove backup completion. <Link to="/docs/backup-recovery">Check backup and recovery requirements.</Link></li>
+        <li><strong>Cloud backup needs a connection.</strong> Activation needs an eligible account. Local success does not prove backup completion. <Link to="/docs/backup-recovery">Check backup and recovery requirements.</Link></li>
         <li><strong>Search lives beside the database.</strong> {FACTS.lastseek} <Link to="/apps">Browse apps and channels.</Link></li>
       </ul>
     </section>

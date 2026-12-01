@@ -22,7 +22,7 @@ export default function Cloud() {
         <div className="fg-eyebrow">LastDB Cloud</div>
         <h1>Back up and share <em>your LastDB.</em></h1>
         <div className="fg-hero-row">
-          <p>Recover your personal database on a new Mac, keep your Macs in sync, or share a database with people you choose. Your Mac encrypts the data before it leaves.</p>
+          <p>LastDB Cloud is the backup and sharing service built into LastDB. Recover your personal database on a new Mac, keep your Macs in sync, or share a database with people you choose. Your Mac encrypts the data before it leaves.</p>
           <div className="fg-actions">
             <a className="fg-btn fg-btn-primary" href="#access">Set up cloud backup</a>
             <a className="fg-btn" href="#pricing">See pricing</a>

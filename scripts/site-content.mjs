@@ -11,7 +11,7 @@ const fence = text => `\n\`\`\`sh\n${text}\n\`\`\`\n`;
 export function agentGuide() {
   return `# LastDB
 
-Local data for your apps. ${PRODUCT.stage}. ${PRODUCT.platform}.
+Massively multi-user apps with no central database. LastDB combines local data with encrypted cloud backup and sharing. ${PRODUCT.stage}. ${PRODUCT.platform}.
 Website: https://thelastdb.com/
 Reviewed merged source: ${PRODUCT.revision} (${PRODUCT.reviewed}). Installed releases may differ.
 
@@ -24,6 +24,7 @@ Reviewed merged source: ${PRODUCT.revision} (${PRODUCT.reviewed}). Installed rel
 - Share a database by invitation: https://thelastdb.com/docs/sharing
 - Install and manage LastDB: https://thelastdb.com/docs
 - Explore the system: https://thelastdb.com/explore/#diagram
+- LastDB Cloud: https://thelastdb.com/cloud
 - Search every page, layer, and contract: https://thelastdb.com/search
 
 ## Current contracts

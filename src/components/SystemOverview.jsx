@@ -1,7 +1,7 @@
 export default function SystemOverview() {
   return <figure className="system-overview">
     <svg viewBox="0 0 360 450" role="img" aria-labelledby="system-title system-description">
-      <title id="system-title">Apps, local LastDB, and the optional cloud relay</title>
+      <title id="system-title">Apps, local LastDB, and LastDB Cloud</title>
       <desc id="system-description">Apps send requests to LastDB on the device. LastDB checks permissions and commits encrypted records. LastDB Cloud carries encrypted backup and sharing traffic to other devices. The publisher checks member proposals inside LastDB.</desc>
       <defs>
         <pattern id="overview-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="var(--diagram-dim)" strokeWidth="0.5" /></pattern>

@@ -910,6 +910,8 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "A relay receipt confirms upload of entries; it does not prove every device received them.",
+        "A per-database HTTP 426 upgrade_required pauses sync for that database until the daemon restarts or its relay URL changes. Its saved changes stay queued, and other databases continue syncing.",
+        "Other sync failures retry after two seconds for that database.",
         "Only the publisher can read and settle pending member proposals.",
         "LastDB verifies incoming changes and applies accepted values under the publisher's authority."
       ],

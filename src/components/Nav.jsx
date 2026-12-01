@@ -8,6 +8,7 @@ export const NAV_LINKS = [
   { to: '/developer', label: 'Developer guide' },
   { to: '/docs', label: 'Docs' },
   { to: '/explore/#diagram', label: 'Explore', document: true },
+  { to: '/cloud', label: 'Cloud' },
   { to: '/blog', label: 'Blog' },
   { to: '/search', label: 'Search' },
 ];
