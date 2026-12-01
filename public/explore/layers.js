@@ -117,7 +117,7 @@ window.GUIDE_LAYERS = {
       "inputs": [
         {
           "from": "apps",
-          "text": "A publisher-signed catalog and pinned app source."
+          "text": "A publisher-signed listing, pinned source commit, and owner acceptance when its publisher changes."
         },
         {
           "from": "lastdb",
@@ -132,13 +132,14 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "Activation checks publisher signatures, API compatibility, and declared schemas.",
+        "An installed app keeps its publisher key until the owner accepts the exact replacement key. Automatic updates cannot accept it.",
         "Rollback restores app files and links; it does not reverse database writes or other install effects."
       ],
       "contracts": [
         "app-access"
       ],
       "how": [
-        "Verify the signed catalog and compatible app release.",
+        "Verify the signed catalog, publisher continuity, and compatible app release.",
         "Activate the version and register its declared schema access.",
         "Use a retained version for rollback if checks fail."
       ]
@@ -1546,7 +1547,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "layer": "app-lifecycle",
-          "role": "Verify publisher, version, and manifest before activation."
+          "role": "Check publisher continuity and owner acceptance, then verify the release and manifest."
         },
         {
           "layer": "interface",
@@ -1555,7 +1556,8 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "App API compatibility is separate from owner socket compatibility.",
-        "Removing app code can remove its grant while preserving records."
+        "Removing app code can remove its grant while preserving records.",
+        "A changed app publisher needs explicit owner acceptance; signature and install checks still apply."
       ],
       "limits": [
         "Managed app installation is not a sandbox.",
@@ -1575,7 +1577,9 @@ window.GUIDE_LAYERS = {
         "manifest-schemas",
         "managed-app-install",
         "app-remove",
-        "app-rollback"
+        "app-rollback",
+        "app-publish",
+        "app-updates"
       ]
     }
   ]
