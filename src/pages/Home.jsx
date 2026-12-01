@@ -5,24 +5,43 @@ import HubToMesh from '../components/HubToMesh';
 import SystemOverview from '../components/SystemOverview';
 import { PRODUCT, FACTS, COMMANDS } from '../content/product';
 
+const description = 'Build apps that let people share a database by invitation. LastDB Cloud relays encrypted changes. Each device verifies the signed history it receives.';
+
 export default function Home() {
   return <>
     <Helmet>
       <title>LastDB — Massively multi-user apps with no central database</title>
-      <meta name="description" content="Build massively multi-user apps with no central database. LastDB combines local data on each person’s device with encrypted cloud backup and sharing." />
+      <meta name="description" content={description} />
       <meta property="og:title" content="LastDB — Massively multi-user apps with no central database" />
-      <meta property="og:description" content="One product for local data, encrypted cloud backup, and sharing. Your app runs on your users’ machines." />
+      <meta property="og:description" content={description} />
       <meta name="twitter:title" content="LastDB — Massively multi-user apps with no central database" />
-      <meta name="twitter:description" content="One product for local data, encrypted cloud backup, and sharing. Your app runs on your users’ machines." />
+      <meta name="twitter:description" content={description} />
       <link rel="canonical" href="https://thelastdb.com/" />
     </Helmet>
     <header className="fg-hero home-intro">
       <p className="fg-eyebrow">{PRODUCT.stage} · {PRODUCT.platform} · Open source</p>
       <h1>Massively multi-user apps with <em>no central database.</em></h1>
-      <p className="hero-sub">Each person keeps their data on their own device. LastDB brings local data, encrypted cloud backup, and sharing together in one product. Your app runs on your users’ machines; LastDB Cloud connects them.</p>
-      <div className="fg-actions"><Link className="fg-btn fg-btn-primary" to="/developer">Build with LastDB</Link><Link className="fg-btn" to="/cloud">Explore LastDB Cloud</Link></div>
+      <p className="hero-sub">Build an app that lets people choose who they share data with. Their devices encrypt each change before LastDB Cloud relays it. The relay can’t read their records, and each device can check the history it receives.</p>
+      <div className="fg-actions"><Link className="fg-btn fg-btn-primary" to="/developer">Build with LastDB</Link><a className="fg-btn" href="#how">See how sharing works</a></div>
     </header>
     <HubToMesh />
+    <section className="home-section" id="how">
+      <h2>One cookbook for your family.</h2>
+      <p>You and Ben both use the same recipe app. Installing it gives Ben his own recipe box. When you invite him to the family cookbook, he can read the recipes in that database. Your private collection stays separate.</p>
+    </section>
+    <section className="home-section" id="share">
+      <h2>Ben can suggest an edit the relay can’t read.</h2>
+      <p>Ben changes the oven temperature in a family recipe. His Mac signs the proposal and encrypts it for your node. LastDB Cloud can see where to deliver it. The recipe and the new temperature are hidden from the relay.</p>
+      <p>When your Mac comes online, LastDB checks Ben’s permission and the proposed edit. If it accepts the change, it signs the decision. Family members can then pick up the change through the relay and apply it to their own copies.</p>
+      <Link to="/docs/sharing">How invitations, permissions, and shared edits work</Link>
+    </section>
+    <section className="home-section" id="code">
+      <h2>How does Ben know a change is missing?</h2>
+      <p>Each device signs the entries it writes to the shared log. After its first entry, each one includes the hash of that device’s previous entry. Ben’s LastDB checks the signature and follows those references before applying changes.</p>
+      <p>Suppose Ben has entry 16 from your Mac. The relay delivers entry 18, which points back to 17. Ben’s Mac knows exactly which entry it needs and waits for it. If the relay alters a signed entry, verification fails.</p>
+      <p>A gap tells Ben something is missing. It can’t tell him why. If the relay simply stops at 16, he needs independent evidence of a later entry to know the copy he has is out of date.</p>
+      <p><a href="/explore/#part/local-approval">Explore how a node verifies entries</a> · <a href={`${PRODUCT.source}mutation_log/src/accept.rs`}>Read the verification code</a></p>
+    </section>
     <section id="build" className="intent-grid" aria-label="Ways to build with LastDB">
       <article className="intent-card">
         <h2>Build for yourself</h2>
@@ -34,32 +53,12 @@ export default function Home() {
       </article>
       <article className="intent-card">
         <h2>Build an app for others</h2>
-        <p>Publish a signed release to the App Registry. Each person reviews the permissions, installs the app by name, and runs a copy on their own machine. Their records stay with them.</p>
+        <p>Publish a signed release to the App Registry. Each person reviews the permissions, installs the app by name, and runs a copy on their own machine. Your app can let them invite others to a shared database whenever they want to work together.</p>
         <div className="intent-links">
           <Link to="/developer">Develop an app</Link>
           <Link to="/docs/publishing">Publish to the registry</Link>
         </div>
       </article>
-    </section>
-    <section className="home-section" id="how">
-      <h2>One product, from your device to the cloud.</h2>
-      <p>Say you build a recipe box. You save a recipe and close the app. The recipe stays in LastDB on your Mac. When you reopen the app offline, it can still read that recipe.</p>
-      <p>When Ben installs your recipe box from the registry, he gets the same code and starts his own collection. Each copy talks to LastDB on its own Mac. You can distribute the app without running a database for everyone who uses it.</p>
-      <SystemOverview />
-      <p><a href="/explore/#diagram">Explore apps, local LastDB, and LastDB Cloud</a></p>
-    </section>
-    <section className="home-section" id="code">
-      <h2>How does the recipe box work?</h2>
-      <p>The app declares a recipe schema with fields for a title and ingredients. It gives each recipe a key so it can reopen that exact record. When you edit the ingredients, the app sends the updated recipe with the revision it read. LastDB can tell if another edit got there first.</p>
-      <Link to="/developer#records">See the requests for creating, reading, and updating a record</Link>
-    </section>
-    <section className="home-section" id="share">
-      <h2>LastDB Cloud backs up your data and connects your apps.</h2>
-      <p>Keep your Macs in sync, recover your personal database on a new Mac, and share databases with people you choose. Your device encrypts the data before LastDB Cloud stores or relays it.</p>
-      <p>Create a family recipe database and invite Ben to it. The invitation is for that whole database. Recipes you keep in your personal database stay there.</p>
-      <p>If you grant Ben permission to suggest changes, his edits travel through LastDB Cloud encrypted. Your Mac, as the owner of the shared database, checks his proposals when it’s online. Once it accepts a change, the other members can see it.</p>
-      <p><Link to="/docs/sharing">Share a database by invitation</Link> · <Link to="/cloud">Cloud backup, pricing, and setup</Link></p>
-      <p>Local use needs no account. LastDB Cloud identifies your node by its public key and asks for no name, email, or phone number at signup. Stripe handles checkout. <a href="/cloud/privacy">See which account and payment details LastDB Cloud keeps.</a></p>
     </section>
     <section className="home-section" id="install">
       <h2>Start with the installer.</h2>
@@ -72,9 +71,11 @@ export default function Home() {
       <ul className="plain-list">
         <li><strong>Alpha software.</strong> The supported local platform is {PRODUCT.platform}. Keep a recoverable copy of important data.</li>
         <li><strong>Keyed access.</strong> There is no arbitrary field filter or SQL query interface. <Link to="/developer#records">Choose keys for the reads your app needs.</Link></li>
+        <li><strong>Cloud account privacy.</strong> Your node’s public key identifies your cloud account. Stripe handles checkout. <a href="/cloud/privacy">Read the Cloud Privacy Policy.</a></li>
         <li><strong>Cloud backup needs a connection.</strong> Activation needs an eligible account. Local success does not prove backup completion. <Link to="/docs/backup-recovery">Check backup and recovery requirements.</Link></li>
         <li><strong>Search lives beside the database.</strong> {FACTS.lastseek} <Link to="/apps">Browse apps and channels.</Link></li>
       </ul>
+      <details><summary>See what runs on your device and what the relay handles</summary><SystemOverview /></details>
     </section>
     <section className="home-section" id="publish">
       <h2>Who pays to publish an app?</h2>

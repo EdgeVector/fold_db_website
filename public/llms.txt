@@ -1,6 +1,6 @@
 # LastDB
 
-Massively multi-user apps with no central database. LastDB combines local data with encrypted cloud backup and sharing. Alpha. macOS on Apple Silicon.
+Massively multi-user apps with no central database. LastDB Cloud relays end-to-end encrypted changes between invited participants. Each device checks signatures and hash links before applying shared history. Alpha. macOS on Apple Silicon.
 Website: https://thelastdb.com/
 Reviewed merged source: 7ed99964c9e08eff4ea0edac28314228921dea5f (1 December 2026). Installed releases may differ.
 
