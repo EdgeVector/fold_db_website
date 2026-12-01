@@ -48,7 +48,7 @@ export default function Home() {
       <CopyBlock text={QUICKSTART.install} label="Copy quickstart command" accessibleLabel="Copy Homebrew quickstart command" />
       <p>Look for <code>"ready": true</code>. To add an app, list the compatible names.</p>
       <CopyBlock text={QUICKSTART.choose} accessibleLabel="Copy app list command" />
-      <p>For example, this installs LastSecrets. To choose another app, use its name from the first column.</p>
+      <p>For example, this installs LastSecrets. Use a name from the first column, or <Link to="/apps">find an app and copy its install command</Link>.</p>
       <CopyBlock text={QUICKSTART.app} accessibleLabel="Copy example app installation" />
       <p><Link to="/docs/install">Install guide and automation output →</Link></p>
     </section>

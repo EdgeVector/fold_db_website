@@ -72,7 +72,7 @@ export default function Apps() {
           01 &middot; Active Registry
           <p>
             Fetched live from the signed public index and verified in your browser. Inspect any app to review its
-            declared schema permissions and publication provenance before installing.
+            declared permissions. Choose Copy install to get a command with its name and channel already filled in. Running it accepts that app’s install steps.
           </p>
         </div>
         <div className="fg-body">

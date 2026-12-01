@@ -1,8 +1,13 @@
 // Copyable commands shared by the operations pages and generated site guides.
+export function setupAppCommand(name, next = false) {
+  if (!/^[a-z0-9-]{1,40}$/.test(name)) throw new Error('Invalid registry name');
+  return `lastdb setup --app ${name}${next ? ' --channel next' : ''} --non-interactive --json`;
+}
+
 export const QUICKSTART = {
   install: 'brew install edgevector/lastdb/lastdb && lastdb setup --non-interactive --json',
   choose: 'lastdb app list',
-  app: 'lastdb setup --app lastsecrets --non-interactive --json',
+  app: setupAppCommand('lastsecrets'),
 };
 
 export const OPERATION_COMMANDS = {

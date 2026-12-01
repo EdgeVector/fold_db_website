@@ -1,3 +1,4 @@
+import { setupAppCommand } from '../content/operations';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CopyBlock from './CopyBlock';
 import {
@@ -16,13 +17,7 @@ function activeEntryFor(item, channel) {
 
 function installCommandsFor(item, channel) {
   const useNext = channel === 'next' || (channel === 'all' && !item.stable);
-  const flag = useNext ? ' --channel next' : '';
-  return `lastdb app install ${item.app_id}${flag}\nlastdb app install ${item.app_id}${flag} --accept-install`;
-}
-
-function inlineInstallCmd(item, channel) {
-  const useNext = channel === 'next' || (channel === 'all' && !item.stable);
-  return `lastdb app install ${item.app_id}${useNext ? ' --channel next' : ''}`;
+  return setupAppCommand(item.app_id, useNext);
 }
 
 function formatShortDate(iso) {
@@ -366,9 +361,7 @@ export default function LiveAppRegistry() {
 
                 <div>
                   <div className="reg-card-foot">
-                    <code className="reg-cmd-inline">
-                      {inlineInstallCmd(item, channel)}
-                    </code>
+                    <CopyBlock text={installCommandsFor(item, channel)} label="Copy install" accessibleLabel={`Copy install command for ${item.title}`} />
                     <button
                       type="button"
                       className="ssim-btn reg-compact-btn"
@@ -381,10 +374,6 @@ export default function LiveAppRegistry() {
 
                   {isExpanded && (
                     <div className="reg-drawer">
-                      <div className="reg-drawer-heading">
-                        Install &amp; consent commands
-                      </div>
-                      <CopyBlock text={installCommandsFor(item, channel)} />
                       <div className="reg-kv-grid">
                         <div className="reg-kv">
                           <small>Source commit</small>

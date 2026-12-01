@@ -60,7 +60,7 @@ export function DocsInstall() {
         <p>Success returns <code>"ready": true</code> and the running daemon version in <code>database.build</code>. For scripts, run the Homebrew and setup commands separately. Setup writes one JSON object to stdout and accepts closed stdin.</p>
         <h2>Choose an app by name</h2>
         <CopyBlock text={QUICKSTART.choose} />
-        <p>The first column lists the names you can use. The example below installs LastSecrets. Substitute any other listed name to choose that app. Check the app’s prerequisites first. Selecting it accepts its install steps and runs its checks.</p>
+        <p>The first column lists the names you can use. You can also <Link to="/apps">find an app by its title and copy its install command</Link>. The example below installs LastSecrets. Substitute any other listed name to choose that app. Check the app’s prerequisites first. Selecting it accepts its install steps and runs its checks.</p>
         <CopyBlock text={QUICKSTART.app} />
         <p>Run <code>lastdb app status lastsecrets --check --json</code> to check this example independently. Use each app’s own commands to work with its data.</p>
         <p>On failure, setup exits nonzero. Read <code>error.stage</code> and <code>error.detail</code>, resolve the cause and repeat the command. A healthy database stays available if an app fails.</p>
