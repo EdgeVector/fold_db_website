@@ -24,8 +24,15 @@ bash -c "$install" > "$out/install.log"
 cold=$((SECONDS - started))
 version="$(brew list --versions lastdb | awk '{print $2}')"
 lastdb status --json | jq -e --arg v "$version" '.running and .daemon_build == $v'
-echo "Cold Homebrew install and database readiness: ${cold}s, running LastDB $version." >> "$GITHUB_STEP_SUMMARY"
-if (( cold > 300 )); then echo "::warning::Cold install took ${cold}s (target 300s)"; fi
+write_first_record
+read_first_record
+first_read=$((SECONDS - started))
+echo "LastDB $version with Homebrew present: ready in ${cold}s, first verified write and read in ${first_read}s." |
+    tee -a "$GITHUB_STEP_SUMMARY"
+if (( first_read > 300 )); then
+    echo "::error::The published path took ${first_read}s to return the first record. The limit is 300s."
+    exit 1
+fi
 
 id="$(lastdb db create quickstart-check --json | jq -er '.id')"
 bash -c "${install#* && }" | jq -e '.ready and .app == null and .database.action == "reused"'
@@ -41,8 +48,6 @@ for app in lastsecrets brain; do
     echo "$app ready in $((SECONDS - start))s at $rev." >> "$GITHUB_STEP_SUMMARY"
 done
 
-write_first_record
-read_first_record
 # Unload both fresh-install services, then restore them from their retained
 # definitions. bootout returning and print failing establish an actual stop.
 domain="gui/$(id -u)"
