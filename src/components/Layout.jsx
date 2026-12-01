@@ -19,7 +19,7 @@ export default function Layout({ children }) {
       </Helmet>
       <Nav />
       <main id="main-content" tabIndex={-1}>{children}</main>
-      <Footer />
+      <Footer compact={pathname === '/'} />
     </div>
   );
 }

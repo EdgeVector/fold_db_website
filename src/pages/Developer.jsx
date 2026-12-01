@@ -25,7 +25,7 @@ export default function Developer() {
       <div className="fg-hero-row">
         <p>Start with a notes app for yourself. Give a note a key, save it on your Mac, then read it back. You can keep using the app locally or publish it for other people to run with their own notes.</p>
         <div className="fg-actions">
-          <Link to="/#install" className="fg-btn fg-btn-primary">Install LastDB</Link>
+          <Link to="/docs/install" className="fg-btn fg-btn-primary">Install LastDB</Link>
           <Link to="/docs/publishing" className="fg-btn">Publish an app</Link>
         </div>
       </div>

@@ -60,7 +60,7 @@ export default function Apps() {
             signed App Registry.
           </p>
           <div className="fg-actions">
-            <Link to="/#install" className="fg-btn fg-btn-primary">Install on Home</Link>
+            <Link to="/docs/install" className="fg-btn fg-btn-primary">Install LastDB</Link>
             <Link to="/start" className="fg-btn">How to use it</Link>
           </div>
         </div>
@@ -96,8 +96,8 @@ export default function Apps() {
           <div className="fg-two">
             <p>
               An app has no server. A release is an Ed25519-signed entry in the App Registry naming the app source revision,
-              declared schemas it reads and writes, and any node extensions. The home-page installer sets up two starter
-              apps out of the box: <span className="bold">Brain</span> and <span className="bold">LastSecrets</span>. The live catalog also lists other apps, including LastSeek on next.
+              declared schemas it reads and writes, and any node extensions. Install LastDB first, then choose the
+              apps you want from the registry. The live catalog includes <span className="bold">Brain</span>, <span className="bold">LastSecrets</span>, and LastSeek on next.
             </p>
             <p>
               The registry records publication provenance for each release. The first{' '}

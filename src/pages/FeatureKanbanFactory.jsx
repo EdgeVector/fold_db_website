@@ -188,7 +188,7 @@ export default function FeatureKanbanFactory() {
                   The Factory reads an existing board through the <code>kanban</code> command.
                   If <code>kanban list</code> works in your terminal, you are ready.
                   The LastDB installer adds the starter apps, Brain and LastSecrets. It does not add Kanban.
-                  To install LastDB itself, start at <Link to="/#install">Install</Link>.
+                  To install LastDB itself, start at <Link to="/docs/install">Install</Link>.
                 </p>
               </div>
             </li>

@@ -2,7 +2,22 @@ import { Link } from 'react-router-dom';
 import { NAV_LINKS } from './Nav';
 
 // Footer links are the nav list, then the utility links that the nav does not carry.
-export default function Footer() {
+export default function Footer({ compact = false }) {
+  if (compact) {
+    return (
+      <footer className="site-footer home-footer">
+        <p className="bold">LastDB</p>
+        <nav className="footer-links" aria-label="Footer">
+          <Link to="/docs/install">Install</Link>
+          <Link to="/docs">Docs</Link>
+          <a href="https://github.com/EdgeVector/lastdb" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="/cloud/privacy">Privacy</a>
+          <a href="/cloud/terms">Terms</a>
+        </nav>
+        <p className="home-footer-copyright">&copy; 2025-2026 LastDB · Edge Vector</p>
+      </footer>
+    );
+  }
   return (
     <footer className="site-footer">
       <p>
