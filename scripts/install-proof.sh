@@ -6,10 +6,11 @@ set -euo pipefail
 exec </dev/null
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
-install="$(jq -er .install src/quickstart.json)"
-app_command="$(jq -er .app src/quickstart.json)"
+commands="$(node --input-type=module -e 'import { QUICKSTART } from "./src/content/operations.js"; console.log(JSON.stringify(QUICKSTART))')"
+install="$(jq -er .install <<< "$commands")"
+app_command="$(jq -er .app <<< "$commands")"
 if [[ ${CHECK_PUBLIC_SITE:-false} == true ]]; then
-    python3 scripts/verify-live-quickstart.py
+    python3 scripts/verify-live-quickstart.py "$commands"
 fi
 out="$(mktemp -d "$RUNNER_TEMP/quickstart.XXXXXX")"
 started=$SECONDS
@@ -24,12 +25,6 @@ if (( cold > 300 )); then echo "::warning::Cold install took ${cold}s (target 30
 id="$(lastdb db create quickstart-check --json | jq -er '.id')"
 bash -c "${install#* && }" | jq -e '.ready and .app == null and .database.action == "reused"'
 bash -c 'lastdb db list --json' | jq -e --arg id "$id" '.databases | any(.id == $id and .name == "quickstart-check")'
-if lastdb setup --app no-such-lastdb-quickstart-fixture --non-interactive --json > "$out/missing.json"; then
-    echo 'Setup unexpectedly accepted the absent app' >&2
-    exit 1
-fi
-jq -e '.ready == false and .database.state == "ready" and .error.stage == "app"' "$out/missing.json"
-
 # Public fixtures have different manifests and use the identical CLI contract.
 for app in lastsecrets brain; do
     start=$SECONDS

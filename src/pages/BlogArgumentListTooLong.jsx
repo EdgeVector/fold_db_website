@@ -1,23 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import HistoricalNotice from '../components/HistoricalNotice';
+import ArchFigure from '../components/ArchFigure';
 import Section from '../components/Section';
 
 // Hand-drawn architectural figures (draftsman style: thin uniform strokes,
 // poché hatch for "solid/stored", dimension lines with ticks, joint marks,
 // mono caps labels, a single accent for the thing that breaks).
-function ArchFigure({ svg, caption }) {
-  return (
-    <figure style={{ margin: '34px 0', textAlign: 'center' }}>
-      <div dangerouslySetInnerHTML={{ __html: svg }} />
-      {caption && (
-        <figcaption style={{ color: 'var(--muted)', fontSize: '11px', letterSpacing: '0.06em', marginTop: '10px', textTransform: 'uppercase' }}>
-          {caption}
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 const SVG_DEFS = `
   <defs>
     <pattern id="poche" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -126,6 +115,7 @@ export default function BlogArgumentListTooLong() {
         <meta property="og:description" content="argv is not a data channel. It has a fixed, invisible ceiling — and anywhere you pour growing data into a command line is a failure that passes every test and every early day, then trips the moment you succeed enough." />
         <link rel="canonical" href="https://thelastdb.com/blog/argument-list-too-long" />
       </Helmet>
+      <HistoricalNotice />
 
       <p><Link to="/blog" className="link-btn">&larr; Blog</Link></p>
 

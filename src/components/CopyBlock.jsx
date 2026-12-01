@@ -3,7 +3,7 @@ import { useState } from 'react';
 /**
  * <pre> with a one-click copy button (for install scripts agents/users paste).
  */
-export default function CopyBlock({ text, label = 'Copy' }) {
+export default function CopyBlock({ text, label = 'Copy', accessibleLabel = 'Copy code' }) {
   const [status, setStatus] = useState('idle'); // idle | copied | error
 
   async function handleCopy() {
@@ -19,8 +19,9 @@ export default function CopyBlock({ text, label = 'Copy' }) {
         ta.style.left = '-9999px';
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand('copy');
+        const copied = document.execCommand('copy');
         document.body.removeChild(ta);
+        if (!copied) throw new Error('Clipboard unavailable');
       }
       setStatus('copied');
       window.setTimeout(() => setStatus('idle'), 2000);
@@ -39,11 +40,12 @@ export default function CopyBlock({ text, label = 'Copy' }) {
         type="button"
         className={`copy-block-btn${status === 'copied' ? ' copied' : ''}`}
         onClick={handleCopy}
-        aria-label={status === 'copied' ? 'Copied to clipboard' : 'Copy command to clipboard'}
+        aria-label={accessibleLabel}
       >
         {buttonLabel}
       </button>
       <pre>{text}</pre>
+      <span className="visually-hidden" role="status">{status === 'copied' ? 'Copied to clipboard' : status === 'error' ? 'Copy failed. Select the code and copy it manually.' : ''}</span>
     </div>
   );
 }

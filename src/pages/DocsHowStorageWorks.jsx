@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import ArchFigure from '../components/ArchFigure';
+import { PRODUCT } from '../content/product';
 import StorageSimulator from '../components/StorageSimulator';
 import { DocsHeader, RelatedDocs } from './Docs';
 
@@ -16,7 +17,7 @@ const INSTALL_FIGURE = `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000
 
   <rect x="40" y="60" width="200" height="48" fill="url(#storage-hatch)" stroke="var(--ink)" stroke-width="1"/>
   <text x="140" y="82" text-anchor="middle" fill="var(--ink)" font-size="11" letter-spacing="0.5">identity.key</text>
-  <text x="140" y="98" text-anchor="middle" fill="var(--muted)" font-size="9">seed · never leaves device</text>
+  <text x="140" y="98" text-anchor="middle" fill="var(--muted)" font-size="9">seed · kept off the relay</text>
 
   <rect x="256" y="60" width="200" height="48" fill="none" stroke="var(--ink)" stroke-width="1"/>
   <text x="356" y="82" text-anchor="middle" fill="var(--ink)" font-size="11" letter-spacing="0.5">cloud-credentials</text>
@@ -95,11 +96,20 @@ export default function DocsHowStorageWorks() {
         title="How storage works"
         path="/docs/how-storage-works"
         heading={<>How LastDB lays out <em>one install</em> on disk.</>}
-        lede="One folder per installation. Databases inside it. Each database is a records store plus a file blob store. This page explains the picture, why it looks like that, how writes and sync move through it, and lets you poke a scaled simulator."
+        lede="One folder per installation. Databases inside it. Each database is a records store plus a file blob store. This page explains the picture, why it looks like that, how writes and sync move through it, and offers an optional scaled simulator."
         description="How LastDB storage works: one install folder, records store and file store, LSM seals and merges, cloud logs, snapshots, and an interactive simulator."
         reviewed="Last reviewed 30 November 2026 against lastdb docs/home-format.md and vendor/laststore (seal, commit_log, compaction, writer)."
       />
 
+      <section className="fg-section" id="contract">
+        <div className="fg-rail">Start here</div><div className="fg-body">
+          <h2>The storage contract.</h2>
+          <p><strong>Input:</strong> validated record changes and file bytes. <strong>Output:</strong> committed local state, then a local acknowledgment. Cloud upload is a separate step.</p>
+          <p><strong>Boundary:</strong> readers do not see a half-prepared write. Deletion hides data before compaction reclaims its disk space. On macOS, ordinary file sync still has a power-loss limit; local success does not promise survival of every power cut.</p>
+          <p><a href="/explore/#contracts/local-ack">Follow the write contract across layers →</a></p>
+          <nav aria-label="On this page"><a href="#picture">Layout</a> · <a href="#why">Storage mechanics</a> · <a href="#walkthrough">One change</a> · <a href="#simulator">Optional simulator</a></nav>
+        </div>
+      </section>
       <section className="fg-section" id="picture">
         <div className="fg-rail">
           01 &middot; The picture
@@ -117,8 +127,8 @@ export default function DocsHowStorageWorks() {
           </div>
           <div className="fg-two">
             <p>
-              <strong>identity.key</strong> is the 32-byte node seed. It never leaves the device. The
-              recovery phrase encodes it. Owned database identities and keys derive from it.
+              <strong>identity.key</strong> is the 32-byte node seed. It is not sent to the relay. The
+              recovery phrase encodes it and can restore it on another device. Owned database identities and keys derive from it.
               Received shares use the read key supplied by their publisher.
             </p>
             <p>
@@ -133,9 +143,10 @@ export default function DocsHowStorageWorks() {
             content-addressed on the relay by SHA-256 of stored bytes). Small sidecars sit beside
             them: <code>local-file-refs.json</code>, <code>app-grants.json</code>.
           </p>
+          <details><summary>Open the records-store file layout</summary>
           <div role="img" aria-label="Records store contents: descriptor, CURRENT, runs, commit-log, LOCK, accepted-files.">
             <ArchFigure svg={RECORDS_FIGURE} caption="Fig. 2 — Records store (disk-run/)" />
-          </div>
+          </div></details>
           <p className="fg-note">
             For personal and shared snapshots, <strong>store rows travel in a snapshot; side files do not.</strong>{' '}
             Before a snapshot, <code>commit-log/</code> is sealed into runs and <code>CURRENT</code>.
@@ -157,14 +168,14 @@ export default function DocsHowStorageWorks() {
             The layout is an LSM-style records engine plus per-device signed cloud logs that merge into
             one store. Terms below are defined once.
           </p>
-          <ol className="fg-steps">
+          <details><summary>Open seal, snapshot, and compaction details</summary><ol className="fg-steps">
             <li>
               <span className="fg-num">01</span>
               <div>
                 <h3>Fast local writes</h3>
                 <p>
-                  A write appends an encrypted frame to the <strong>commit log</strong> (16&nbsp;MiB
-                  files) and is readable immediately. Later a <strong>seal</strong> freezes logged
+                  A directly permitted write appends an encrypted frame to the <strong>commit log</strong> (16&nbsp;MiB
+                  files). Its prepared memory state becomes visible after the commit, before the reply. Later a <strong>seal</strong> freezes logged
                   commits into a sorted immutable <strong>run</strong> (<code>.ldrun</code>) and
                   publishes it via <code>CURRENT</code>. Seal threshold = run bytes / 4, clamped
                   64&nbsp;KiB–8&nbsp;MiB. The memory-layer seal threshold counts 256&nbsp;MiB of
@@ -193,8 +204,8 @@ export default function DocsHowStorageWorks() {
                   <strong>cloud log</strong> (the spool / outbox). Entries are sealed once with the
                   database key at rest and uploaded as-is. The relay is untrusted storage: one
                   snapshot plus the cloud-log entries after it. Personal, owned shared, and received
-                  stores use the same replay engine. Fields, blobs, and inline files have separate
-                  last-writer stamps. The owner still decides member proposals locally.
+                  stores use the same replay engine. Each stored record has one last-writer stamp.
+                  A replacement supplies the whole record; fields are not merged independently. The owner still decides member proposals locally.
                 </p>
               </div>
             </li>
@@ -213,7 +224,7 @@ export default function DocsHowStorageWorks() {
                 </p>
               </div>
             </li>
-          </ol>
+          </ol></details>
         </div>
       </section>
 
@@ -241,7 +252,7 @@ export default function DocsHowStorageWorks() {
             <p>
               <strong>Sync.</strong> A captured owner write also becomes the next cloud-log
               entry for this device, sealed and signed in the same commit. Upload sends those
-              bytes; other owner devices verify the chain and merge by last-writer stamps. Each device merges data into its own local database.
+              bytes; other owner devices verify the chain and resolve record versions by their last-writer stamps. Each device merges data into its own local database.
               Owned shared writes and member proposals use that spool too. Grants, decisions,
               birth, relay addresses, and pending proposals live in the store. A received database
               replays publisher entries and member proposals into a separate replica. The owner signs an accepted
@@ -274,7 +285,10 @@ export default function DocsHowStorageWorks() {
             Thresholds shrink with the speed control so effects show quickly; the captions always
             name the real constants from laststore.
           </p>
-          <StorageSimulator />
+          <details><summary>Open the simplified simulator</summary>
+            <p className="fg-note">This is an illustration, not a live node or a capacity model. Its one storage view combines activity from all demo devices; real devices each have their own store. Only cloud-log bookkeeping is separated per device. It does not simulate encryption, file-sync guarantees, network failures, or publisher permissions.</p>
+            <StorageSimulator />
+          </details>
         </div>
       </section>
 
@@ -309,11 +323,11 @@ export default function DocsHowStorageWorks() {
           </p>
           <p className="fg-note">
             Disk engine:{' '}
-            <a href="https://github.com/EdgeVector/lastdb/blob/5ad4cc75f4eb6c41cba0e9e7ff5805fd2d1c985c/vendor/laststore/README.md">
+            <a href={`${PRODUCT.source}vendor/laststore/README.md`}>
               laststore README
             </a>
             . Install layout:{' '}
-            <a href="https://github.com/EdgeVector/lastdb/blob/5ad4cc75f4eb6c41cba0e9e7ff5805fd2d1c985c/docs/home-format.md">
+            <a href={`${PRODUCT.source}docs/home-format.md`}>
               home-format.md
             </a>
             .

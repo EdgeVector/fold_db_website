@@ -1,40 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import HistoricalNotice from '../components/HistoricalNotice';
+import ArchFigure from '../components/ArchFigure';
 import Section from '../components/Section';
 
 // Monochrome technical figures. Site chrome is dark gray, so the ink is
 // inverted: light fg strokes, one dim gray for captions, hatch for stored data.
 // No accent colour.
-function ArchFigure({ svg, caption }) {
-  return (
-    <figure style={{ margin: '34px 0', textAlign: 'center' }}>
-      <div
-        style={{
-          background: 'transparent',
-          maxWidth: 660,
-          margin: '0 auto',
-        }}
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
-      {caption && (
-        <figcaption
-          style={{
-            color: 'var(--muted)',
-            fontSize: '11px',
-            letterSpacing: '0.06em',
-            marginTop: '12px',
-            textTransform: 'uppercase',
-            fontFamily:
-              "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-          }}
-        >
-          {caption}
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 // ink var(--ink) · dim var(--muted) · hatch var(--line)
 const SVG_DEFS = `
   <defs>
@@ -269,6 +241,7 @@ export default function BlogTheAppRegistry() {
         />
         <link rel="canonical" href="https://thelastdb.com/blog/the-lastdb-app-registry" />
       </Helmet>
+      <HistoricalNotice />
 
       <p>
         <Link to="/blog" className="link-btn">&larr; Blog</Link>

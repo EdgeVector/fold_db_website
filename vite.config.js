@@ -1,23 +1,26 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+function documentRoutes(server) {
+  // Match production document routes before Vite's React fallback.
+  server.middlewares.use((req, _res, next) => {
+    if (/^\/explore\/?(?:\?|$)/.test(req.url || '')) {
+      req.url = req.url.replace(/^\/explore\/?/, '/explore/index.html');
+    }
+    if (/^\/cloud\/(privacy|terms)\/?(?:\?|$)/.test(req.url || '')) {
+      req.url = req.url.replace(/^\/cloud\/(privacy|terms)\/?/, '/cloud/$1/index.html');
+    }
+    next();
+  });
+}
+
 export default defineConfig({
   plugins: [
     react(),
     {
       name: 'explore-document-route',
-      configureServer(server) {
-        // Match the production document route before Vite's React fallback.
-        server.middlewares.use((req, _res, next) => {
-          if (/^\/explore\/?(?:\?|$)/.test(req.url || '')) {
-            req.url = req.url.replace(/^\/explore\/?/, '/explore/index.html');
-          }
-          if (/^\/cloud\/(privacy|terms)\/?(?:\?|$)/.test(req.url || '')) {
-            req.url = req.url.replace(/^\/cloud\/(privacy|terms)\/?/, '/cloud/$1/index.html');
-          }
-          next();
-        });
-      },
+      configureServer: documentRoutes,
+      configurePreviewServer: documentRoutes,
     },
   ],
   base: '/',

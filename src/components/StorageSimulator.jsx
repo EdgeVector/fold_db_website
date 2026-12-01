@@ -733,7 +733,7 @@ export default function StorageSimulator() {
         </section>
 
         <section className="ssim-panel" aria-labelledby={`${formId}-stats`}>
-          <h3 id={`${formId}-stats`}>Store bytes</h3>
+          <h3 id={`${formId}-stats`}>Combined demo store bytes</h3>
           <ul className="ssim-stats">
             <li>
               <span>Live</span>
@@ -756,7 +756,7 @@ export default function StorageSimulator() {
       </div>
 
       <section className="ssim-panel" aria-labelledby={`${formId}-levels`}>
-        <h3 id={`${formId}-levels`}>Records store · levels and base</h3>
+        <h3 id={`${formId}-levels`}>Combined demo store · levels and base</h3>
         {store.levels.map((level, i) =>
           level.length === 0 && i > 0 ? null : (
             <div className="ssim-level" key={`L${i}`}>

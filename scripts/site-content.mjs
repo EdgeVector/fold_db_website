@@ -1,0 +1,110 @@
+/** Product content derived from the same facts and examples as the HTML pages. */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { parseFragment } from 'parse5';
+import { PRODUCT, FACTS } from '../src/content/product.js';
+import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART } from '../src/content/operations.js';
+import { SCHEMA_DECLARE, WRITE_CREATE, READ_ONE, WRITE_REPLACE, LIST_KEYS, APP_SOCKET_READ } from '../src/content/apiExamples.js';
+
+const fence = text => `\n\`\`\`sh\n${text}\n\`\`\`\n`;
+export function agentGuide() {
+  return `# LastDB
+
+Local data for your apps. ${PRODUCT.stage}. ${PRODUCT.platform}.
+Website: https://thelastdb.com/
+Reviewed merged source: ${PRODUCT.revision} (${PRODUCT.reviewed}). Installed releases may differ.
+
+## Choose a path
+
+- Use: https://thelastdb.com/docs
+- Build: https://thelastdb.com/developer
+- Understand: https://thelastdb.com/explore/#diagram
+- Search every page, layer, and contract: https://thelastdb.com/search
+
+## Current contracts
+
+${Object.values(FACTS).join('\n\n')}
+
+Interactive layers start with Apps, LastDB, and LastDB Cloud. Each layer names its inputs, outputs, guarantees, and limits. Shared contracts cross layers. Guided stories are optional. Pinned sources and detailed limits: https://thelastdb.com/explore/#sources
+
+## Install
+
+On an Apple Silicon Mac with Homebrew on PATH, run as the logged-in user:
+${fence(QUICKSTART.install)}
+The default starts your local database. Choose an optional app by name from the first column:
+${fence(QUICKSTART.choose)}
+For example, to install LastSecrets:
+${fence(QUICKSTART.app)}
+Selecting an app accepts its signed install steps. Check its prerequisites first. Each app provides its own commands for working with data.
+For automation, capture Homebrew output separately. Parse setup stdout as one JSON object. Exit zero and ready:true indicate success. database.build identifies the running daemon, and app.revision identifies the installed app commit. On a nonzero exit, read error.stage and error.detail and repeat setup after resolving the cause.
+
+## Operate the node
+
+Check health and managed update state:
+${fence(OPERATION_COMMANDS.health + '\n' + OPERATION_COMMANDS.managedStatus)}
+Managed upgrades use the signed update and rollback path. Do not substitute Homebrew upgrades or manual symlink changes for a managed installation. Service adoption is a state-changing operation; read its prerequisites at https://thelastdb.com/docs/upgrade.
+
+Backup, restore, and service changes need the user's authorization and their own prerequisites. A connected account is not proof of a completed backup. Restore uses a fresh destination, needs the recovery phrase and relay access, and restores the personal database. This documentation review did not perform production recovery. Follow https://thelastdb.com/docs/backup-recovery.
+
+## Build: local owner tutorial
+
+The owner socket is $HOME/.lastdb/data/folddb.sock. These bootstrap examples use owner privileges; they do not register an installed app grant. Declare the schema, create the record, then read it:
+${fence(SCHEMA_DECLARE)}${fence(WRITE_CREATE)}${fence(READ_ONE)}
+Use the returned revision for replacement; omitted fields are not preserved:
+${fence(WRITE_REPLACE)}
+List primary keys one page at a time. Follow the returned continuation before claiming complete membership:
+${fence(LIST_KEYS)}
+Batch independent reads and mutations. Inspect each result, not only the HTTP status. See the request and error contracts in https://thelastdb.com/developer.
+
+## Installed app boundary
+
+Installed apps use apps.sock and their registered X-LastDB-App identity. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
+${fence(APP_SOCKET_READ)}
+Sharing prerequisites, signed role grants, expiry, proposal status, and limits: https://thelastdb.com/docs/sharing.
+Manifest, publisher signing, clean source checkout, compatibility and consent: https://thelastdb.com/docs/publishing.
+
+## Apps and credentials
+
+The live catalog is https://thelastdb.com/apps. Check lastdb app list on the actual node for compatibility. Read the install plan before accepting installation. Daily use and MCP setup: https://thelastdb.com/start.
+
+Use LastSecrets for credentials. Store values on stdin, keep lastsecrets:// locators in documents, and retrieve secrets only at the point of use. Do not print or retain returned secrets. Stop if LastSecrets is unavailable.
+
+## More pages
+
+- https://thelastdb.com/cloud — Cloud backup, sharing, pricing, and setup.
+- https://thelastdb.com/cloud/privacy — Account, website, and payment privacy.
+- https://thelastdb.com/cloud/terms — Cloud terms of service.
+${OPERATIONS_GUIDES.map(page => `- https://thelastdb.com${page.path} — ${page.summary}`).join('\n')}
+- https://thelastdb.com/docs/how-storage-works — Storage layout and an explicitly simplified simulator.
+- https://thelastdb.com/features — Current capabilities and boundaries.
+- https://thelastdb.com/blog — Dated engineering history, not the current API contract.
+- https://thelastdb.com/about — Product background; the FoldDB paper is historical.
+- https://github.com/EdgeVector/lastdb — Apache-2.0 source.
+`;
+}
+
+export function guideSearchEntries(root) {
+  const context = vm.createContext({ window: {} });
+  for (const file of ['content.js', 'layers.js', 'stories.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root, 'public/explore', file), 'utf8'), context, { filename: file });
+  }
+  const { GUIDE: guide, GUIDE_LAYERS: layers, GUIDE_STORIES: stories } = context.window;
+  const entry = (url, title, summary, value) => ({ url: '/explore/' + url, title, summary, kind: 'Guide', text: JSON.stringify(value) });
+  return [
+    ...layers.nodes.map(node => entry('#diagram/' + node.id, node.title, node.summary, node)),
+    ...layers.contracts.map(contract => entry('#contracts/' + contract.id, contract.title, contract.summary, contract)),
+    ...guide.layers.flatMap(layer => layer.parts.map(part => entry('#part/' + part.id, part.name, part.short, { ...part, aliases: Object.keys(guide.aliases).filter(key => guide.aliases[key] === part.id) }))),
+    ...stories.map(story => entry('#stories/' + story.id, story.title, story.summary, story)),
+  ];
+}
+
+// Extract text from the trusted prerendered pages; callers render it as text.
+export function plainText(html) {
+  const text = node => {
+    if (['script', 'style', 'template'].includes(node.tagName)) return '';
+    if (node.nodeName === '#text') return node.value;
+    return (node.childNodes || []).map(text).join(' ');
+  };
+  return text(parseFragment(html)).replace(/\s+/g, ' ').trim();
+}

@@ -1,23 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import HistoricalNotice from '../components/HistoricalNotice';
+import ArchFigure from '../components/ArchFigure';
 import Section from '../components/Section';
 
 // Hand-drawn architectural figures (draftsman style: thin uniform strokes,
 // poché hatch for stored data, dimension lines, joint marks, mono caps labels,
 // a single accent for "new"). Rendered as inline SVG so there's no auto-layout.
-function ArchFigure({ svg, caption }) {
-  return (
-    <figure style={{ margin: '34px 0', textAlign: 'center' }}>
-      <div dangerouslySetInnerHTML={{ __html: svg }} />
-      {caption && (
-        <figcaption style={{ color: 'var(--muted)', fontSize: '11px', letterSpacing: '0.06em', marginTop: '10px', textTransform: 'uppercase' }}>
-          {caption}
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 const SVG_DEFS = `
   <defs>
     <pattern id="poche" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -99,6 +88,7 @@ export default function BlogDeclaredNotRegistered() {
         <meta property="og:description" content="The app declares its schema locally; the node mints a content-addressed name; that name matches the central registry's — exactly — without ever calling it. The registrar was never the source of the name. The shape was." />
         <link rel="canonical" href="https://thelastdb.com/blog/declared-not-registered" />
       </Helmet>
+      <HistoricalNotice />
 
       <p><Link to="/blog" className="link-btn">&larr; Blog</Link></p>
 

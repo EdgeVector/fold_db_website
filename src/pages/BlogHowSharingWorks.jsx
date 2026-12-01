@@ -1,38 +1,11 @@
 import { Link } from "react-router-dom";
+import HistoricalNotice from '../components/HistoricalNotice';
+import ArchFigure from '../components/ArchFigure';
 import { Helmet } from "react-helmet-async";
 import Section from "../components/Section";
 
 // Technical line drawings: ink for structure, muted for hatch and secondary
 // labels, one accent for the publisher side. Colours come only from var(--token).
-function ArchFigure({ svg, caption }) {
-  return (
-    <figure style={{ margin: "34px 0", textAlign: "center" }}>
-      <div
-        style={{
-          background: "transparent",
-          maxWidth: 660,
-          margin: "0 auto",
-        }}
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
-      {caption && (
-        <figcaption
-          style={{
-            color: "var(--muted)",
-            fontSize: "11px",
-            letterSpacing: "0.06em",
-            marginTop: "12px",
-            textTransform: "uppercase",
-            fontFamily: "var(--mono)",
-          }}
-        >
-          {caption}
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 const SVG_DEFS = `
   <defs>
     <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -133,6 +106,7 @@ export default function BlogHowSharingWorks() {
           href="https://thelastdb.com/blog/how-sharing-works"
         />
       </Helmet>
+      <HistoricalNotice />
 
       <p>
         <Link to="/blog" className="link-btn">

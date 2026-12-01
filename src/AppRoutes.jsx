@@ -38,6 +38,11 @@ import BlogProgressThatReportsItself from './pages/BlogProgressThatReportsItself
 import BlogProveItToLand from './pages/BlogProveItToLand';
 import BlogArgumentListTooLong from './pages/BlogArgumentListTooLong';
 import BlogNPlusOneSixBugs from './pages/BlogNPlusOneSixBugs';
+import Search from './pages/Search';
+import DocsUpgrade from './pages/DocsUpgrade';
+import DocsBackupRecovery from './pages/DocsBackupRecovery';
+import DocsSharing from './pages/DocsSharing';
+import DocsPublishing from './pages/DocsPublishing';
 import NotFound from './pages/NotFound';
 
 /** Shared route table for the browser app and build-time prerender. */
@@ -52,6 +57,11 @@ export const PRERENDER_PATHS = [
   '/docs/install',
   '/docs/daily-loop',
   '/docs/node-health',
+  '/docs/upgrade',
+  '/docs/backup-recovery',
+  '/docs/sharing',
+  '/docs/publishing',
+  '/search',
   '/docs/how-storage-works',
   '/features',
   '/features/kanban-factory',
@@ -97,6 +107,11 @@ export default function AppRoutes() {
       <Route path="/using" element={<Navigate to="/start" replace />} />
       <Route path="/apps" element={<Apps />} />
       <Route path="/developer" element={<Developer />} />
+      <Route path="/search" element={<Search />} />
+      <Route path="/docs/upgrade" element={<DocsUpgrade />} />
+      <Route path="/docs/backup-recovery" element={<DocsBackupRecovery />} />
+      <Route path="/docs/sharing" element={<DocsSharing />} />
+      <Route path="/docs/publishing" element={<DocsPublishing />} />
       <Route path="/docs" element={<Docs />} />
       <Route path="/docs/install" element={<DocsInstall />} />
       <Route path="/docs/daily-loop" element={<DocsDailyLoop />} />

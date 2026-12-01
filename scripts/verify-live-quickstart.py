@@ -1,7 +1,7 @@
 """Compare the deployed copy block and agent guide to the locally reviewed commands."""
 from html.parser import HTMLParser
 import json
-from pathlib import Path
+import sys
 from urllib.request import urlopen
 
 
@@ -30,7 +30,7 @@ def fetch(path):
         return response.read().decode()
 
 
-commands = json.loads(Path("src/quickstart.json").read_text())
+commands = json.loads(sys.argv[1])
 page = Blocks()
 page.feed(fetch(""))
 guide = fetch("llms.txt")

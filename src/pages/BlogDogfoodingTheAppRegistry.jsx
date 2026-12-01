@@ -1,23 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import HistoricalNotice from '../components/HistoricalNotice';
+import ArchFigure from '../components/ArchFigure';
 import Section from '../components/Section';
 
 // Hand-drawn architectural figure (draftsman style, shape-vocabulary edition:
 // rectangles are processes, a diamond is a decision gate, a cylinder is a
 // store; poché hatch = holds real data; legend row at 3+ shape classes).
-function ArchFigure({ svg, caption }) {
-  return (
-    <figure style={{ margin: '34px 0', textAlign: 'center' }}>
-      <div dangerouslySetInnerHTML={{ __html: svg }} />
-      {caption && (
-        <figcaption style={{ color: 'var(--muted)', fontSize: '11px', letterSpacing: '0.06em', marginTop: '10px', textTransform: 'uppercase' }}>
-          {caption}
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 // Terminal transcript block (real output, gruvbox).
 function Term({ children }) {
   return (
@@ -96,6 +85,7 @@ export default function BlogDogfoodingTheAppRegistry() {
         <meta property="og:description" content="Dogfooding the LastDB app registry: the circular deadlock the first walk hit, the tier split that resolved it, and the walk replayed on the fixed path to tier live." />
         <link rel="canonical" href="https://thelastdb.com/blog/dogfooding-the-app-registry" />
       </Helmet>
+      <HistoricalNotice />
 
       <p><Link to="/blog" className="link-btn">&larr; Blog</Link></p>
 

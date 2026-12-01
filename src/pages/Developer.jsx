@@ -1,364 +1,83 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import CopyBlock from '../components/CopyBlock';
+import { FACTS, PRODUCT } from '../content/product';
+import { APP_SOCKET_READ, LIST_KEYS, READ_ONE, SCHEMA_DECLARE, WRITE_CREATE, WRITE_REPLACE } from '../content/apiExamples';
 
-function Code({ head, sub, children }) {
-  return (
-    <div className="fg-code">
-      {head && <div className="fg-code-head">{head}{sub && <span>{sub}</span>}</div>}
-      <pre>{children}</pre>
-    </div>
-  );
+function Code({ head, children }) {
+  return <div className="fg-code"><div className="fg-code-head">{head}</div><CopyBlock text={children} /></div>;
+}
+
+function GuideSection({ id, number, title, children }) {
+  return <section className="fg-section" id={id}><div className="fg-rail">{number} · {title}</div><div className="fg-body">{children}</div></section>;
 }
 
 export default function Developer() {
-  return (
-    <>
-      <Helmet>
-        <title>Developer Guide - LastDB</title>
-        <meta name="description" content="Build on LastDB: check the local node, declare a schema, write and read records over the socket, share a database with other people, and publish your app." />
-        <meta property="og:title" content="Developer Guide - LastDB" />
-        <meta property="og:description" content="LastDB developer guide: build an app for one person over the local socket, then share a database with other people and publish the app." />
-        <link rel="canonical" href="https://thelastdb.com/developer" />
-      </Helmet>
+  return <>
+    <Helmet>
+      <title>Developer Guide - LastDB</title>
+      <meta name="description" content="Build a LastDB app with the current keyed app API, then share a database or publish a signed app." />
+      <link rel="canonical" href="https://thelastdb.com/developer" />
+    </Helmet>
+    <section className="fg-hero">
+      <div className="fg-eyebrow">Developer guide · {PRODUCT.stage} · reviewed {PRODUCT.reviewed}</div>
+      <h1>Build an app around <em>records and keys.</em></h1>
+      <div className="fg-hero-row"><p>LastDB runs as a local daemon. Apps read and write through a Unix socket. This guide follows the current API in merged source revision <code>{PRODUCT.revision.slice(0, 9)}</code>; installed releases can differ.</p><div className="fg-actions"><Link to="/#install" className="fg-btn fg-btn-primary">Install LastDB</Link><Link to="/docs" className="fg-btn">Docs</Link></div></div>
+      <nav className="fg-more" aria-label="On this page">On this page: <a href="#concepts">Concepts</a> · <a href="#health">Health</a> · <a href="#schema">Schema</a> · <a href="#records">Read and write</a> · <a href="#list">List keys</a> · <a href="#batching">Batching</a> · <a href="#errors">Errors</a> · <a href="#share">Sharing</a> · <a href="#publish">Publishing</a></nav>
+    </section>
 
-      <section className="fg-hero">
-        <div className="fg-eyebrow">Developer guide &middot; alpha &middot; nine steps</div>
-        <h1>Build for one person. <em>Then many.</em></h1>
-        <div className="fg-hero-row">
-          <p>
-            LastDB is in alpha. It runs as one local daemon. Your apps send HTTP requests to it over a Unix socket.
-            Build your app for one person first: steps 1 to 7. Then let people share a database (step 8)
-            and publish the app (step 9).
-          </p>
-          <div className="fg-actions">
-            <Link to="/#install" className="fg-btn fg-btn-primary">Install LastDB</Link>
-            <Link to="/apps" className="fg-btn">Apps</Link>
-          </div>
-        </div>
-        <p className="fg-note">
-          Install first if you do not have a node yet. The install by hand and the node checks are in the{' '}
-          <Link to="/docs">Docs</Link>.
-        </p>
-      </section>
+    <GuideSection id="concepts" number="01" title="Purpose and model">
+      <h2>Purpose, inputs, outputs, and limits.</h2>
+      <div className="fg-two"><p><strong>Purpose.</strong> Store app data locally in named schemas, then address each record by a declared key.</p><p><strong>Inputs and outputs.</strong> Send JSON over the owner socket or a registered app socket. Reads return one result per request item. Writes return durable revisions or a conflict.</p></div>
+      <p><strong>Guarantees.</strong> A record replacement supplies the complete record and uses a revision condition; create requires an absent key. For directly permitted writes, the reply follows the local disk commit. It does not say cloud sync is complete. Ordinary file sync on macOS does not promise survival of every power cut; see the <Link to="/docs/how-storage-works#contract">storage boundary</Link>.</p>
+      <p><strong>Limits.</strong> There is no unkeyed record query. A paged <code>keys_only</code> read lists primary keys for one schema. It does not return records.</p>
+      <dl className="fg-faq"><div><dt>Schema</dt><dd>A named record type with fields and a primary key. It can declare named alternate keys.</dd></div><div><dt>Record</dt><dd>The complete field values at one primary key.</dd></div><div><dt>Revision</dt><dd>The version token returned by a read. A replace or delete must send the revision it read.</dd></div><div><dt>Database</dt><dd>Omit <code>database</code> to use the personal database. Name a database to address its records.</dd></div></dl>
+      <p className="fg-note">Source review: {PRODUCT.reviewed} at <a href={`${PRODUCT.source}docs/app-api.md`}>docs/app-api.md</a> and <a href={`${PRODUCT.source}lastdb_node/app-api.json`}>lastdb_node/app-api.json</a>. That documents merged source, not every released version.</p>
+    </GuideSection>
 
-      {/* 1. WHAT LASTDB IS */}
-      <section className="fg-section" id="concepts">
-        <div className="fg-rail">
-          01 &middot; What LastDB is
-          <p>Steps 1 to 7 are an app for one person. No account and no network.</p>
-        </div>
-        <div className="fg-body">
-          <h2>Records, found by key.</h2>
+    <GuideSection id="health" number="02" title="Check the node">
+      <h2>Use the owner socket for setup.</h2><p className="fg-lede">The owner socket serves health and setup routes. The app socket serves the record API for an installed app with a registered grant.</p>
+      <Code head="Health">curl --fail --silent --show-error --unix-socket "$HOME/.lastdb/data/folddb.sock" http://localhost/health</Code>
+      <p className="fg-note">A successful health response reports <code>status: ok</code>. See the <Link to="/docs">Docs</Link> for install and node status details.</p>
+    </GuideSection>
 
-          <p className="fg-lede">LastDB is a key-value database. You find a record by its key. There is no read that returns everything, except the key listing in step 5.</p>
+    <GuideSection id="schema" number="03" title="Declare a schema">
+      <h2>Declare before you write.</h2><p className="fg-lede">This owner-socket example declares a hash-key schema. The body uses the current <code>/api/apps/declare-schema</code> shape.</p>
+      <Code head="POST /api/apps/declare-schema">{SCHEMA_DECLARE}</Code>
+      <p className="fg-note">Use the app id as the namespace. The response includes the canonical schema name and whether LastDB registered or reused its definition. This route is owner-only; installed apps cannot declare through the app socket.</p>
+    </GuideSection>
 
-          <dl className="fg-faq" style={{ marginTop: 28 }}>
-            <div>
-              <dt>Daemon</dt>
-              <dd>The background process, <code>lastdbd</code>. It holds the data on this machine.</dd>
-            </div>
-            <div>
-              <dt>Socket</dt>
-              <dd>The file <code>~/.lastdb/data/folddb.sock</code>. Your requests go to this file. The name is the real file name; it is not a product name.</dd>
-            </div>
-            <div>
-              <dt>Schema</dt>
-              <dd>A named record type. It lists its fields and its keys.</dd>
-            </div>
-            <div>
-              <dt>Record</dt>
-              <dd>One stored value of one schema. It sits at one key.</dd>
-            </div>
-            <div>
-              <dt>Primary key</dt>
-              <dd>The key that finds a record. It has a <code>hash</code>, the first part of the key. A schema can also use a <code>range</code>, the second part. This guide uses a hash only.</dd>
-            </div>
-            <div>
-              <dt>Alternate key</dt>
-              <dd>A second named key that finds the same record. You give its value when you write the record.</dd>
-            </div>
-            <div>
-              <dt>Query</dt>
-              <dd>A read. It must name a key. A read with no key is refused.</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
+    <GuideSection id="records" number="04" title="Read and write">
+      <h2>Create, read, then replace with its revision.</h2><p>These owner-socket commands continue the local setup example. After accepted app installation, application code uses its registered app socket as shown below.</p>
+      <div className="fg-code-stack"><div><Code head="Create · POST /v1/write">{WRITE_CREATE}</Code><p className="fg-note">Create succeeds only when the key is absent. A list may contain up to 64 mutations; the whole list commits together or reports a conflict.</p></div><div><Code head="Read by primary key · POST /v1/read">{READ_ONE}</Code><p className="fg-note">The matching result contains the complete record and its <code>revision</code>. A record read names a primary or alternate key, or a range. Key listing uses the separate keys_only form below.</p></div><div><Code head="Replace · pass the revision from the read">{WRITE_REPLACE}</Code><p className="fg-note">Replace sends the complete new record. If its revision is stale, LastDB returns <code>409 conflict</code>; read again and resolve the change.</p></div></div>
+      <details><summary>Use the registered app socket</summary><Code head="Installed app · registered notes grant required">{APP_SOCKET_READ}</Code><p>The app must be installed and hold a grant for this schema. Declaring a schema through the owner socket does not register that grant; setting the header alone does not authorize access.</p></details>
+      <p className="fg-note">Named alternate keys go in <code>alternates</code> when the schema declares them. Fields marked as alternate keys are computed by LastDB from the record; do not send their values separately.</p>
+    </GuideSection>
 
-      {/* 2. HEALTH CHECK */}
-      <section className="fg-section" id="health">
-        <div className="fg-rail">02 &middot; Check the node</div>
-        <div className="fg-body">
-          <h2>Check the node.</h2>
+    <GuideSection id="list" number="05" title="List keys">
+      <h2>Page through primary keys.</h2><Code head="POST /v1/read · keys_only">{LIST_KEYS}</Code><p className="fg-note">The result contains keys and an opaque <code>next_cursor</code>. Send that cursor as <code>cursor</code> until the reply returns null. The default page is 100; the maximum is 1000. Read each record by key when you need its fields.</p>
+    </GuideSection>
 
-          <p className="fg-lede">Run these two requests. Both use the socket.</p>
+    <GuideSection id="batching" number="06" title="Batch requests">
+      <h2>Send independent work in lists.</h2><p className="fg-lede">Each endpoint accepts one list. A list with one item is still a list. One call can hold at most 64 reads or mutations.</p><div className="fg-two"><p>A read response preserves item order. Each item returns its own records, keys, or error, so one missing key does not hide other read results.</p><p>A write list is all-or-nothing and must target one database. A stale revision returns a conflict with the failed item index and reason. Read again before retrying.</p></div>
+    </GuideSection>
 
-        <div className="fg-code-stack">
-          <div>
-            <Code head="Health and status">{`curl -s --unix-socket ~/.lastdb/data/folddb.sock http://localhost/health
-curl -s --unix-socket ~/.lastdb/data/folddb.sock http://localhost/api/status`}</Code>
-            <p className="fg-note">
-              <code>/health</code> returns <code>{`{"status":"ok", ...}`}</code> with the API version and the node instance id.
-              <code> /api/status</code> returns a summary of the running node.
-            </p>
-          </div>
-        </div>
-        </div>
-      </section>
+    <GuideSection id="cli" number="07" title="Command line">
+      <h2>Use the CLI for direct reads.</h2><Code head="Examples">{`lastdb status\nlastdb get notes/Note --key-hash n1\nlastdb get-keys notes/Note --limit 100`}</Code><p className="fg-note"><code>lastdb get</code> reads one record. <code>lastdb get-keys</code> lists schema keys. Use the HTTP app API from application code.</p>
+    </GuideSection>
 
-      {/* 3. DECLARE A SCHEMA */}
-      <section className="fg-section" id="schema">
-        <div className="fg-rail">03 &middot; Declare a schema</div>
-        <div className="fg-body">
-          <h2>Declare a schema.</h2>
+    <GuideSection id="errors" number="08" title="Handle errors">
+      <h2>Use the status and error code.</h2><p className="fg-lede">HTTP errors include an error code and message. A stale write condition returns <code>409 conflict</code>; an unkeyed read is refused because a scan does not exist.</p><div className="fg-two"><p>For a conflict, read the record again and decide whether to retry with its new revision.</p><p>On the app socket, check that the app is installed and its grant names the schema for the requested read or write.</p></div>
+    </GuideSection>
 
-          <p className="fg-lede">A schema must exist before you write to it. This example declares a <code>note</code>. Each note has an id, a tag, and a body. The id is the primary key. The tag is an alternate key, so you can find notes by tag.</p>
+    <GuideSection id="share" number="09" title="Share a database">
+      <h2>Share through an owner-signed grant.</h2><p className="fg-lede">A share link registers the receiver's database. A publisher-signed grant controls relay access and what a member may propose. Read the complete <Link to="/docs/sharing">Sharing guide</Link> for link acceptance, grants, renewal, relay processing, and limits.</p><p className="fg-more"><Link to="/docs/sharing">Open database sharing guide →</Link></p>
+    </GuideSection>
 
-        <div className="fg-code-stack">
-          <div>
-            <Code head="POST /api/schemas/declare">{`curl -s --unix-socket ~/.lastdb/data/folddb.sock \\
-  -X POST http://localhost/api/schemas/declare \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "namespace": "notes",
-    "schema": {
-      "name": "note",
-      "schema_type": "Hash",
-      "record_keys": {
-        "primary": { "kind": "hash" },
-        "alternates": { "by_tag": { "kind": "hash" } }
-      },
-      "fields": ["id", "tag", "body"],
-      "field_types": { "id": "String", "tag": "String", "body": "String" }
-    }
-  }'`}</Code>
-            <p className="fg-note">
-              <code>namespace</code> is your app name. It cannot contain a slash.
-              The schema becomes <code>notes/note</code>. Use that name in the next steps.
-            </p>
-            <p className="fg-note">
-              Declaring the same shape again is safe. The reply shows <code>resolution</code> as <code>reuse</code> when the schema already exists, and <code>register</code> when it is new.
-              Changing a field or a key of an installed schema is refused. Declare a new schema name instead.
-            </p>
-          </div>
-        </div>
-        </div>
-      </section>
+    <GuideSection id="publish" number="10" title="Publish an app">
+      <h2>Publish a signed registry entry.</h2><p className="fg-lede">A published app runs on each person's machine. Its manifest declares app identity, version, schemas, and access. Read the complete <Link to="/docs/publishing">Publishing guide</Link> for manifest fields, signing, compatibility checks, consent, and release behavior.</p><p className="fg-more"><Link to="/docs/publishing">Open app publishing guide →</Link></p>
+    </GuideSection>
 
-      {/* 4. WRITE AND READ */}
-      <section className="fg-section" id="records">
-        <div className="fg-rail">04 &middot; Write and read</div>
-        <div className="fg-body">
-          <h2>Write a record, read it back.</h2>
-
-        <div className="fg-code-stack">
-          <div>
-            <Code head="POST /api/mutation" sub="write">{`curl -s --unix-socket ~/.lastdb/data/folddb.sock \\
-  -X POST http://localhost/api/mutation \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "type": "mutation",
-    "schema": "notes/note",
-    "record": { "id": "n1", "tag": "work", "body": "Ship the page" },
-    "key_value": { "hash": "n1", "range": null },
-    "alternates": { "by_tag": { "hash": "work", "range": null } },
-    "mutation_type": "create",
-    "expected": { "type": "absent" }
-  }'`}</Code>
-            <p className="fg-note">
-              <code>key_value</code> is the primary key. <code>alternates</code> gives one value for each named alternate key.
-              Every field in <code>record</code> must be declared in step 3.
-              <code> expected</code> set to <code>absent</code> means the key must not exist yet.
-              The reply has <code>ok: true</code> and <code>success: true</code>.
-            </p>
-          </div>
-
-          <div>
-            <Code head="POST /api/query" sub="read by primary key">{`curl -s --unix-socket ~/.lastdb/data/folddb.sock \\
-  -X POST http://localhost/api/query \\
-  -H "Content-Type: application/json" \\
-  -d '{"schema_name":"notes/note","filter":{"HashKey":"n1"}}'`}</Code>
-            <p className="fg-note">
-              <code>HashKey</code> selects one record by its primary hash.
-              The reply has <code>ok: true</code> and a <code>results</code> list. Each result has a <code>key</code> and its <code>fields</code>.
-              A schema with a range uses <code>HashRangeKey</code> with both <code>hash</code> and <code>range</code>.
-            </p>
-          </div>
-
-          <div>
-            <Code head="POST /api/query" sub="read by alternate key">{`curl -s --unix-socket ~/.lastdb/data/folddb.sock \\
-  -X POST http://localhost/api/query \\
-  -H "Content-Type: application/json" \\
-  -d '{"schema_name":"notes/note","filter":{"HashKey":"work"},"key_name":"by_tag"}'`}</Code>
-            <p className="fg-note">
-              Add <code>key_name</code> to read by an alternate key. The <code>HashKey</code> value is the alternate key value, here the tag.
-            </p>
-          </div>
-        </div>
-        </div>
-      </section>
-
-      {/* 5. LIST KEYS */}
-      <section className="fg-section" id="list">
-        <div className="fg-rail">05 &middot; List keys</div>
-        <div className="fg-body">
-          <h2>List the keys of a schema.</h2>
-
-          <p className="fg-lede">
-          <span className="bold">This is the one whole-schema read.</span> It lists every key of the schema.
-          It returns one page at a time, and it does not return the field values. Use it to find keys, then read each record by key in step 4.
-        </p>
-
-        <div className="fg-code-stack">
-          <div>
-            <Code head="GET /api/list">{`curl -s --unix-socket ~/.lastdb/data/folddb.sock \\
-  "http://localhost/api/list?schema=notes/note&limit=2"`}</Code>
-            <p className="fg-note">
-              <code>limit</code> sets the page size. The default is 100. The maximum is 1000.
-              The reply has <code>list.keys</code>, <code>list.has_more</code>, and <code>list.next_cursor</code>.
-            </p>
-          </div>
-
-          <div>
-            <Code head="Next page">{`curl -s --unix-socket ~/.lastdb/data/folddb.sock \\
-  "http://localhost/api/list?schema=notes/note&limit=2&cursor=CURSOR"`}</Code>
-            <p className="fg-note">
-              Replace <code>CURSOR</code> with the <code>next_cursor</code> value from the last reply, percent-encoded.
-              Stop when <code>has_more</code> is false.
-              Add <code>&amp;hash=n1</code> to list only the keys under one hash.
-            </p>
-          </div>
-        </div>
-        </div>
-      </section>
-
-      {/* 6. CLI EQUIVALENTS */}
-      <section className="fg-section" id="cli">
-        <div className="fg-rail">06 &middot; Command line</div>
-        <div className="fg-body">
-          <h2>The same reads from the command line.</h2>
-
-          <p className="fg-lede">The <code>lastdb</code> command runs the same reads. Add <code>--json</code> for the raw reply.</p>
-
-        <div className="fg-code-stack">
-          <div>
-            <Code head="lastdb">{`lastdb status
-lastdb get notes/note --key-hash n1
-lastdb get-keys notes/note --limit 2
-lastdb get-keys notes/note --key-hash work --key-name by_tag`}</Code>
-            <p className="fg-note">
-              <code>get</code> reads one record by key. <code>get-keys</code> lists keys, as step 5 does.
-              <code> --key-name</code> needs <code>--key-hash</code>.
-              Writes go through the socket request in step 4.
-            </p>
-          </div>
-        </div>
-        </div>
-      </section>
-
-      {/* 7. ERRORS */}
-      <section className="fg-section" id="errors">
-        <div className="fg-rail">07 &middot; Errors</div>
-        <div className="fg-body">
-          <h2>Errors name the problem.</h2>
-
-          <p className="fg-lede">A failed request returns a 4xx or 5xx status. A 400 from this socket returns a JSON body that names the problem. This example comes from a read with no key:</p>
-
-        <div className="fg-code-stack">
-          <div>
-            <Code head="400 Bad Request">{`{
-  "ok": false,
-  "kind": "full_schema_scan_not_allowed",
-  "error": "product apps are keyed-access only; unfiltered schema queries are not supported",
-  "message": "full_schema_scan_not_allowed: unfiltered query on product schema 'note' is not supported; add a keyed filter using the structured remediation",
-  "schema_name": "note",
-  "schema_id": "notes/note",
-  "remediation": { "action": "add_key_filter", "request_key": "filter", "...": "trimmed" }
-}`}</Code>
-            <p className="fg-note">
-              <code>kind</code> is the error code. Fix the request and send it again.
-              A malformed mutation or query body returns <code>kind</code>, <code>error</code>, and sometimes <code>key</code> and <code>try</code>, with a corrected example.
-            </p>
-          </div>
-        </div>
-        </div>
-      </section>
-
-
-      {/* 8. SHARE A DATABASE */}
-      <section className="fg-section" id="share">
-        <div className="fg-rail">
-          08 &middot; Share a database
-          <p>Step 8 shows the open-link flow and optional contact verification. Apps use the databases API for signed grants.</p>
-        </div>
-        <div className="fg-body">
-          <h2>Share a database.</h2>
-
-          <p className="fg-lede">A node holds several named databases. One person, the <span className="bold">publisher</span>, shares a whole database with other people. Data for a different audience goes in a different database.</p>
-
-        <div className="fg-code-stack">
-          <div>
-            <Code head="Optional: the recipient exports a contact file">{`lastdb --data-dir "$HOME/.lastdb" share contact --out ben.contact`}</Code>
-            <p className="fg-note">The recipient can send this file to the publisher. It is optional for an open link. Each side gives the other their public key over a channel they already trust.</p>
-          </div>
-          <div>
-            <Code head="Optional: the publisher verifies the contact">{`lastdb --data-dir "$HOME/.lastdb" share verify-contact ben.contact --recipient-key "$BEN_KEY"`}</Code>
-            <p className="fg-note">This checks the contact file against a recipient key the publisher trusts independently.</p>
-            <Code head="1. The publisher creates a database and makes a read link">{`lastdb db create family-notes
-lastdb share link family-notes`}</Code>
-            <p className="fg-note">The link carries the database key. It does not grant relay access; the publisher must also sign an active grant for the recipient. Read, Submit, and Write all permit reading.</p>
-          </div>
-          <div>
-            <Code head="2. The recipient accepts the link">{`lastdb share accept --link "$SHARE_LINK" \\
-  --name family-notes`}</Code>
-            <p className="fg-note">The link registers a received database. The receiver can read while any applicable signed grant remains in force. Read, Submit, and Write all permit reading.</p>
-          </div>
-        </div>
-          <h3 style={{ marginTop: 36 }}>Who can write</h3>
-          <div className="fg-two">
-            <p>Grants apply to the whole database. Read permits reading. Submit can propose creates and changes to records the member created. Write can propose changes to any record. The publisher sends a signed grant through <code>POST /v1/x/databases</code> with action <code>grant</code>; it can set <code>until_ms</code>, <code>period_ms</code>, and <code>renew_until_ms</code>. A new grant lasts 24 hours by default, up to 366 days. The <code>remove_member</code> action stops renewal. It does not shorten existing grants; access remains while any applicable grant is in force.</p>
-            <p>A member cannot write directly to a received database. Submit and Write members send proposals to the publisher. The publisher checks the grant cited at the proposal&rsquo;s signed order and checks the expected record state before it accepts a proposal. A modified app cannot turn a proposal into a direct write.</p>
-          </div>
-          <p className="fg-note">The cloud between the nodes is a central service. It stores and passes along encrypted bytes that it cannot read. It is not a peer-to-peer network.</p>
-        </div>
-      </section>
-
-      {/* 9. PUBLISH YOUR APP */}
-      <section className="fg-section" id="publish">
-        <div className="fg-rail">09 &middot; Publish your app</div>
-        <div className="fg-body">
-          <h2>Publish your app.</h2>
-
-          <p className="fg-lede">An app has no server, so there is nothing to deploy. A release is a signed entry in the App Registry.</p>
-
-        <div className="fg-code-stack">
-          <div>
-            <Code head="Publish and install">{`lastdb app publish --manifest manifest.json
-lastdb app install your-app`}</Code>
-            <p className="fg-note">
-              The manifest names the app, its schemas, and the commit to install. Each person installs the app by name, and it runs on their own Mac.
-            </p>
-            <p className="fg-note">
-              Publishing needs a paid <Link to="/cloud">LastDB Cloud</Link> subscription.
-              People who use a published app pay nothing to use it. Building and running an app on your own Mac needs no subscription.
-            </p>
-          </div>
-        </div>
-        </div>
-      </section>
-
-      <section className="fg-section" id="next">
-        <div className="fg-rail">Next</div>
-        <div className="fg-body">
-          <h2>Where to go from here.</h2>
-          <p className="fg-lede">The interactive guide shows the layers, their parts, and their connections.</p>
-          <p className="fg-more">
-            <a href="/explore/#diagram">Explore the system &rarr;</a>{' '}&nbsp;{' '}
-            <Link to="/apps">Full catalog of apps &rarr;</Link>{' '}&nbsp;{' '}
-            <Link to="/docs">Install and node health: Docs &rarr;</Link>
-          </p>
-        </div>
-      </section>
-    </>
-  );
+    <section className="fg-section"><div className="fg-rail">Next</div><div className="fg-body"><h2>Continue.</h2><p className="fg-more"><Link to="/docs">Install and node health →</Link> · <Link to="/apps">App catalog →</Link> · <a href="/explore/#diagram">Explore LastDB →</a></p><p className="fg-note">{FACTS.reads} {FACTS.writes}</p></div></section>
+  </>;
 }

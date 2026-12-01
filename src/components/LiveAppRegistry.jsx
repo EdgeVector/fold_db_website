@@ -36,8 +36,8 @@ function formatUtcStamp(iso) {
 }
 
 export default function LiveAppRegistry() {
-  // Start with SSR-friendly starter state so build-time prerender has real text,
-  // then immediately fetch the live signed registry lists in the browser.
+  // Keep the catalogue empty until the signed live lists load. A fallback snapshot
+  // would present stale permissions and counts as current facts.
   const [status, setStatus] = useState('loading'); // loading | live | error
   const [catalogue, setCatalogue] = useState({
     items: FALLBACK_STARTER_ITEMS,
@@ -89,6 +89,7 @@ export default function LiveAppRegistry() {
   }, [loadLiveRegistry]);
 
   const visibleItems = useMemo(() => {
+    if (status !== 'live') return [];
     const q = query.trim().toLowerCase();
     return catalogue.items.filter((item) => {
       const entry = activeEntryFor(item, channel);
@@ -115,7 +116,7 @@ export default function LiveAppRegistry() {
       }
       return true;
     });
-  }, [catalogue.items, channel, capFilter, query]);
+  }, [status, catalogue.items, channel, capFilter, query]);
 
   function toggleCardDrawer(appId) {
     setExpandedIds((prev) => ({ ...prev, [appId]: !prev[appId] }));
@@ -135,6 +136,7 @@ export default function LiveAppRegistry() {
 
   return (
     <div className="ssim">
+      <noscript><p>Enable JavaScript to fetch and verify the live app catalog, or run <code>lastdb app list</code> on your Mac.</p></noscript>
       {/* LIVE STATUS STRIP */}
       <div className="reg-live-bar">
         {status === 'live' && (
@@ -184,9 +186,7 @@ export default function LiveAppRegistry() {
             <div className="reg-live-status">
               <span className="reg-dot offline" aria-hidden="true" />
               <span>
-                Live registry index unreachable right now &middot; showing starter
-                apps. Run <code>lastdb app list</code> locally for the verified
-                index.
+                Live registry index is unavailable. No app entries or permissions are shown until the signed catalogue loads.
               </span>
             </div>
             <button
@@ -208,21 +208,21 @@ export default function LiveAppRegistry() {
             className={`ssim-btn${channel === 'all' ? ' ssim-btn-primary' : ''}`}
             onClick={() => setChannel('all')}
           >
-            All Active ({catalogue.items.length})
+            All Active ({status === 'live' ? catalogue.items.length : '—'})
           </button>
           <button
             type="button"
             className={`ssim-btn${channel === 'stable' ? ' ssim-btn-primary' : ''}`}
             onClick={() => setChannel('stable')}
           >
-            Stable ({catalogue.stableCount})
+            Stable ({status === 'live' ? catalogue.stableCount : '—'})
           </button>
           <button
             type="button"
             className={`ssim-btn${channel === 'next' ? ' ssim-btn-primary' : ''}`}
             onClick={() => setChannel('next')}
           >
-            Next ({catalogue.nextCount})
+            Next ({status === 'live' ? catalogue.nextCount : '—'})
           </button>
         </div>
 
@@ -294,7 +294,11 @@ export default function LiveAppRegistry() {
       </div>
 
       {/* EMPTY FILTER STATE */}
-      {visibleItems.length === 0 && (
+      {visibleItems.length === 0 && status === 'error' && (
+        <p className="fg-note">The registry is unavailable, so current app entries and permissions cannot be shown. Retry the live fetch.</p>
+      )}
+
+      {visibleItems.length === 0 && status === 'live' && (
         <div className="ssim-panel">
           <p className="reg-empty-text">
             No listed apps match the current channel and filter.{' '}
@@ -398,7 +402,7 @@ export default function LiveAppRegistry() {
                           )}
                         </div>
                         <div className="reg-kv">
-                          <small>Proved with LastDB</small>
+                          <small>Publication provenance</small>
                           <span>{entry.lastdb_build || '—'}</span>
                         </div>
                         <div className="reg-kv">
@@ -554,7 +558,7 @@ export default function LiveAppRegistry() {
                   )}
                 </div>
                 <div className="reg-kv">
-                  <small>Proved with LastDB</small>
+                  <small>Publication provenance</small>
                   <span>{selectedTableEntry.lastdb_build || '—'}</span>
                 </div>
                 <div className="reg-kv">

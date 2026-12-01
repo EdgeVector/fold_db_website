@@ -1,23 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import HistoricalNotice from '../components/HistoricalNotice';
+import ArchFigure from '../components/ArchFigure';
 import Section from '../components/Section';
 
 // Hand-drawn architectural figures (draftsman style: thin uniform strokes,
 // poché hatch for stored/durable data, dimension lines, joint marks, mono caps
 // labels, a single accent for the one live path). Inline SVG — no auto-layout.
-function ArchFigure({ svg, caption }) {
-  return (
-    <figure style={{ margin: '34px 0', textAlign: 'center' }}>
-      <div dangerouslySetInnerHTML={{ __html: svg }} />
-      {caption && (
-        <figcaption style={{ color: 'var(--muted)', fontSize: '11px', letterSpacing: '0.06em', marginTop: '10px', textTransform: 'uppercase' }}>
-          {caption}
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 const SVG_DEFS = `
   <defs>
     <pattern id="poche" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -133,6 +122,7 @@ export default function BlogMachineryListeningToSilence() {
         <meta property="og:description" content="An event bus that published one event and ran five subscribers — four listening to silence — and quietly turned a committed write into an error. The cost of an abstraction you don't use isn't zero. It's negative." />
         <link rel="canonical" href="https://thelastdb.com/blog/machinery-listening-to-silence" />
       </Helmet>
+      <HistoricalNotice />
 
       <p><Link to="/blog" className="link-btn">&larr; Blog</Link></p>
 

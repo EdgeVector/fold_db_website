@@ -9,6 +9,7 @@
  * already contains page text.
  */
 import fs from 'node:fs';
+import { agentGuide, guideSearchEntries, plainText } from './site-content.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -16,13 +17,6 @@ import { createServer } from 'vite';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
-
-// The rendered pages, agent instructions and public CI use these same commands.
-const quickstart = JSON.parse(fs.readFileSync(path.join(root, 'src/quickstart.json'), 'utf8'));
-const agentGuide = fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8');
-for (const command of Object.values(quickstart)) {
-  if (!agentGuide.includes(command)) throw new Error('Update the quickstart in public/llms.txt');
-}
 
 function outFileForRoute(routePath) {
   if (routePath === '/') return path.join(dist, 'index.html');
@@ -70,6 +64,7 @@ async function main() {
     const entry = await vite.ssrLoadModule('/scripts/prerender-entry.jsx');
     const { renderRoute, PRERENDER_PATHS: paths } = entry;
 
+    const searchEntries = guideSearchEntries(root);
     for (const routePath of paths) {
       let body;
       let helmet;
@@ -86,6 +81,13 @@ async function main() {
       );
       html = applyHelmet(html, helmet);
 
+      if (!['/search', '/docs/daily-loop'].includes(routePath)) {
+        const main = body.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || body;
+        const text = plainText(main);
+        const title = plainText(main.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] || routePath);
+        const description = html.match(/name="description" content="([^"]*)"/)?.[1];
+        searchEntries.push({ url: routePath, title, text, summary: plainText(description || text.slice(0, 200)), kind: routePath.startsWith('/blog/') ? 'Articles' : routePath.startsWith('/docs') || routePath === '/developer' || routePath === '/start' ? 'Docs' : routePath === '/apps' ? 'Apps' : 'Pages', historical: routePath.startsWith('/blog/') });
+      }
       const out = outFileForRoute(routePath);
       fs.mkdirSync(path.dirname(out), { recursive: true });
       fs.writeFileSync(out, html);
@@ -97,6 +99,16 @@ async function main() {
         );
       }
     }
+
+    // The first-party policies deliberately stay outside the React bundle.
+    for (const slug of ['privacy', 'terms']) {
+      const html = fs.readFileSync(path.join(dist, 'cloud', slug, 'index.html'), 'utf8');
+      const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || html;
+      searchEntries.push({ url: `/cloud/${slug}`, title: plainText(main.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] || slug), summary: `LastDB Cloud ${slug === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}`, text: plainText(main), kind: 'Pages' });
+    }
+
+    fs.writeFileSync(path.join(dist, 'search-index.json'), JSON.stringify({ entries: searchEntries }));
+    fs.writeFileSync(path.join(dist, 'llms.txt'), agentGuide());
 
     // Keep sitemap in lockstep with prerendered routes (+ llms.txt for agents).
     const sitemapUrls = [

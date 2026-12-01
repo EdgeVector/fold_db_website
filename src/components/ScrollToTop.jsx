@@ -16,7 +16,7 @@ export default function ScrollToTop() {
       requestAnimationFrame(() => {
         const el = document.getElementById(id);
         if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
         } else {
           window.scrollTo(0, 0);
         }
