@@ -1,5 +1,5 @@
 // Copyable examples for the current app API. Reviewed against LastDB source
-// revision cb0e315d20fd1238a2bcba8442f7d9a1db195405.
+// revision 5d9157e834f82299dab8348da4d17259822f453f.
 export const OWNER_SOCKET = '$HOME/.lastdb/folddb.sock';
 // Older installed releases keep sockets beneath data/. Select only an existing socket.
 const socketSetup = name => `socket="$HOME/.lastdb/${name}"
