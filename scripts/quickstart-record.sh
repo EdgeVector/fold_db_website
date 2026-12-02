@@ -10,7 +10,7 @@ guide_command() {
 }
 
 write_first_record() {
-    local schema write read
+    local schema write read socket
     schema="$(guide_command SCHEMA_DECLARE)"
     write="$(guide_command WRITE_CREATE)"
     read="$(guide_command READ_ONE)"
@@ -22,10 +22,12 @@ write_first_record() {
     # A second, per-run value detects stale data even if the sample is familiar.
     marker="$(uuidgen)"
     key="alpha-$marker"
+    socket="$(lastdb status --json | jq -er 'select(.running) | .socket')"
+    [[ -S "$socket" ]]
     jq -n --arg id "$key" --arg value "$marker" '{mutations:[{
       schema:"notes/Note",op:"create",key:{hash:$id},
       record:{id:$id,title:"Alpha sample",body:$value}}]}' |
-        curl --silent --show-error --fail-with-body --unix-socket "$HOME/.lastdb/data/folddb.sock" \
+        curl --silent --show-error --fail-with-body --unix-socket "$socket" \
           -H 'Content-Type: application/json' --data-binary @- http://localhost/v1/write |
         jq -e '.written == 1'
 }
