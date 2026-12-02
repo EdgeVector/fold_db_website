@@ -58,6 +58,10 @@ if [[ "$scenario" == interim ]]; then
     target_pair="$(brew --prefix lastdb)/bin"
 fi
 old="$(download_pair "$start_version")"
+if [[ "$scenario" == upgrade && "$version" != 0.23.66 && "$target_version" == "$version" ]]; then
+    gh api "repos/$repo/releases/tags/v0.23.62" | jq -e '[.]' > "$out/releases.json"
+    retired="$(download_pair 0.23.62)"
+fi
 unset GH_TOKEN
 [[ -x "$old" && -x "$(dirname "$old")/lastdbd" ]]
 "$old" service install --json
@@ -105,6 +109,13 @@ else
     lastdb upgrade --pair "$target_pair" --json
 fi
 verify_home "$target_version"
+if [[ -n "${retired:-}" ]]; then
+    code=0
+    lastdb upgrade --pair "$(dirname "$retired")" --json > "$out/preflight" || code=$?
+    [[ $code == 2 ]]
+    jq -e '.result == "refused" and (.message | test("incompatible 0.23.62|different home format"))' "$out/preflight"
+    verify_home "$target_version"
+fi
 if [[ "$previous_format" != "$current_format" ]]; then
     outcome=0
     lastdb upgrade --pair "$(brew --prefix lastdb)/bin" --json > "$out/refusal.json" || outcome=$?
