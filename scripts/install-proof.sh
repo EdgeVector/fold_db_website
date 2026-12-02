@@ -18,6 +18,8 @@ if [[ ${CHECK_PUBLIC_SITE:-false} == true ]]; then
 fi
 out="$(mktemp -d "$RUNNER_TEMP/quickstart.XXXXXX")"
 source scripts/quickstart-record.sh
+# Hosted images can suppress routine Homebrew work. Time the normal user invocation.
+unset HOMEBREW_NO_AUTO_UPDATE HOMEBREW_NO_INSTALL_CLEANUP
 started=$SECONDS
 # Execute the copy block as published. Homebrew's stdout is human-readable.
 bash -c "$install" > "$out/install.log"
