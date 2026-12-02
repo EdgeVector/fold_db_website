@@ -1127,6 +1127,10 @@ window.GUIDE_LAYERS = {
         {
           "to": "relay",
           "text": "Cleanup instructions for objects LastDB proves are covered."
+        },
+        {
+          "to": "sharing",
+          "text": "Recovered signed grants that determine this node’s sharing permissions."
         }
       ],
       "guarantees": [
@@ -1137,7 +1141,8 @@ window.GUIDE_LAYERS = {
       "contracts": [
         "recovery-cleanup",
         "encrypted-transport",
-        "keyed-data"
+        "keyed-data",
+        "publisher-sharing"
       ],
       "how": [
         "Select and verify the snapshot and its covered positions.",
@@ -1459,6 +1464,10 @@ window.GUIDE_LAYERS = {
         {
           "layer": "engine",
           "role": "Verify and apply publisher-authorized changes using record ordering rules."
+        },
+        {
+          "layer": "recovery",
+          "role": "Restore signed grants with the database history; no separate sharing spec is needed."
         }
       ],
       "guarantees": [
@@ -1470,7 +1479,8 @@ window.GUIDE_LAYERS = {
       "limits": [
         "A local refusal signs and queues nothing. Passing locally still leaves a proposal pending; the publisher’s record may have changed.",
         "The node and relays require an active Submit or Write grant for proposal submission. The publisher separately checks the role at the proposal’s signed order.",
-        "Member proposals cannot carry attachments. Expiring a grant does not erase data already downloaded."
+        "Member proposals cannot carry attachments. Expiring a grant does not erase data already downloaded.",
+        "A share link hands over a key; it grants no permission. Link creation needs this node’s direct-write authority and an eligible cloud connection. The personal database is never shared."
       ],
       "how": [
         "The publisher signs database-wide grants for Read, Submit, or Write roles.",
@@ -1488,7 +1498,10 @@ window.GUIDE_LAYERS = {
         "grant-renewal",
         "local-approval",
         "app-api",
-        "app-databases"
+        "app-databases",
+        "share-spec",
+        "open-read-link",
+        "restore"
       ]
     },
     {
