@@ -1,5 +1,5 @@
 // Copyable examples for the current app API. Reviewed against LastDB source
-// revision cb0e315d20fd1238a2bcba8442f7d9a1db195405.
+// revision 5d9157e834f82299dab8348da4d17259822f453f.
 // Ask the selected node for its paths. Never send an app request to the owner socket.
 const socketSetup = field => `socket="$(lastdb status --json | jq -er 'select(.running) | ${field}')" &&
 [ -S "$socket" ] &&`;

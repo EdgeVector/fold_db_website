@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { parseFragment } from 'parse5';
 import { PRODUCT, FACTS } from '../src/content/product.js';
-import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART } from '../src/content/operations.js';
+import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART, QUICKSTART_CLAIM } from '../src/content/operations.js';
 import { SCHEMA_DECLARE, WRITE_CREATE, CLI_READ_ONE, READ_ONE, WRITE_REPLACE, LIST_KEYS, APP_SOCKET_READ } from '../src/content/apiExamples.js';
 
 const fence = text => `\n\`\`\`sh\n${text}\n\`\`\`\n`;
@@ -35,7 +35,7 @@ Interactive layers start with Apps, LastDB, and LastDB Cloud. Each layer names i
 
 ## Install
 
-On an Apple Silicon Mac with Homebrew on PATH, run as the logged-in user:
+${QUICKSTART_CLAIM} Timing starts at the install command on a clean Apple Silicon Mac with Homebrew on PATH. Run as the logged-in user.
 ${fence(QUICKSTART.install)}
 The default starts your local database. Choose an optional app by name from the first column:
 ${fence(QUICKSTART.choose)}
@@ -66,7 +66,7 @@ Batch independent reads and mutations. Inspect each result, not only the HTTP st
 
 ## App clients and developer sessions
 
-TypeScript and the blocking Rust crate lastdb_app_client share the app API and grant rules. The Rust crate uses a pinned Git dependency, not crates.io. Read replies carry per-item errors; writes distinguish Applied from Pending. Calls block, so async apps need a blocking worker. Source and examples: https://thelastdb.com/developer#records.
+TypeScript and the blocking Rust crate lastdb_app_client share the app API and grant rules. The Rust crate uses a pinned Git dependency, not crates.io. Read replies carry per-item errors; writes distinguish Applied from Pending. Calls block, so async apps need a blocking worker. Rust read_many and write_many split long lists. Each accepted direct-write batch is atomic; the complete split list is not. A failed split write reports prior accepted batches and unsent mutations. Proposals still accept only one mutation. retry_busy handles explicit busy refusals, never timeouts or conflicts. A timeout leaves the write outcome unknown. schema_absent requires installing or declaring the exact schema; TypeScript and Rust expose code predicates. Source and examples: https://thelastdb.com/developer#records.
 
 A new lastdb dev up session uses a local reference relay. lastdb dev --session cloud-dev up --env dev uses a separate ExeMem DEV account per node. Existing sessions keep their chosen relay; --env prod is refused. The hosted session operation qualifies one node; use the local relay for the org walkthrough. down retains session data; down --delete removes local session data but not hosted accounts or cloud data. Details: https://thelastdb.com/developer#cli.
 

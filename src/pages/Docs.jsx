@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import CopyBlock from '../components/CopyBlock';
 import Start from './Start';
 import { PRODUCT } from '../content/product';
-import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART } from '../content/operations';
+import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART, QUICKSTART_CLAIM } from '../content/operations';
 
 export const DOC_PAGES = OPERATIONS_GUIDES.map((page, i) => ({
   ...page,
@@ -50,12 +50,12 @@ export default function Docs() {
 
 export function DocsInstall() {
   return <>
-    <DocsHeader title="Install LastDB" path="/docs/install" heading="Install LastDB" lede="Start your database and choose the apps that use it." description="Install LastDB with Homebrew on an Apple Silicon Mac and verify any selected registry app from the CLI." />
+    <DocsHeader title="Install LastDB" path="/docs/install" heading="Install LastDB" lede={QUICKSTART_CLAIM} description={`${QUICKSTART_CLAIM} For Apple Silicon Macs with Homebrew installed.`} />
     <section className="fg-section" id="install">
       <div className="fg-rail">01 &middot; First use</div>
       <div className="fg-body">
         <h2>Start your database</h2>
-        <p>Use your login account on an Apple Silicon Mac with <a href="https://brew.sh">Homebrew</a> on your PATH.</p>
+        <p>Use your login account on an Apple Silicon Mac with <a href="https://brew.sh">Homebrew</a> on your PATH. We time the commands from install to readback on a clean Mac. <a href="https://github.com/EdgeVector/fold_db_website/actions/workflows/install-proof.yml">See the latest runs</a>.</p>
         <CopyBlock text={QUICKSTART.install} />
         <p>Success returns <code>"ready": true</code> and the running daemon version in <code>database.build</code>. For scripts, run the Homebrew and setup commands separately. Setup writes one JSON object to stdout and accepts closed stdin.</p>
         <p><Link to="/developer#schema">Write your first sample note and read it from a second Terminal</Link>. This uses your own schema and needs no catalog app.</p>

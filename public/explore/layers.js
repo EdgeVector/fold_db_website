@@ -1381,6 +1381,8 @@ window.GUIDE_LAYERS = {
       "limits": [
         "A pending proposal receipt does not mean that a record changed. Follow its publisher decision separately.",
         "An ack is not a cloud receipt.",
+        "A client may split work into several calls. Earlier accepted batches remain when a later batch fails.",
+        "A timeout leaves a write outcome unknown; read the records before deciding whether to send it again.",
         "On macOS, a power cut can lose recent writes still held in the drive cache."
       ],
       "how": [
