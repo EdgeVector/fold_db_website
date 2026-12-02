@@ -41,7 +41,7 @@ def publish(peer, out, relay, version):
     contact = receive(out, "contact.json")
     if contact["version"] != version:
         raise RuntimeError("Homebrew changed between the two runner installations")
-    peer.db = peer.act(action="create", name="alpha-pair", sharingMode="whole_database")["database"]["id"]
+    peer.db = peer.act(action="create", name="alpha-pair")["database"]["id"]
     schema = shared.definition(shared.SCHEMA, "Hash", ["id", "note"])
     schema.pop("source", None)
     peer.act(action="declare_schema", database=peer.db, schema=schema)
