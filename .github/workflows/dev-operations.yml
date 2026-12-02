@@ -1,0 +1,51 @@
+name: Mac recovery and sharing
+on:
+  workflow_call:
+    inputs:
+      guide_sha:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  qualify:
+    runs-on: macos-15
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: EdgeVector/fold_db_website
+          ref: ${{ inputs.guide_sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/released-mac
+        id: release
+        with:
+          token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare the release's relay audit helper
+        working-directory: engine
+        run: |
+          python -m pip install cryptography
+          cargo build --locked -p reference_relay --bin entry_audit
+      - name: Restore from a phrase and sync between independent homes
+        working-directory: engine
+        env:
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d /tmp/ldev.XXXXXX)"
+          python ../scripts/released-dev-relay.py "$PWD" "$(brew --prefix lastdb)" "$root"
+
+  two-macs:
+    uses: ./.github/workflows/two-mac-dev.yml
+    with:
+      guide_sha: ${{ inputs.guide_sha }}
+    permissions:
+      actions: read
+      contents: read

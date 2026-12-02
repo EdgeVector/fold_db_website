@@ -1,13 +1,16 @@
 name: Two Macs share through DEV
 on:
   workflow_call:
+    inputs:
+      guide_sha:
+        type: string
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
   participant:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.repository == 'EdgeVector/homebrew-lastdb'
     strategy:
       fail-fast: true
       matrix:
@@ -17,6 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          repository: EdgeVector/fold_db_website
+          ref: ${{ inputs.guide_sha || github.sha }}
           persist-credentials: false
       - uses: ./.github/actions/released-mac
         id: release
