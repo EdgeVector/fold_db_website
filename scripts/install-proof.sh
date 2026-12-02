@@ -29,7 +29,7 @@ lastdb status --json | jq -e --arg v "$version" '.running and .daemon_build == $
 write_first_record
 read_first_record
 first_read=$((SECONDS - started))
-echo "LastDB $version with Homebrew present: ready in ${cold}s, first verified write and read in ${first_read}s." |
+echo "LastDB $version with Homebrew present: ready in ${cold}s, first verified write and read in ${first_read}s (target under 60s)." |
     tee -a "$GITHUB_STEP_SUMMARY"
 if (( first_read >= 60 )); then
     echo "::error::The published path took ${first_read}s to return the first record. It must finish in under one minute."
