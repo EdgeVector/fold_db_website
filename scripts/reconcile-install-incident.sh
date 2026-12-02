@@ -9,37 +9,19 @@ set -euo pipefail
 
 run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
-# Workflow dispatch is relevant only for this run when the caller explicitly
-# requested the public-site check. Historical dispatch inputs are not exposed
-# by the runs-list endpoint, so they cannot supersede an auditable scheduled or
-# post-publication check.
+# A dispatched run qualifies only if its required proof step completed; a
+# skipped dispatch is ignored while looking for the newest complete proof.
 events="$SOURCE_EVENTS"
 
-runs="$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW_FILE/runs?branch=main&per_page=100")"
-latest_id="$(jq -er --argjson events "$events" '
-    [.workflow_runs[] | select(.head_branch == "main") |
-      select(.event as $event | ($events | index($event)) != null)] |
-    max_by(.id) | .id // empty
-' <<<"$runs" 2>/dev/null || true)"
-
-# Historical dispatch inputs are not exposed by the runs-list endpoint. A
-# current explicitly qualifying dispatch may supersede only older scheduled
-# proofs; it cannot supersede a newer scheduled or post-publication check.
-if [[ "$QUALIFY_CURRENT_DISPATCH" == true && "$GITHUB_EVENT_NAME" == workflow_dispatch ]] &&
-    (( GITHUB_RUN_ID > ${latest_id:-0} )); then
-    latest_id="$GITHUB_RUN_ID"
-fi
-if [[ -z "$latest_id" || "$latest_id" != "$GITHUB_RUN_ID" ]]; then
-    echo "No incident update: this is not the newest qualifying main run."
-    exit 0
-fi
-
-jobs="$(gh api "repos/$GH_REPO/actions/runs/$latest_id/jobs?per_page=100")"
-decision="$(jq -r --argjson required "$REQUIRED_JOBS" --argjson prefixes "$REQUIRED_JOB_PREFIXES" '
+proof_result() {
+    local jobs="$1" job_result step_result
+    job_result="$(jq -r --argjson required "$REQUIRED_JOBS" --argjson prefixes "$REQUIRED_JOB_PREFIXES" '
     [.jobs[] | select(.name as $name |
       (($required | index($name)) != null) or any($prefixes[]; . as $prefix | $name | startswith($prefix)))] as $proofs |
-    if any($proofs[]; .conclusion == "failure" or .conclusion == "timed_out") then "failure"
-    elif ($proofs | length) > 0 and
+    if ($proofs | length) == 0 then "incomplete"
+    elif any($proofs[]; .status != "completed" or (.conclusion != "success" and .conclusion != "failure" and .conclusion != "timed_out")) then "incomplete"
+    elif any($proofs[]; .conclusion == "failure" or .conclusion == "timed_out") then "failure"
+    elif
       all($required[]; . as $name |
         any($proofs[]; .name == $name and .status == "completed" and .conclusion == "success")) and
       all($prefixes[]; . as $prefix |
@@ -47,17 +29,48 @@ decision="$(jq -r --argjson required "$REQUIRED_JOBS" --argjson prefixes "$REQUI
       all($proofs[]; .status == "completed" and .conclusion == "success")
     then "success" else "incomplete" end
 ' <<<"$jobs")"
-if [[ "$decision" == success ]]; then
     step_result="$(jq -r --argjson required "$REQUIRED_STEPS" '
       [.jobs[] as $job | $job.steps[]? as $step |
         $required[] | select(.job == $job.name and .step == $step.name) |
         $step.conclusion] as $results |
-      if any($results[]; . == "failure" or . == "timed_out") then "failure"
-      elif ($results | length) == ($required | length) and
+      if ($results | length) != ($required | length) then "incomplete"
+      elif any($results[]; . != "success" and . != "failure" and . != "timed_out") then "incomplete"
+      elif any($results[]; . == "failure" or . == "timed_out") then "failure"
+      elif
         all($results[]; . == "success") then "success"
       else "incomplete" end
     ' <<<"$jobs")"
-    [[ "$step_result" == success ]] || decision="$step_result"
+    if [[ "$job_result" == incomplete || "$step_result" == incomplete ]]; then
+        printf 'incomplete'
+    elif [[ "$step_result" == failure || "$job_result" == failure ]]; then
+        printf 'failure'
+    else
+        printf '%s' "$job_result"
+    fi
+}
+
+runs="$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW_FILE/runs?branch=main&per_page=100")"
+candidate_ids="$(jq -r --argjson events "$events" '
+    [.workflow_runs[] | select(.head_branch == "main") |
+      select(.event as $event | ($events | index($event)) != null) |
+      select(.conclusion != "skipped" and .conclusion != "cancelled")] |
+    sort_by(.id) | reverse | .[].id
+' <<<"$runs")"
+latest_id=''
+decision=incomplete
+while IFS= read -r candidate_id; do
+    [[ -n "$candidate_id" ]] || continue
+    jobs="$(gh api "repos/$GH_REPO/actions/runs/$candidate_id/jobs?per_page=100")"
+    candidate_result="$(proof_result "$jobs")"
+    if [[ "$candidate_result" != incomplete ]]; then
+        latest_id="$candidate_id"
+        decision="$candidate_result"
+        break
+    fi
+done <<<"$candidate_ids"
+if [[ -z "$latest_id" || "$latest_id" != "$GITHUB_RUN_ID" ]]; then
+    echo "No incident update: this is not the newest complete main proof run."
+    exit 0
 fi
 if [[ "$decision" == incomplete ]]; then
     echo "No incident update: required proof jobs are skipped, incomplete, or unavailable."

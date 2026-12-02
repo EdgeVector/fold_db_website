@@ -56,7 +56,7 @@ jobs:
       - name: Run the public quickstart, read after restart and verify app installs
         if: matrix.operation == 'install'
         env:
-          CHECK_PUBLIC_SITE: ${{ inputs.check_public_site || github.event_name == 'schedule' || github.event_name == 'deployment_status' || github.event_name == 'workflow_run' }}
+          CHECK_PUBLIC_SITE: 'false'
           WAIT_FOR_PUBLICATION: ${{ github.event_name == 'workflow_run' }}
         run: bash scripts/install-proof.sh
 
@@ -88,5 +88,4 @@ jobs:
           REQUIRED_JOB_PREFIXES: '[]'
           REQUIRED_STEPS: '[{"job":"install-proof (install)","step":"Verify the deployed public quickstart"}]'
           SOURCE_EVENTS: '["schedule", "workflow_run", "deployment_status", "workflow_dispatch"]'
-          QUALIFY_CURRENT_DISPATCH: ${{ inputs.check_public_site }}
         run: bash scripts/reconcile-install-incident.sh

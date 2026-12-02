@@ -13,6 +13,9 @@ cd "$root"
 commands="$(node --input-type=module -e 'import { QUICKSTART } from "./src/content/operations.js"; console.log(JSON.stringify(QUICKSTART))')"
 install="$(jq -er .install <<< "$commands")"
 app_command="$(jq -er .app <<< "$commands")"
+if [[ ${CHECK_PUBLIC_SITE:-false} == true ]]; then
+    python3 scripts/verify-live-quickstart.py "$commands"
+fi
 out="$(mktemp -d "$RUNNER_TEMP/quickstart.XXXXXX")"
 source scripts/quickstart-record.sh
 # Hosted images can suppress routine Homebrew work. Time the normal user invocation.
