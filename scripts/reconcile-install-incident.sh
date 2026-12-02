@@ -19,8 +19,9 @@ proof_result() {
     [.jobs[] | select(.name as $name |
       (($required | index($name)) != null) or any($prefixes[]; . as $prefix | $name | startswith($prefix)))] as $proofs |
     if ($proofs | length) == 0 then "incomplete"
+    elif any($proofs[]; .status != "completed") then "incomplete"
     elif any($proofs[]; .conclusion == "failure" or .conclusion == "timed_out") then "failure"
-    elif any($proofs[]; .status != "completed" or .conclusion != "success") then "incomplete"
+    elif any($proofs[]; .conclusion != "success") then "incomplete"
     elif
       all($required[]; . as $name |
         any($proofs[]; .name == $name and .status == "completed" and .conclusion == "success")) and
@@ -49,33 +50,18 @@ proof_result() {
     fi
 }
 
-required_step_was_skipped() {
-    jq -e --argjson required "$REQUIRED_STEPS" '
-      [.jobs[] as $job | $job.steps[]? as $step |
-        $required[] | select(.job == $job.name and .step == $step.name) |
-        $step.conclusion] | any(.[]; . == "skipped")
-    ' <<<"$1" >/dev/null
-}
-
 runs="$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW_FILE/runs?branch=main&per_page=100")"
 candidate_ids="$(jq -r --argjson events "$events" '
     [.workflow_runs[] | select(.head_branch == "main") |
       select(.event as $event | ($events | index($event)) != null) |
       select(.conclusion != "skipped" and .conclusion != "cancelled")] |
-    sort_by(.id) | reverse | .[] | [.id, .status, .event] | @tsv
+    sort_by(.id) | reverse | .[].id
 ' <<<"$runs")"
 latest_id=''
 decision=incomplete
-while IFS=$'\t' read -r candidate_id candidate_status candidate_event; do
+while IFS= read -r candidate_id; do
     [[ -n "$candidate_id" ]] || continue
     jobs="$(gh api "repos/$GH_REPO/actions/runs/$candidate_id/jobs?per_page=100")"
-    if (( candidate_id > GITHUB_RUN_ID )) && [[ "$candidate_status" != completed ]]; then
-        if [[ "$candidate_event" == workflow_dispatch ]] && required_step_was_skipped "$jobs"; then
-            continue
-        fi
-        echo "No incident update: a newer proof run is still in progress."
-        exit 0
-    fi
     candidate_result="$(proof_result "$jobs")"
     if [[ "$candidate_result" != incomplete ]]; then
         latest_id="$candidate_id"
