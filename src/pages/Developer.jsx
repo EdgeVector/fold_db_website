@@ -42,7 +42,7 @@ export default function Developer() {
     </GuideSection>
 
     <GuideSection id="health" number="02" title="Check the node">
-      <h2>Use the owner socket for setup.</h2><p className="fg-lede">The owner socket serves health and setup routes. The app socket serves the record API for an installed app with a registered grant. Current source places both sockets at the home root; these examples also accept the older released layout under data/.</p>
+      <h2>Use the owner socket for setup.</h2><p className="fg-lede">The owner socket serves health and setup routes. The app socket serves the record API for an installed app with a registered grant. These examples use <code>jq</code> to read the selected node’s paths from <code>lastdb status --json</code>. Use <code>socket</code> for owner commands and <code>app_socket</code> for installed apps. Earlier releases report only the owner path and keep <code>apps.sock</code> beside it.</p>
       <Code head="Health">{HEALTH}</Code>
       <p className="fg-note">A successful health response reports <code>status: ok</code>. See the <Link to="/docs">Docs</Link> for install and node status details.</p>
     </GuideSection>

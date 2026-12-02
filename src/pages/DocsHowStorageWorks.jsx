@@ -38,7 +38,7 @@ const INSTALL_FIGURE = `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000
   <rect x="40" y="300" width="632" height="52" fill="none" stroke="var(--diagram-ink)" stroke-width="1"/>
   <text x="56" y="324" fill="var(--diagram-ink)" font-size="11" letter-spacing="1">log-sync/&lt;database id&gt;/ · PER-DEVICE SYNC BOOKKEEPING</text>
   <text x="56" y="346" fill="var(--diagram-dim)" font-size="10">birth · snapshot-* · reclaim-* · incoming/ · restore-pending</text>
-  <text x="56" y="382" fill="var(--diagram-dim)" font-size="10">Node files at home root: app-grants.json · folddb.sock · apps.sock</text>
+  <text x="56" y="382" fill="var(--diagram-dim)" font-size="10">Home root · app-grants.json · owner socket · apps.sock</text>
 </svg>`;
 
 const RECORDS_FIGURE = `<svg viewBox="0 0 660 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:660px;display:block;margin:0 auto;font-family:var(--mono)">
@@ -123,10 +123,11 @@ export default function DocsHowStorageWorks() {
               Every database, including the default personal database and received shares, lives under{' '}
               <code>databases/&lt;id&gt;/data/</code>. The version-2 registry at <code>databases/registry.json</code>{' '}
               lists them and names the default database ID. The daemon sockets and <code>app-grants.json</code>{' '}
-              live at the installation root.
+              live at the home root. Use <code>lastdb status --json</code> to discover the owner socket.
+              This works with <code>lastdb.sock</code> and earlier names.
             </p>
           </div>
-          <p>The recovery phrase supplies the node seed. LastDB derives one read key per owned database, including the default, from that seed and the database ID. A received database uses the read key in its accepted link. That database key seals its local stores and signed payloads. Home format 16 refuses older layouts. A matching older program is needed to read an older home; startup does not convert its paths or keys.</p>
+          <p>The recovery phrase supplies the node seed. LastDB derives one read key per owned database, including the default, from that seed and the database ID. A received database uses the read key in its accepted link. That database key seals its local stores and signed payloads. The format-16 build reviewed here refuses older layouts. A matching program is needed to read an older home. On builds that use <code>lastdb-home-format</code>, the number inside that file identifies the home format. Renaming a marker does not convert the paths or keys. See the <a href="https://github.com/EdgeVector/lastdb/blob/main/docs/home-format.md">home specification</a> for current compatibility rules.</p>
           <p>A separate operator script can copy the default database through two running nodes into a fresh home. It is not a whole-home migration: other databases, credentials, app grants, retention settings, and original write times are not copied, and inline files are refused by default. See <a href="/explore/#part/alternate-format">home-copy limits and source</a>.</p>
           <p className="fg-lede fg-lede-follow">
             Each database has two stores: a <strong>records store</strong> (<code>disk-run/</code>,
