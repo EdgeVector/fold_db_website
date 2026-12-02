@@ -60,6 +60,29 @@ export default function Developer() {
       <Code head="Read from the LastDB CLI">{CLI_READ_ONE}</Code>
       <p>Look for <code>First note</code> and <code>Hello</code> in the returned fields. The CLI reads the record you created above. You can close the first Terminal.</p>
       <details><summary>Use the registered app socket</summary><Code head="Installed app · registered notes grant required">{APP_SOCKET_READ}</Code><p>The app must be installed and hold a grant for this schema. Declaring a schema through the owner socket does not register that grant; setting the header alone does not authorize access.</p></details>
+      <details><summary>Use the Rust app client</summary>
+        <p><code>lastdb_app_client</code> uses the same app API and grants as the TypeScript SDK. The reviewed crate is a Git dependency, not a crates.io release. Pin the reviewed source in your <code>Cargo.toml</code>:</p>
+        <Code head="Cargo.toml dependency">{`[dependencies.lastdb_app_client]
+git = "https://github.com/EdgeVector/lastdb"
+rev = "${PRODUCT.revision}"`}</Code>
+        <p>This example reads the note created above. Run it in the owner tutorial context, or launch it with the registered notes app grant:</p>
+        <Code head="Rust · read and handle the item result">{`use lastdb_app_client::{Client, Key, Read, Result};
+
+fn main() -> Result<()> {
+    let client = Client::connect("notes")?;
+    let answers = client.read(&[
+        Read::key("notes/Note", Key::hash("n1")),
+    ])?;
+    for answer in answers {
+        for note in answer.into_records()?.records {
+            println!("{}", note.record);
+        }
+    }
+    Ok(())
+}`}</Code>
+        <p>Calls block; use a blocking worker in an async app. <code>Client::connect</code> discovers the socket without checking compatibility. The owner-only <code>require_api_version</code> method checks the version explicitly; registered app launches use their declared interface checks.</p>
+        <p>A write returns <code>Applied</code> or <code>Pending</code>. Database actions use JSON bodies. See the <a href={`${PRODUCT.source}lastdb_app_client/src/client.rs`}>Rust client</a> and <a href={`${PRODUCT.source}lastdb_app_client/src/wire.rs`}>request and reply types</a>.</p>
+      </details>
       <p className="fg-note">LastDB computes alternate keys from marked fields in the record. Writes must omit <code>alternates</code>; app-supplied named addresses are no longer accepted.</p>
     </GuideSection>
 
@@ -78,11 +101,20 @@ lastdb dev status --json
 lastdb dev exec owner -- lastdb status`}</Code><p>Sessions keep their own database homes and app directories. <code>status --json</code> reports each node’s database, readiness, build, and owner/app socket paths. <code>down</code> stops the processes and retains their data. <code>down --delete</code> also removes that session’s private directory. Python 3 is required. These commands describe the reviewed source; check <code>lastdb dev --help</code> on your installed release.</p><p>For an app checkout with <code>lastdb-app.json</code>, place its schemas and register its declared access, then run your app command with its grant:</p><Code head="Replace the path, app ID, and command for your checkout">{`lastdb dev install owner /path/to/notes-app
 lastdb dev exec --as-app notes-app owner -- node /path/to/notes-app/main.js
 lastdb dev down`}</Code><p>Install does not build, publish, or activate an app release. <code>--as-app</code> selects the app socket and registered ID; ordinary <code>dev exec</code> runs in the owner context. Separate data directories are not a security sandbox.</p><p><a href={`${PRODUCT.source}scripts/dev/session.py`}>Session implementation</a></p></details>
+      <details><summary>Use the hosted DEV relay</summary>
+        <p>A new session can use LastDB Cloud’s ExeMem DEV relay. This creates a separate DEV account for each node instead of starting a local relay:</p>
+        <Code head="New named session · hosted DEV">{`lastdb dev --session cloud-dev up --env dev --json
+lastdb dev --session cloud-dev status --json
+lastdb dev --session cloud-dev down`}</Code>
+        <p>The session keeps its chosen relay. Use a new name to change relays; <code>--env prod</code> is refused. Status reports the account and relay URL. Those fields identify the connection; they do not prove recovery.</p>
+        <p>The hosted DEV operation currently qualifies one node. Use the local relay for the org walkthrough. <code>down --delete</code> removes only the local session; it does not delete hosted DEV accounts or cloud data. See the <a href={`${PRODUCT.source}scripts/dev/session.py`}>connection and cleanup implementation</a>.</p>
+      </details>
     </GuideSection>
 
     <GuideSection id="errors" number="08" title="Handle errors">
       <h2>Use the status and error code.</h2><p className="fg-lede">HTTP errors include an error code and message. A stale write condition returns <code>409 conflict</code>; an unkeyed read is refused because a scan does not exist.</p><div className="fg-two"><p>For a conflict, read the record again and decide whether to retry with its new revision.</p><p>On the app socket, check that the app is installed and its grant names the schema for the requested read or write.</p></div>
-      <p>Read batches can return HTTP 200 with an error on one item. When an alternate key is still being filled after a wait of up to ten seconds, that item has code <code>key_filling</code>. A whole-request refusal uses HTTP 400 and <code>Retry-After: 1</code>. The SDK’s <code>isKeyFilling</code> helper recognizes both forms; your app decides when to retry. Primary-key reads and other keys do not wait.</p>
+      <p>Read batches can return HTTP 200 with an error on one item. When an alternate key is still being filled after a wait of up to ten seconds, that item has code <code>key_filling</code>. A whole-request refusal uses HTTP 400 and <code>Retry-After: 1</code>. The TypeScript SDK’s <code>isKeyFilling</code> helper recognizes both forms; your app decides when to retry. Primary-key reads and other keys do not wait.</p>
+      <p>Rust’s optional <code>retry_key_filling</code> helper retries only that error, for a bounded number of attempts. Convert read items with <code>into_records</code> or <code>into_keys</code> inside its closure so item errors reach the helper. Other errors return immediately. See the <a href={`${PRODUCT.source}lastdb_app_client/src/retry.rs`}>retry contract</a>.</p>
     </GuideSection>
 
     <GuideSection id="share" number="09" title="Share a database">

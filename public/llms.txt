@@ -2,7 +2,7 @@
 
 Massively multi-user apps with no central database. LastDB Cloud relays end-to-end encrypted changes between invited participants. Each device checks signatures and hash links before applying shared history. Alpha. macOS on Apple Silicon.
 Website: https://thelastdb.com/
-Reviewed merged source: f39f78029c410c0a35ae6c1f5556b43b067d87af (2 December 2026). Installed releases may differ.
+Reviewed merged source: cb0e315d20fd1238a2bcba8442f7d9a1db195405 (2 December 2026). Installed releases may differ.
 
 ## Choose a path
 
@@ -131,6 +131,12 @@ curl --fail-with-body --unix-socket "$socket" \
 ```
 
 Batch independent reads and mutations. Inspect each result, not only the HTTP status. See the request and error contracts in https://thelastdb.com/developer.
+
+## App clients and developer sessions
+
+TypeScript and the blocking Rust crate lastdb_app_client share the app API and grant rules. The Rust crate uses a pinned Git dependency, not crates.io. Read replies carry per-item errors; writes distinguish Applied from Pending. Calls block, so async apps need a blocking worker. Source and examples: https://thelastdb.com/developer#records.
+
+A new lastdb dev up session uses a local reference relay. lastdb dev --session cloud-dev up --env dev uses a separate ExeMem DEV account per node. Existing sessions keep their chosen relay; --env prod is refused. The hosted session operation qualifies one node; use the local relay for the org walkthrough. down retains session data; down --delete removes local session data but not hosted accounts or cloud data. Details: https://thelastdb.com/developer#cli.
 
 ## Installed app boundary
 
