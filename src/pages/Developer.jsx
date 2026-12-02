@@ -50,7 +50,7 @@ export default function Developer() {
     <GuideSection id="schema" number="03" title="Declare a schema">
       <h2>Declare before you write.</h2><p className="fg-lede">This owner-socket example declares a hash-key schema. The body uses the current <code>/api/apps/declare-schema</code> shape.</p>
       <Code head="POST /api/apps/declare-schema">{SCHEMA_DECLARE}</Code>
-      <p className="fg-note">Use the app id as the namespace. The response includes the canonical schema name and whether LastDB registered or reused its definition. This route is owner-only; installed apps cannot declare through the app socket.</p>
+      <p className="fg-note">Use the app id as the namespace. The response includes the canonical schema name and whether LastDB registered or reused its definition. This route is owner-only. An app with the databases extension can declare through its declare_schema action, subject to the selected database’s permissions.</p>
     </GuideSection>
 
     <GuideSection id="records" number="04" title="Read and write">
@@ -73,13 +73,16 @@ export default function Developer() {
 
     <GuideSection id="cli" number="07" title="Command line">
       <h2>Use the CLI for direct reads.</h2><Code head="Examples">{`lastdb status\nlastdb get notes/Note --key-hash n1\nlastdb get-keys notes/Note --limit 100`}</Code><p className="fg-note"><code>lastdb get</code> reads one record. <code>lastdb get-keys</code> lists schema keys. Use the HTTP app API from application code.</p>
-    <details><summary>Use an isolated developer session</summary><p><code>lastdb dev up</code> starts a separate node and local relay for the current project. Use <code>lastdb dev --session NAME up --preset org</code> for a People owner-and-members session.</p><Code head="Developer session">{`lastdb dev up
-lastdb dev exec owner -- lastdb status
-lastdb dev down`}</Code><p>Sessions keep their own database homes and app directories. <code>down</code> stops the processes and retains their data. Python 3 is required. These commands describe the reviewed source; check <code>lastdb dev --help</code> on your installed release.</p><p><a href={`${PRODUCT.source}scripts/dev/session.py`}>Session implementation</a></p></details>
+    <details><summary>Use an isolated developer session</summary><p><code>lastdb dev up</code> starts a separate node and local relay for the current project. Use <code>lastdb dev --session NAME up --preset org</code> for a People owner-and-members session.</p><Code head="Developer session">{`lastdb dev up --json
+lastdb dev status --json
+lastdb dev exec owner -- lastdb status`}</Code><p>Sessions keep their own database homes and app directories. <code>status --json</code> reports each node’s database, readiness, build, and owner/app socket paths. <code>down</code> stops the processes and retains their data. <code>down --delete</code> also removes that session’s private directory. Python 3 is required. These commands describe the reviewed source; check <code>lastdb dev --help</code> on your installed release.</p><p>For an app checkout with <code>lastdb-app.json</code>, place its schemas and register its declared access, then run your app command with its grant:</p><Code head="Replace the path, app ID, and command for your checkout">{`lastdb dev install owner /path/to/notes-app
+lastdb dev exec --as-app notes-app owner -- node /path/to/notes-app/main.js
+lastdb dev down`}</Code><p>Install does not build, publish, or activate an app release. <code>--as-app</code> selects the app socket and registered ID; ordinary <code>dev exec</code> runs in the owner context. Separate data directories are not a security sandbox.</p><p><a href={`${PRODUCT.source}scripts/dev/session.py`}>Session implementation</a></p></details>
     </GuideSection>
 
     <GuideSection id="errors" number="08" title="Handle errors">
       <h2>Use the status and error code.</h2><p className="fg-lede">HTTP errors include an error code and message. A stale write condition returns <code>409 conflict</code>; an unkeyed read is refused because a scan does not exist.</p><div className="fg-two"><p>For a conflict, read the record again and decide whether to retry with its new revision.</p><p>On the app socket, check that the app is installed and its grant names the schema for the requested read or write.</p></div>
+      <p>Read batches can return HTTP 200 with an error on one item. When an alternate key is still being filled after a wait of up to ten seconds, that item has code <code>key_filling</code>. A whole-request refusal uses HTTP 400 and <code>Retry-After: 1</code>. The SDK’s <code>isKeyFilling</code> helper recognizes both forms; your app decides when to retry. Primary-key reads and other keys do not wait.</p>
     </GuideSection>
 
     <GuideSection id="share" number="09" title="Share a database">
