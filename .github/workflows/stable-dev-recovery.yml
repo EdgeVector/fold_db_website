@@ -22,27 +22,28 @@ jobs:
       guide_sha: ${{ github.sha }}
 
   incident:
-    if: always() && github.ref == 'refs/heads/main'
+    if: always() && github.repository == 'EdgeVector/fold_db_website' && github.ref == 'refs/heads/main'
     needs: operations
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       issues: write
       contents: read
     steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: EdgeVector/fold_db_website
+          ref: main
+          persist-credentials: false
       - name: Track a failed DEV release operation until recovery
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-          RESULT: ${{ needs.operations.result }}
-        run: |
-          set -euo pipefail
-          title='Released Mac recovery or sharing on DEV is failing'
-          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          number="$(gh issue list --state open --search "\"$title\" in:title" --json number,title | jq -r --arg t "$title" '[.[]|select(.title==$t)][0].number // empty')"
-          if [[ "$RESULT" == success ]]; then
-            if [[ -n "$number" ]]; then gh issue close "$number" --comment "DEV qualification passed in $run"; fi
-          elif [[ -n "$number" ]]; then
-            gh issue comment "$number" --body "DEV qualification $RESULT in $run"
-          else
-            gh issue create --title "$title" --body "DEV qualification $RESULT in $run"
-          fi
+          INCIDENT_TITLE: Released Mac recovery or sharing on DEV is failing
+          WORKFLOW_FILE: stable-dev-recovery.yml
+          REQUIRED_JOBS: '[]'
+          REQUIRED_JOB_PREFIXES: '["operations / "]'
+          REQUIRED_STEPS: '[]'
+          SOURCE_EVENTS: '["schedule", "workflow_dispatch"]'
+          QUALIFY_CURRENT_DISPATCH: true
+        run: bash scripts/reconcile-install-incident.sh
