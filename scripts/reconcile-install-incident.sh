@@ -19,6 +19,7 @@ proof_result() {
     [.jobs[] | select(.name as $name |
       (($required | index($name)) != null) or any($prefixes[]; . as $prefix | $name | startswith($prefix)))] as $proofs |
     if ($proofs | length) == 0 then "incomplete"
+    elif any($proofs[]; .status != "completed" and .conclusion != "failure" and .conclusion != "timed_out") then "incomplete"
     elif any($proofs[]; .conclusion == "failure" or .conclusion == "timed_out") then "failure"
     elif any($proofs[]; .status != "completed" or .conclusion != "success") then "incomplete"
     elif
@@ -69,18 +70,17 @@ decision=incomplete
 while IFS=$'\t' read -r candidate_id candidate_status candidate_event; do
     [[ -n "$candidate_id" ]] || continue
     jobs="$(gh api "repos/$GH_REPO/actions/runs/$candidate_id/jobs?per_page=100")"
-    if (( candidate_id > GITHUB_RUN_ID )) && [[ "$candidate_status" != completed ]]; then
-        if [[ "$candidate_event" == workflow_dispatch ]] && required_step_was_skipped "$jobs"; then
-            continue
-        fi
-        echo "No incident update: a newer proof run is still in progress."
-        exit 0
-    fi
     candidate_result="$(proof_result "$jobs")"
     if [[ "$candidate_result" != incomplete ]]; then
         latest_id="$candidate_id"
         decision="$candidate_result"
         break
+    fi
+    if (( candidate_id > GITHUB_RUN_ID )) && [[ "$candidate_status" != completed ]]; then
+        if [[ "$candidate_event" == workflow_dispatch ]] && ! required_step_was_skipped "$jobs"; then
+            echo "No incident update: a newer manual run has not reached its opt-out step."
+            exit 0
+        fi
     fi
 done <<<"$candidate_ids"
 if [[ -z "$latest_id" || "$latest_id" != "$GITHUB_RUN_ID" ]]; then
