@@ -127,6 +127,7 @@ export default function DocsHowStorageWorks() {
             </p>
           </div>
           <p>The recovery phrase supplies the node seed. LastDB derives one read key per owned database, including the default, from that seed and the database ID. A received database uses the read key in its accepted link. That database key seals its local stores and signed payloads. Home format 16 refuses older layouts. A matching older program is needed to read an older home; startup does not convert its paths or keys.</p>
+          <p>A separate operator script can copy the default database through two running nodes into a fresh home. It is not a whole-home migration: other databases, credentials, app grants, retention settings, and original write times are not copied, and inline files are refused by default. See <a href="/explore/#part/alternate-format">home-copy limits and source</a>.</p>
           <p className="fg-lede fg-lede-follow">
             Each database has two stores: a <strong>records store</strong> (<code>disk-run/</code>,
             opened logged) and a <strong>file blob store</strong> (<code>disk-cas/</code>, unlogged,

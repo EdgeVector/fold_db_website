@@ -69,7 +69,7 @@ Batch independent reads and mutations. Inspect each result, not only the HTTP st
 Installed apps use apps.sock and their registered X-LastDB-App identity. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
 ${fence(APP_SOCKET_READ)}
 Sharing prerequisites, signed role grants, expiry, proposal status, and limits: https://thelastdb.com/docs/sharing.
-Manifest, publisher signing, clean source checkout, compatibility and consent: https://thelastdb.com/docs/publishing.
+Manifest dependencies, publisher signing, clean source checkout, compatibility and consent: https://thelastdb.com/docs/publishing.
 
 ## Apps and credentials
 

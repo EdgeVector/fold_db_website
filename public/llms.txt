@@ -2,7 +2,7 @@
 
 Massively multi-user apps with no central database. LastDB Cloud relays end-to-end encrypted changes between invited participants. Each device checks signatures and hash links before applying shared history. Alpha. macOS on Apple Silicon.
 Website: https://thelastdb.com/
-Reviewed merged source: 1cd12aff8306e14cfa359f448e060a6284022950 (1 December 2026). Installed releases may differ.
+Reviewed merged source: da890131a2cd27236174c8a0a03da9c37c11ee70 (2 December 2026). Installed releases may differ.
 
 ## Choose a path
 
@@ -147,7 +147,7 @@ curl --fail-with-body --unix-socket "$socket" \
 ```
 
 Sharing prerequisites, signed role grants, expiry, proposal status, and limits: https://thelastdb.com/docs/sharing.
-Manifest, publisher signing, clean source checkout, compatibility and consent: https://thelastdb.com/docs/publishing.
+Manifest dependencies, publisher signing, clean source checkout, compatibility and consent: https://thelastdb.com/docs/publishing.
 
 ## Apps and credentials
 

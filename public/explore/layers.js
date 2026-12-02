@@ -132,7 +132,7 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "Activation checks publisher signatures, API compatibility, and declared schemas.",
-        "Publication takes schema IDs from the manifest. Installation checks the signed definitions and whether the node can accept them.",
+        "Publication signs explicit dependencies and schema IDs from the manifest. Installation checks the signed definitions and whether the node can accept them.",
         "An installed app keeps its publisher key until the owner accepts the exact replacement key. Automatic updates cannot accept it.",
         "Rollback restores app files and links; it does not reverse database writes or other install effects."
       ],
@@ -140,7 +140,7 @@ window.GUIDE_LAYERS = {
         "app-access"
       ],
       "how": [
-        "Publish the manifest’s schema IDs with its source commit, then verify the signed release and publisher.",
+        "Publish the manifest’s dependencies and schema IDs with its source commit, then verify the signed release and publisher.",
         "Activate the version and register its declared schema access.",
         "Use a retained version for rollback if checks fail."
       ]
@@ -1540,7 +1540,7 @@ window.GUIDE_LAYERS = {
     {
       "id": "app-access",
       "title": "App access and release",
-      "summary": "A signed app release declares compatible APIs and schema access; LastDB checks the grant at activation and request time.",
+      "summary": "A signed app release declares dependencies, compatible APIs, and schema access; LastDB checks the grant at activation and request time.",
       "participants": [
         {
           "layer": "apps",
@@ -1548,7 +1548,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "layer": "app-lifecycle",
-          "role": "Compute schema IDs from the manifest when publishing; check the signed definitions and publisher before activation."
+          "role": "Sign explicit dependencies and schema IDs from the manifest; check the signed definitions and publisher before activation."
         },
         {
           "layer": "interface",
@@ -1566,7 +1566,7 @@ window.GUIDE_LAYERS = {
         "Rollback does not undo database mutations or arbitrary install effects."
       ],
       "how": [
-        "Sign the manifest’s schema IDs and pinned source commit, then verify them during installation.",
+        "Sign the manifest’s dependencies, schema IDs, and pinned source commit, then verify them during installation.",
         "Check API compatibility and schema definitions.",
         "Register declared access when activating the app."
       ],
