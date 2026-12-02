@@ -67,15 +67,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RESULT: ${{ needs.install-proof.result }}
-        run: |
-          set -euo pipefail
-          title='Public Homebrew quickstart is failing'
-          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          issue="$(gh issue list --state open --search "\"$title\" in:title" --json number,title | jq -r --arg t "$title" 'map(select(.title == $t))[0].number // empty')"
-          if [[ "$RESULT" == success ]]; then
-            if [[ -n "$issue" ]]; then gh issue close "$issue" --comment "Verified on a clean Mac: $run"; fi
-          elif [[ -n "$issue" ]]; then
-            gh issue comment "$issue" --body "Public install check $RESULT: $run"
-          else
-            gh issue create --title "$title" --body "Public install check $RESULT: $run"
-          fi
+        run: bash scripts/reconcile-install-incident.sh
