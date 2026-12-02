@@ -42,6 +42,41 @@ jobs:
           root="$(mktemp -d /tmp/ldev.XXXXXX)"
           python ../scripts/released-dev-relay.py "$PWD" "$(brew --prefix lastdb)" "$root"
 
+  local:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: EdgeVector/fold_db_website
+          ref: ${{ inputs.guide_sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/released-mac
+        with:
+          token: ${{ github.token }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.10'
+      - name: Interrupt setup and writes on a fresh Mac
+        run: |
+          set -euo pipefail
+          python3 scripts/interrupted-mac.py setup
+          source scripts/quickstart-record.sh
+          out="$(mktemp -d "$RUNNER_TEMP/notes.XXXXXX")"
+          write_first_record
+          python3 scripts/interrupted-mac.py crash
+          read_first_record
+      - name: Run the public shared notes example with the released SDK
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d /private/tmp/notes.XXXXXX)"
+          cp public/examples/shared-notes.mjs "$dir/"
+          cd "$dir"
+          npm init -y
+          npm install https://github.com/EdgeVector/lastdb/releases/download/sdk-v0.25.0/lastdb-app-sdk-0.25.0.tgz
+          node shared-notes.mjs
+
   two-macs:
     uses: ./.github/workflows/two-mac-dev.yml
     with:

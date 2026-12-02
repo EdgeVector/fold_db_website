@@ -51,6 +51,11 @@ if [[ "$previous_format" != "$current_format" ]]; then
     previous_cli="$(download_pair "$previous")"
     target_pair="$(dirname "$previous_cli")"
 fi
+scenario="${SCENARIO:-upgrade}"
+if [[ "$scenario" == interim ]]; then
+    start_version=0.23.62
+    target_pair="$(brew --prefix lastdb)/bin"
+fi
 old="$(download_pair "$start_version")"
 unset GH_TOKEN
 [[ -x "$old" && -x "$(dirname "$old")/lastdbd" ]]
@@ -60,12 +65,38 @@ wait_for_release "$start_version"
 "$old" app install lastsecrets --accept-install --json > "$out/app.json"
 revision="$(lastdb app status lastsecrets --check --json | jq -er '.[0] | select(.state == "current") | .installed_release')"
 write_first_record
+python3 scripts/interrupted-mac.py seed
 verify_home() {
     wait_for_release "$1"
     read_first_record
+    python3 scripts/interrupted-mac.py verify
     lastdb app status lastsecrets --check --json | jq -e --arg r "$revision" '.[0] | .state == "current" and .installed_release == $r'
 }
-lastdb upgrade --pair "$target_pair" --json
+if [[ "$scenario" == interim ]]; then
+    # The current daemon must refuse the old layout before opening the store.
+    if "$target_pair/lastdbd" --data-dir "$HOME/.lastdb" > "$out/refusal" 2>&1; then exit 1; fi
+    grep -F 'unsupported home layout' "$out/refusal"
+    if [[ "$version" != 0.23.66 ]]; then
+        code=0
+        "$target_pair/lastdb" upgrade --pair "$target_pair" --json > "$out/preflight" || code=$?
+        [[ $code == 2 ]]
+        jq -e '.result == "refused" and (.message | test("incompatible 0.23.62|different home format"))' "$out/preflight"
+    fi
+    verify_home "$start_version"
+    echo "$version refused the interim layout. The old service, records and file remained readable." >> "$GITHUB_STEP_SUMMARY"
+    exit 0
+fi
+if [[ "$scenario" == interrupted ]]; then
+    lastdb upgrade --pair "$target_pair" --json &
+    updater=$!
+    wait_for_release "$target_version"
+    kill -9 "$updater"
+    code=0
+    wait "$updater" || code=$?
+    [[ $code == 137 ]]
+else
+    lastdb upgrade --pair "$target_pair" --json
+fi
 verify_home "$target_version"
 if [[ "$previous_format" != "$current_format" ]]; then
     outcome=0

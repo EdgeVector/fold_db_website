@@ -13,7 +13,7 @@ from_engine = Path("engine/scripts/operations").resolve()
 sys.path.insert(0, str(from_engine))
 import shared_database_proof as shared
 from personal_proof_gate import Gate
-from shared_proof_relay import prove_cleaned
+from shared_proof_relay import node_hex, prove_cleaned, relay_post, signer
 from shared_proof_restore import cli
 import v1_records as v1
 
@@ -47,8 +47,9 @@ def publish(peer, out, relay, version):
     peer.act(action="declare_schema", database=peer.db, schema=schema)
     enrollment = cli(peer, "cloud", "connect", "--dev", "--json")
     shared.require(enrollment.get("credentials_saved") is True, "Publisher DEV enrollment failed")
+    expires = int(time.time() * 1000) + 240_000
     peer.act(action="grant", database=peer.db, grantee=contact["key"], role="read",
-             until_ms=int(time.time() * 1000) + 3_600_000)
+             until_ms=expires)
     link = peer.act(action="share_link", database=peer.db)["link"]
     first, second = secrets.token_hex(32), secrets.token_hex(32)
     key = {"hash": "sample"}
@@ -58,7 +59,8 @@ def publish(peer, out, relay, version):
         shared.require(status == 200 and result.get("written") == 1, "The publisher did not commit the sample")
 
     write(v1.create_item(shared.SCHEMA, key, {"id": "sample", "note": first}, database=peer.db))
-    envelope = json.dumps({"link": link, "db": peer.db, "initial": digest(first), "final": digest(second)}).encode()
+    envelope = json.dumps({"link": link, "db": peer.db, "publisher": node_hex(peer),
+                           "device": signer(peer, peer.db).device_id(), "expires": expires, "initial": digest(first), "final": digest(second)}).encode()
     sealed = age(["-r", contact["address"]], envelope)
     (out / "invite.age.tmp").write_bytes(sealed)
     (out / "invite.age.tmp").replace(out / "invite.age")
@@ -71,7 +73,7 @@ def publish(peer, out, relay, version):
     send(out, "committed.json", {"committed": True})
 
 
-def read(peer, out, gate, version):
+def read(peer, out, gate, version, relay):
     private_key = out / "transport-key"
     subprocess.run(["age-keygen", "-o", str(private_key)], check=True, stderr=subprocess.DEVNULL)
     address = subprocess.check_output(["age-keygen", "-y", str(private_key)], text=True).strip()
@@ -92,12 +94,24 @@ def read(peer, out, gate, version):
         return digest(row["record"]["note"]) if row else None
 
     shared.wait("first record on the recipient Mac", lambda: current() == invite["initial"])
+    def fetch():
+        status, _ = relay_post(relay, signer(peer, peer.db), peer.db, node_hex(peer), "/relay/v1/log/read",
+                               {"database_id": peer.db, "writer_key": invite["publisher"],
+                                "device_id": invite["device"], "from_seq": 1, "limit": 1})
+        return status
+
+    before = fetch()
+    shared.require(before == 200, f"Granted log read returned HTTP {before}")
     gate.open = False
     send(out, "offline.json", {"offline": True})
     shared.require(receive(out, "committed.json") == {"committed": True}, "Publisher has not committed")
     shared.require(current() == invite["initial"], "Disconnected recipient saw an unexpected value")
     gate.open = True
     shared.wait("publisher's edit after reconnect", lambda: current() == invite["final"])
+    time.sleep(max(0, invite["expires"] / 1000 - time.time() + 3))
+    after = fetch()
+    shared.require(after == 403, f"Expired log read returned HTTP {after}")
+    print("DEV refused a fresh request for the same log after the grant expired.")
     print("A second Mac read the original value, kept it offline, and received the publisher's edit after reconnect.")
 
 
@@ -116,7 +130,7 @@ def main():
     try:
         peer.start()
         if gate:
-            read(peer, out, gate, version)
+            read(peer, out, gate, version, SimpleNamespace(url=relay, deployed=True))
         else:
             publish(peer, out, SimpleNamespace(url=relay, deployed=True), version)
     finally:

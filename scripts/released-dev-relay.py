@@ -38,12 +38,15 @@ def main():
             if databases:
                 return super().restore(phrase, databases)
             # Run exactly the published command without the original Mac's environment or credentials.
-            with tempfile.TemporaryDirectory(dir=out) as home:
+            with tempfile.TemporaryDirectory(dir=out.resolve()) as home:
                 env = {"HOME": home, "PATH": f"{prefix}/bin:/usr/bin:/bin"}
                 result = subprocess.run(["/bin/bash", "-c", command], env=env, cwd=home,
                                         input=f"{dev}\n{phrase}\n", capture_output=True, text=True)
                 if result.returncode:
-                    raise RuntimeError(f"Fresh-Mac restore failed ({result.returncode})")
+                    detail = result.stderr
+                    for word in phrase.split():
+                        detail = detail.replace(word, "[redacted]")
+                    raise RuntimeError(f"Fresh-Mac restore failed ({result.returncode}): {detail[-400:]}")
                 report = json.loads(result.stdout)
                 found = report["databases"]
                 if not report["ok"] or not found or any(len(d["database_id"]) != 64 for d in found):
