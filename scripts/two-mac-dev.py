@@ -45,7 +45,8 @@ def publish(peer, out, relay, version):
     schema = shared.definition(shared.SCHEMA, "Hash", ["id", "note"])
     schema.pop("source", None)
     peer.act(action="declare_schema", database=peer.db, schema=schema)
-    shared.write_credentials(peer)
+    enrollment = cli(peer, "cloud", "connect", "--dev", "--json")
+    shared.require(enrollment.get("credentials_saved") is True, "Publisher DEV enrollment failed")
     peer.act(action="grant", database=peer.db, grantee=contact["key"], role="read",
              until_ms=int(time.time() * 1000) + 3_600_000)
     link = peer.act(action="share_link", database=peer.db)["link"]
