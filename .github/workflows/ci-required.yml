@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           changed=true
           if [[ -n "$BASE" ]] && git cat-file -e "$BASE^{commit}"; then
-            if git diff --quiet "$BASE" HEAD -- src/content/{operations,apiExamples}.js scripts/site-content.mjs src/pages/{Home,Docs,DocsUpgrade,Developer,Apps}.jsx src/components/LiveAppRegistry.jsx public/{install.sh,llms.txt} scripts/{prerender.mjs,install-proof.sh,quickstart-record.sh,stable-upgrade.sh,verify-live-quickstart.py} .github/workflows/{ci-required,install-proof}.yml; then changed=false; fi
+            if git diff --quiet "$BASE" HEAD -- src/content/{operations,apiExamples}.js scripts/site-content.mjs src/pages/{Home,Docs,DocsUpgrade,Developer,Apps}.jsx src/components/LiveAppRegistry.jsx public/{install.sh,llms.txt} scripts/{prerender.mjs,install-proof.sh,quickstart-record.sh,stable-upgrade.sh,verify-live-quickstart.py,reconcile-install-incident.sh} .github/workflows/{ci-required,install-proof,stable-dev-recovery}.yml; then changed=false; fi
           fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
 

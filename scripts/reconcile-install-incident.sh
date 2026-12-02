@@ -49,18 +49,33 @@ proof_result() {
     fi
 }
 
+required_step_was_skipped() {
+    jq -e --argjson required "$REQUIRED_STEPS" '
+      [.jobs[] as $job | $job.steps[]? as $step |
+        $required[] | select(.job == $job.name and .step == $step.name) |
+        $step.conclusion] | any(.[]; . == "skipped")
+    ' <<<"$1" >/dev/null
+}
+
 runs="$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW_FILE/runs?branch=main&per_page=100")"
 candidate_ids="$(jq -r --argjson events "$events" '
     [.workflow_runs[] | select(.head_branch == "main") |
       select(.event as $event | ($events | index($event)) != null) |
       select(.conclusion != "skipped" and .conclusion != "cancelled")] |
-    sort_by(.id) | reverse | .[].id
+    sort_by(.id) | reverse | .[] | [.id, .status, .event] | @tsv
 ' <<<"$runs")"
 latest_id=''
 decision=incomplete
-while IFS= read -r candidate_id; do
+while IFS=$'\t' read -r candidate_id candidate_status candidate_event; do
     [[ -n "$candidate_id" ]] || continue
     jobs="$(gh api "repos/$GH_REPO/actions/runs/$candidate_id/jobs?per_page=100")"
+    if (( candidate_id > GITHUB_RUN_ID )) && [[ "$candidate_status" != completed ]]; then
+        if [[ "$candidate_event" == workflow_dispatch ]] && required_step_was_skipped "$jobs"; then
+            continue
+        fi
+        echo "No incident update: a newer proof run is still in progress."
+        exit 0
+    fi
     candidate_result="$(proof_result "$jobs")"
     if [[ "$candidate_result" != incomplete ]]; then
         latest_id="$candidate_id"
@@ -79,8 +94,8 @@ fi
 
 # Read issues directly (with pagination), never through GitHub's search index.
 # Only the official bot's incident records are eligible for reconciliation.
-issues="$(gh issue list --repo "$GH_REPO" --state all --limit 1000 --json number,title,state,author |
-    jq --arg title "$INCIDENT_TITLE" '[.[] | select(.title == $title and .author.is_bot == true and (.author.login == "app/github-actions" or .author.login == "github-actions[bot]"))]')"
+issues="$(gh api --paginate "repos/$GH_REPO/issues?state=all&per_page=100" | jq -s 'add' |
+    jq --arg title "$INCIDENT_TITLE" '[.[] | select(.title == $title and .user.type == "Bot" and (.user.login == "app/github-actions" or .user.login == "github-actions[bot]") and .pull_request == null) | {number, state: (.state | ascii_upcase)}]')"
 issue="$(jq -r 'sort_by(.number) | last | .number // empty' <<<"$issues")"
 if [[ -n "$issue" ]]; then
     state="$(jq -r --argjson n "$issue" '.[] | select(.number == $n) | .state' <<<"$issues")"
