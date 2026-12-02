@@ -3,7 +3,9 @@ from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 from types import SimpleNamespace
 
 
@@ -25,7 +27,32 @@ def main():
     with summary.open("a") as stream:
         print(f"Homebrew {version}, source {args.revision}, DEV relay {dev}.", file=stream)
     relay = personal.DeployedRelay(dev)
-    devices = [personal.Device(name, args, out, relay) for name in ("a", "b", "c", "d")]
+    guide = Path(__file__).resolve().parent.parent
+    command = subprocess.check_output(
+        ["node", "--input-type=module", "-e",
+         "import {OPERATION_COMMANDS as c} from './src/content/operations.js'; console.log(c.restoreFresh)"],
+        cwd=guide, text=True)
+
+    class GuideDevice(personal.Device):
+        def restore(self, phrase, databases=()):
+            if databases:
+                return super().restore(phrase, databases)
+            # Run exactly the published command without the original Mac's environment or credentials.
+            with tempfile.TemporaryDirectory(dir=out) as home:
+                env = {"HOME": home, "PATH": f"{prefix}/bin:/usr/bin:/bin"}
+                result = subprocess.run(["/bin/bash", "-c", command], env=env, cwd=home,
+                                        input=f"{dev}\n{phrase}\n", capture_output=True, text=True)
+                if result.returncode:
+                    raise RuntimeError(f"Fresh-Mac restore failed ({result.returncode})")
+                report = json.loads(result.stdout)
+                found = report["databases"]
+                if not report["ok"] or not found or any(len(d["database_id"]) != 64 for d in found):
+                    raise RuntimeError("Incomplete fresh-Mac restore")
+                self.node.home.parent.mkdir(parents=True, exist_ok=True)
+                (Path(home) / ".lastdb-recovered").rename(self.node.home)
+                return {**found[0], "databases": found, "peak_memory_bytes": report.get("peak_memory_bytes")}
+
+    devices = [GuideDevice(name, args, out, relay) for name in ("a", "b", "c", "d")]
     try:
         for device in devices:
             # The same runner also supports source builds named bench-<commit>.
