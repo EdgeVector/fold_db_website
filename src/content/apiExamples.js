@@ -1,5 +1,5 @@
 // Copyable examples for the current app API. Reviewed against LastDB source
-// revision 1cd12aff8306e14cfa359f448e060a6284022950.
+// revision da890131a2cd27236174c8a0a03da9c37c11ee70.
 export const OWNER_SOCKET = '$HOME/.lastdb/folddb.sock';
 // Older installed releases keep sockets beneath data/. Select only an existing socket.
 const socketSetup = name => `socket="$HOME/.lastdb/${name}"
@@ -57,6 +57,7 @@ export const PUBLISH_MANIFEST = `{
   "app_id": "notes-app",
   "version": "1.0.0",
   "description": "A local notes app",
+  "dependencies": [],
   "schemas": [
     {
       "name": "Note",

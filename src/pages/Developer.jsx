@@ -87,7 +87,7 @@ lastdb dev down`}</Code><p>Sessions keep their own database homes and app direct
     </GuideSection>
 
     <GuideSection id="publish" number="10" title="Publish an app">
-      <h2>Publish a signed registry entry.</h2><p className="fg-lede">A published app runs on each person's machine. Its manifest declares app identity, version, schemas, and access. Read the complete <Link to="/docs/publishing">Publishing guide</Link> for manifest fields, signing, compatibility checks, consent, and release behavior.</p><p className="fg-more"><Link to="/docs/publishing">Open app publishing guide →</Link></p>
+      <h2>Publish a signed registry entry.</h2><p className="fg-lede">A published app runs on each person's machine. Its manifest declares app identity, version, dependencies, schemas, and access. Read the complete <Link to="/docs/publishing">Publishing guide</Link> for manifest fields, signing, compatibility checks, consent, and release behavior.</p><p className="fg-more"><Link to="/docs/publishing">Open app publishing guide →</Link></p>
     </GuideSection>
 
     <section className="fg-section"><div className="fg-rail">Next</div><div className="fg-body"><h2>Continue.</h2><p className="fg-more"><Link to="/docs">Install and node health →</Link> · <Link to="/apps">App catalog →</Link> · <a href="/explore/#diagram">Explore LastDB →</a></p><p className="fg-note">{FACTS.reads} {FACTS.writes}</p></div></section>
