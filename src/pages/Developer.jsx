@@ -101,6 +101,12 @@ lastdb dev status --json
 lastdb dev exec owner -- lastdb status`}</Code><p>Sessions keep their own database homes and app directories. <code>status --json</code> reports each node’s database, readiness, build, and owner/app socket paths. <code>down</code> stops the processes and retains their data. <code>down --delete</code> also removes that session’s private directory. Python 3 is required. These commands describe the reviewed source; check <code>lastdb dev --help</code> on your installed release.</p><p>For an app checkout with <code>lastdb-app.json</code>, place its schemas and register its declared access, then run your app command with its grant:</p><Code head="Replace the path, app ID, and command for your checkout">{`lastdb dev install owner /path/to/notes-app
 lastdb dev exec --as-app notes-app owner -- node /path/to/notes-app/main.js
 lastdb dev down`}</Code><p>Install does not build, publish, or activate an app release. <code>--as-app</code> selects the app socket and registered ID; ordinary <code>dev exec</code> runs in the owner context. Separate data directories are not a security sandbox.</p><p><a href={`${PRODUCT.source}scripts/dev/session.py`}>Session implementation</a></p></details>
+      <details><summary>Run a shared notes example</summary>
+        <p>Install LastDB, Node.js and Bun. In an empty folder save <a href="/examples/shared-notes.mjs" download>shared-notes.mjs</a>, then run these commands. The example creates a named session with a local relay and three isolated nodes. It uses each participant’s owner socket to demonstrate database permissions.</p>
+        <Code head="Shared notes · released JavaScript SDK">{`npm install https://github.com/EdgeVector/lastdb/releases/download/sdk-v0.25.0/lastdb-app-sdk-0.25.0.tgz
+node shared-notes.mjs`}</Code>
+        <p>The reader cannot write. The writer’s note waits while the owner is offline. Once the owner publishes it, the reader sees the note. The example stops the session and keeps its sample data. To reopen it, use <code>lastdb dev --session NAME up</code> with the name printed at startup.</p>
+      </details>
       <details><summary>Use the hosted DEV relay</summary>
         <p>A new session can use LastDB Cloud’s ExeMem DEV relay. This creates a separate DEV account for each node instead of starting a local relay:</p>
         <Code head="New named session · hosted DEV">{`lastdb dev --session cloud-dev up --env dev --json

@@ -14,7 +14,14 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Install the public package and identify its exact source
+    - name: Use the tap revision under qualification
+      if: github.repository == 'EdgeVector/homebrew-lastdb'
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        path: tap
+        persist-credentials: false
+    - name: Install the selected package and identify its exact source
       id: release
       env:
         GH_TOKEN: ${{ inputs.token }}
@@ -23,6 +30,10 @@ runs:
       run: |
         set -euo pipefail
         [[ "$(uname -m)" == arm64 && ! -e "$HOME/.lastdb" ]]
+        if [[ "$GITHUB_REPOSITORY" == EdgeVector/homebrew-lastdb ]]; then
+          brew tap edgevector/lastdb "$GITHUB_WORKSPACE/tap"
+          cmp tap/Formula/lastdb.rb "$(brew --repository edgevector/lastdb)/Formula/lastdb.rb"
+        fi
         brew install edgevector/lastdb/lastdb
         version="$(brew list --versions lastdb | awk '{print $2}')"
         name=lastdb-aarch64-apple-darwin.manifest.json

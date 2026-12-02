@@ -51,22 +51,71 @@ if [[ "$previous_format" != "$current_format" ]]; then
     previous_cli="$(download_pair "$previous")"
     target_pair="$(dirname "$previous_cli")"
 fi
+scenario="${SCENARIO:-upgrade}"
+if [[ "$scenario" == interim ]]; then
+    start_version=0.23.62
+    gh api "repos/$repo/releases/tags/v$start_version" | jq -e '[.]' > "$out/releases.json"
+    target_pair="$(brew --prefix lastdb)/bin"
+fi
 old="$(download_pair "$start_version")"
+if [[ "$scenario" == upgrade && "$version" != 0.23.66 && "$target_version" == "$version" ]]; then
+    gh api "repos/$repo/releases/tags/v0.23.62" | jq -e '[.]' > "$out/releases.json"
+    retired="$(download_pair 0.23.62)"
+fi
 unset GH_TOKEN
 [[ -x "$old" && -x "$(dirname "$old")/lastdbd" ]]
 "$old" service install --json
 export PATH="$HOME/.local/bin:$PATH"
 wait_for_release "$start_version"
-"$old" app install lastsecrets --accept-install --json > "$out/app.json"
-revision="$(lastdb app status lastsecrets --check --json | jq -er '.[0] | select(.state == "current") | .installed_release')"
+# 0.23.62 predates the current app registry signature scheme.
+# Only its original service, records and file are part of the layout refusal.
+revision=
+if [[ "$scenario" != interim ]]; then
+    "$old" app install lastsecrets --accept-install --json > "$out/app.json"
+    revision="$(lastdb app status lastsecrets --check --json | jq -er '.[0] | select(.state == "current") | .installed_release')"
+fi
 write_first_record
+python3 scripts/interrupted-mac.py seed
 verify_home() {
     wait_for_release "$1"
     read_first_record
+    python3 scripts/interrupted-mac.py verify
+    [[ "$scenario" == interim ]] && return 0
     lastdb app status lastsecrets --check --json | jq -e --arg r "$revision" '.[0] | .state == "current" and .installed_release == $r'
 }
-lastdb upgrade --pair "$target_pair" --json
+if [[ "$scenario" == interim ]]; then
+    # The current daemon must refuse the old layout before opening the store.
+    if "$target_pair/lastdbd" --data-dir "$HOME/.lastdb" > "$out/refusal" 2>&1; then exit 1; fi
+    grep -F 'unsupported home layout' "$out/refusal"
+    if [[ "$version" != 0.23.66 ]]; then
+        code=0
+        "$target_pair/lastdb" upgrade --pair "$target_pair" --json > "$out/preflight" || code=$?
+        [[ $code == 2 ]]
+        jq -e '.result == "refused" and (.message | test("incompatible 0.23.62|different home format"))' "$out/preflight"
+    fi
+    verify_home "$start_version"
+    echo "$version refused the interim layout. The old service, records and file remained readable." >> "$GITHUB_STEP_SUMMARY"
+    exit 0
+fi
+if [[ "$scenario" == interrupted ]]; then
+    lastdb upgrade --pair "$target_pair" --json &
+    updater=$!
+    wait_for_release "$target_version"
+    kill -9 "$updater"
+    code=0
+    wait "$updater" || code=$?
+    [[ $code == 137 ]]
+else
+    lastdb upgrade --pair "$target_pair" --json
+fi
 verify_home "$target_version"
+if [[ -n "${retired:-}" ]]; then
+    code=0
+    lastdb upgrade --pair "$(dirname "$retired")" --json > "$out/preflight" || code=$?
+    [[ $code == 2 ]]
+    jq -e '.result == "refused" and (.message | test("incompatible 0.23.62|different home format"))' "$out/preflight"
+    verify_home "$target_version"
+fi
 if [[ "$previous_format" != "$current_format" ]]; then
     outcome=0
     lastdb upgrade --pair "$(brew --prefix lastdb)/bin" --json > "$out/refusal.json" || outcome=$?
