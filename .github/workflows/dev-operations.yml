@@ -32,6 +32,23 @@ jobs:
         run: |
           python -m pip install cryptography
           cargo build --locked -p reference_relay --bin entry_audit
+      - name: Plan a withdrawal from the signed DEV list without changing it
+        working-directory: engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          # A tap candidate is still a prerelease. Exercise the listed stable here
+          # and the candidate itself in the isolated tap and again after promotion.
+          version="$RELEASE_VERSION"
+          if [[ "$GITHUB_REPOSITORY" == EdgeVector/homebrew-lastdb ]]; then
+            tag="$(gh api repos/EdgeVector/homebrew-lastdb/releases/latest --jq .tag_name)"
+            version="${tag#v}"
+          fi
+          python scripts/release/node_list.py withdraw --env dev --channel stable \
+            --version "$version" --reason 'Release rehearsal' --dry-run | \
+            grep -F "[dry-run] dev stable/aarch64-apple-darwin: withdrew $version;" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Restore from a phrase and sync between independent homes
         working-directory: engine
         env:
