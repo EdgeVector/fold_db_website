@@ -19,8 +19,8 @@ proof_result() {
     [.jobs[] | select(.name as $name |
       (($required | index($name)) != null) or any($prefixes[]; . as $prefix | $name | startswith($prefix)))] as $proofs |
     if ($proofs | length) == 0 then "incomplete"
-    elif any($proofs[]; .status != "completed" or (.conclusion != "success" and .conclusion != "failure" and .conclusion != "timed_out")) then "incomplete"
     elif any($proofs[]; .conclusion == "failure" or .conclusion == "timed_out") then "failure"
+    elif any($proofs[]; .status != "completed" or .conclusion != "success") then "incomplete"
     elif
       all($required[]; . as $name |
         any($proofs[]; .name == $name and .status == "completed" and .conclusion == "success")) and
