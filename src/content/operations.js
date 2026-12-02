@@ -6,6 +6,8 @@ export function setupAppCommand(name, next = false) {
   return `lastdb setup --app ${name}${next ? ' --channel next' : ''} --non-interactive --json`;
 }
 
+export const QUICKSTART_CLAIM = 'Install LastDB, write your first record and read it back in under one minute.';
+
 export const QUICKSTART = {
   install: 'brew install edgevector/lastdb/lastdb && lastdb setup --non-interactive --json',
   choose: 'lastdb app list',

@@ -34,7 +34,7 @@ Interactive layers start with Apps, LastDB, and LastDB Cloud. Each layer names i
 
 ## Install
 
-On an Apple Silicon Mac with Homebrew on PATH, run as the logged-in user:
+Install LastDB, write your first record and read it back in under one minute. Timing starts at the install command on a clean Apple Silicon Mac with Homebrew on PATH. Run as the logged-in user.
 
 ```sh
 brew install edgevector/lastdb/lastdb && lastdb setup --non-interactive --json

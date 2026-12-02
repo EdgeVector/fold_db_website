@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { parseFragment } from 'parse5';
 import { PRODUCT, FACTS } from '../src/content/product.js';
-import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART } from '../src/content/operations.js';
+import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART, QUICKSTART_CLAIM } from '../src/content/operations.js';
 import { SCHEMA_DECLARE, WRITE_CREATE, CLI_READ_ONE, READ_ONE, WRITE_REPLACE, LIST_KEYS, APP_SOCKET_READ } from '../src/content/apiExamples.js';
 
 const fence = text => `\n\`\`\`sh\n${text}\n\`\`\`\n`;
@@ -35,7 +35,7 @@ Interactive layers start with Apps, LastDB, and LastDB Cloud. Each layer names i
 
 ## Install
 
-On an Apple Silicon Mac with Homebrew on PATH, run as the logged-in user:
+${QUICKSTART_CLAIM} Timing starts at the install command on a clean Apple Silicon Mac with Homebrew on PATH. Run as the logged-in user.
 ${fence(QUICKSTART.install)}
 The default starts your local database. Choose an optional app by name from the first column:
 ${fence(QUICKSTART.choose)}

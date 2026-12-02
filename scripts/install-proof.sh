@@ -31,8 +31,8 @@ read_first_record
 first_read=$((SECONDS - started))
 echo "LastDB $version with Homebrew present: ready in ${cold}s, first verified write and read in ${first_read}s." |
     tee -a "$GITHUB_STEP_SUMMARY"
-if (( first_read > 300 )); then
-    echo "::error::The published path took ${first_read}s to return the first record. The limit is 300s."
+if (( first_read >= 60 )); then
+    echo "::error::The published path took ${first_read}s to return the first record. It must finish in under one minute."
     exit 1
 fi
 
