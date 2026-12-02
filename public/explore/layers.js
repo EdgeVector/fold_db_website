@@ -53,7 +53,7 @@ window.GUIDE_LAYERS = {
       ],
       "how": [
         "Choose an app and its declared schemas.",
-        "Connect through the app interface and use declared keys."
+        "Use the TypeScript SDK, blocking Rust client, or HTTP API with declared keys. All use the same access contract."
       ]
     },
     {

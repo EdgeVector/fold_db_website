@@ -64,6 +64,12 @@ List primary keys one page at a time. Follow the returned continuation before cl
 ${fence(LIST_KEYS)}
 Batch independent reads and mutations. Inspect each result, not only the HTTP status. See the request and error contracts in https://thelastdb.com/developer.
 
+## App clients and developer sessions
+
+TypeScript and the blocking Rust crate lastdb_app_client share the app API and grant rules. The Rust crate uses a pinned Git dependency, not crates.io. Read replies carry per-item errors; writes distinguish Applied from Pending. Calls block, so async apps need a blocking worker. Source and examples: https://thelastdb.com/developer#records.
+
+A new lastdb dev up session uses a local reference relay. lastdb dev --session cloud-dev up --env dev uses a separate ExeMem DEV account per node. Existing sessions keep their chosen relay; --env prod is refused. The hosted session operation qualifies one node; use the local relay for the org walkthrough. down retains session data; down --delete removes local session data but not hosted accounts or cloud data. Details: https://thelastdb.com/developer#cli.
+
 ## Installed app boundary
 
 Installed apps use apps.sock and their registered X-LastDB-App identity. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
