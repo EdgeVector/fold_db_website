@@ -54,7 +54,7 @@ Backup, restore, and service changes need the user's authorization and their own
 
 ## Build: local owner tutorial
 
-The owner socket is $HOME/.lastdb/folddb.sock. The examples also accept older installed releases with sockets under data/. These bootstrap examples use owner privileges; they do not register an installed app grant. Declare the schema, create the record, then read it:
+Use jq to read the owner socket path from lastdb status --json. The socket field identifies the selected node’s owner socket even when the home or socket name differs between installations. These commands run with owner privileges. They do not register an app grant. Declare the schema, create the record, then read it.
 ${fence(SCHEMA_DECLARE)}${fence(WRITE_CREATE)}${fence(READ_ONE)}
 Read the same record from a second Terminal:
 ${fence(CLI_READ_ONE)}
@@ -72,7 +72,7 @@ A new lastdb dev up session uses a local reference relay. lastdb dev --session c
 
 ## Installed app boundary
 
-Installed apps use apps.sock and their registered X-LastDB-App identity. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
+Use the app_socket field for installed apps. Older releases keep apps.sock beside the reported owner socket. Apps send their registered X-LastDB-App identity. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
 ${fence(APP_SOCKET_READ)}
 Sharing prerequisites, signed role grants, expiry, proposal status, and limits: https://thelastdb.com/docs/sharing.
 Manifest dependencies, publisher signing, clean source checkout, compatibility and consent: https://thelastdb.com/docs/publishing.

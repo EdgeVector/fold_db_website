@@ -61,8 +61,8 @@ Check health and managed update state:
 
 ```sh
 lastdb status
-socket="$HOME/.lastdb/folddb.sock"
-[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+socket="$(lastdb status --json | jq -er 'select(.running) | .socket')" &&
+[ -S "$socket" ] &&
 curl --fail --silent --show-error --unix-socket "$socket" http://localhost/health
 lastdb upgrade --status
 ```
@@ -73,11 +73,11 @@ Backup, restore, and service changes need the user's authorization and their own
 
 ## Build: local owner tutorial
 
-The owner socket is $HOME/.lastdb/folddb.sock. The examples also accept older installed releases with sockets under data/. These bootstrap examples use owner privileges; they do not register an installed app grant. Declare the schema, create the record, then read it:
+Use jq to read the owner socket path from lastdb status --json. The socket field identifies the selected node’s owner socket even when the home or socket name differs between installations. These commands run with owner privileges. They do not register an app grant. Declare the schema, create the record, then read it.
 
 ```sh
-socket="$HOME/.lastdb/folddb.sock"
-[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+socket="$(lastdb status --json | jq -er 'select(.running) | .socket')" &&
+[ -S "$socket" ] &&
 curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/api/apps/declare-schema \
   -H 'Content-Type: application/json' \
@@ -85,8 +85,8 @@ curl --fail-with-body --unix-socket "$socket" \
 ```
 
 ```sh
-socket="$HOME/.lastdb/folddb.sock"
-[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+socket="$(lastdb status --json | jq -er 'select(.running) | .socket')" &&
+[ -S "$socket" ] &&
 curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/v1/write \
   -H 'Content-Type: application/json' \
@@ -94,8 +94,8 @@ curl --fail-with-body --unix-socket "$socket" \
 ```
 
 ```sh
-socket="$HOME/.lastdb/folddb.sock"
-[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+socket="$(lastdb status --json | jq -er 'select(.running) | .socket')" &&
+[ -S "$socket" ] &&
 curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/v1/read \
   -H 'Content-Type: application/json' \
@@ -111,8 +111,8 @@ lastdb get notes/Note --key-hash n1 --json
 Use the returned revision for replacement; omitted fields are not preserved:
 
 ```sh
-socket="$HOME/.lastdb/folddb.sock"
-[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+socket="$(lastdb status --json | jq -er 'select(.running) | .socket')" &&
+[ -S "$socket" ] &&
 curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/v1/write \
   -H 'Content-Type: application/json' \
@@ -122,8 +122,8 @@ curl --fail-with-body --unix-socket "$socket" \
 List primary keys one page at a time. Follow the returned continuation before claiming complete membership:
 
 ```sh
-socket="$HOME/.lastdb/folddb.sock"
-[ -S "$socket" ] || socket="$HOME/.lastdb/data/folddb.sock"
+socket="$(lastdb status --json | jq -er 'select(.running) | .socket')" &&
+[ -S "$socket" ] &&
 curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/v1/read \
   -H 'Content-Type: application/json' \
@@ -140,11 +140,11 @@ A new lastdb dev up session uses a local reference relay. lastdb dev --session c
 
 ## Installed app boundary
 
-Installed apps use apps.sock and their registered X-LastDB-App identity. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
+Use the app_socket field for installed apps. Older releases keep apps.sock beside the reported owner socket. Apps send their registered X-LastDB-App identity. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
 
 ```sh
-socket="$HOME/.lastdb/apps.sock"
-[ -S "$socket" ] || socket="$HOME/.lastdb/data/apps.sock"
+socket="$(lastdb status --json | jq -er 'select(.running) | (.app_socket // (.socket | sub("[^/]+$"; "apps.sock")))')" &&
+[ -S "$socket" ] &&
 curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/v1/read \
   -H 'Content-Type: application/json' \
