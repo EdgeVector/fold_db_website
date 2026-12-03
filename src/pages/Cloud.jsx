@@ -44,7 +44,7 @@ export default function Cloud() {
           <li><strong>LastDB Cloud</strong><span>Stores and relays encrypted data</span></li>
           <li><strong>Ben’s Mac</strong><span>Decrypts the change</span></li>
         </ol>
-        <figcaption>Ana shares her project database with Ben. Her personal database stays private.</figcaption>
+        <figcaption>Ana shares a database with Ben. The default database can also be shared, with access controlled by signed grants.</figcaption>
       </figure>
 
       <section className="fg-section" id="pricing">
@@ -60,11 +60,11 @@ export default function Cloud() {
         <div className="fg-rail">Setup</div>
         <div className="fg-body">
           <h2>Connect your Mac.</h2>
-          <p>Start with <Link to="/docs/install">LastDB installed</Link> and your recovery phrase saved somewhere you can reach if you lose this Mac. You’ll need the phrase to restore your personal database. Other owned databases can be included by ID; received shares need their own access material.</p>
+          <p>Start with <Link to="/docs/install">LastDB installed</Link> and your recovery phrase saved somewhere secure. The phrase restores the default database and can restore owned databases selected by ID; received shares need their own access material. If needed, display the phrase again in a terminal with <code>lastdb identity recovery-phrase</code> and confirm the prompt. Anyone with the phrase can control the account.</p>
           <ol className="fg-steps">
             <li><span className="fg-num" aria-hidden="true">01</span><div>
               <h3>Register your node and open checkout.</h3>
-              <p>Your Mac signs the registration request. The first command registers the node and saves its backup connection. Check the result to see whether your running node needs a managed restart before automatic backup starts. The second command prints your Stripe checkout link.</p>
+              <p>Your Mac signs the registration request. The first command registers the node and saves its backup connection. Check the result. If it says <code>restart_required: true</code>, restart LastDB with its service manager, then check status. The second command prints your Stripe checkout link.</p>
               <CopyBlock text={`${OPERATION_COMMANDS.connectBackup}\nlastdb cloud payment checkout`} />
               <p>If your installed version of <code>lastdb cloud --help</code> omits <code>connect</code>, use <code>lastdb backup connect --env prod</code> for the first command.</p>
             </div></li>

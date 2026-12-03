@@ -66,13 +66,13 @@ Batch independent reads and mutations. Inspect each result, not only the HTTP st
 
 ## App clients and developer sessions
 
-TypeScript and the blocking Rust crate lastdb_app_client share the app API and grant rules. The Rust crate uses a pinned Git dependency, not crates.io. Read replies carry per-item errors; writes distinguish Applied from Pending. Calls block, so async apps need a blocking worker. Rust read_many and write_many split long lists. Each accepted direct-write batch is atomic; the complete split list is not. A failed split write reports prior accepted batches and unsent mutations. Proposals still accept only one mutation. retry_busy handles explicit busy refusals, never timeouts or conflicts. A timeout leaves the write outcome unknown. schema_absent requires installing or declaring the exact schema; TypeScript and Rust expose code predicates. Source and examples: https://thelastdb.com/developer#records.
+TypeScript and the blocking Rust crate lastdb_app_client share the app API and grant rules. The TypeScript package 0.27.0 is published. Rust 0.27.0 is present in the reviewed source, while crates.io lists 0.26.0; pin the reviewed Git revision for the behavior described here. Read replies carry per-item errors; writes distinguish Applied from Pending. Calls block, so async apps need a blocking worker. Rust read_many and write_many split long lists. Each accepted direct-write batch is atomic; the complete split list is not. A failed split write reports prior accepted batches and unsent mutations. Proposals still accept only one mutation. retry_busy handles explicit busy refusals, never timeouts or conflicts. A timeout leaves the write outcome unknown. schema_absent requires installing or declaring the exact schema; TypeScript and Rust expose code predicates. Source and examples: https://thelastdb.com/developer#records.
 
 A new lastdb dev up session uses a local reference relay. lastdb dev --session cloud-dev up --env dev uses a separate ExeMem DEV account per node. Existing sessions keep their chosen relay; --env prod is refused. The hosted session operation qualifies one node; use the local relay for the org walkthrough. down retains session data; down --delete removes local session data but not hosted accounts or cloud data. Details: https://thelastdb.com/developer#cli.
 
 ## Installed app boundary
 
-Installed apps use apps.sock and their registered X-LastDB-App identity. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
+Installed apps normally use apps.sock and their registered X-LastDB-App identity. lastdb app run can instead supply a temporary socket restricted to one selected database; that binding ends when the node restarts. Publication and accepted installation register the schema access grant. Merely setting the header does not grant access:
 ${fence(APP_SOCKET_READ)}
 Sharing prerequisites, signed role grants, expiry, proposal status, and limits: https://thelastdb.com/docs/sharing.
 Manifest dependencies, publisher signing, clean source checkout, compatibility and consent: https://thelastdb.com/docs/publishing.

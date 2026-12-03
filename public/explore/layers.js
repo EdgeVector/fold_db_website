@@ -257,7 +257,7 @@ window.GUIDE_LAYERS = {
       ],
       "how": [
         "Check app identity, schema grant, and request shape.",
-        "Select the database. Read its local store, or use the node’s permissions to choose a direct write, a proposal, or a refusal.",
+        "Select the database. A bound app launch accepts only its bound database. Read the local store, or use its permissions to choose a direct write, a proposal, or a refusal.",
         "Return the result only after its required operation completes."
       ]
     },
@@ -910,7 +910,7 @@ window.GUIDE_LAYERS = {
       "guarantees": [
         "A relay receipt confirms upload of entries; it does not prove every device received them.",
         "A per-database HTTP 426 upgrade_required pauses sync for that database until the daemon restarts or its relay URL changes. Its saved changes stay queued, and other databases continue syncing.",
-        "Other sync failures retry after two seconds for that database.",
+        "Other failures use increasing delays for that database. Success clears its failure streak; other databases continue syncing.",
         "Only the publisher can read and settle pending member proposals.",
         "LastDB verifies incoming changes and applies accepted values under the publisher's authority."
       ],
@@ -1482,7 +1482,7 @@ window.GUIDE_LAYERS = {
         "A local refusal signs and queues nothing. Passing locally still leaves a proposal pending; the publisher’s record may have changed.",
         "The node and relays require an active Submit or Write grant for proposal submission. The publisher separately checks the role at the proposal’s signed order.",
         "Member proposals cannot carry attachments. Expiring a grant does not erase data already downloaded.",
-        "A share link hands over a key; it grants no permission. Link creation needs this node’s direct-write authority and an eligible cloud connection. The personal database is never shared."
+        "A share link hands over a key; it grants no permission. Link creation needs this node’s direct-write authority and an eligible cloud connection. The default database can use this same sharing flow."
       ],
       "how": [
         "The publisher signs database-wide grants for Read, Submit, or Write roles.",
@@ -1582,7 +1582,7 @@ window.GUIDE_LAYERS = {
       ],
       "how": [
         "Sign the manifest’s dependencies, schema IDs, and pinned source commit, then verify them during installation.",
-        "Check API compatibility and schema definitions.",
+        "Check API compatibility and schema definitions. The app and owner API definitions live in contracts/lastdb_api; generated snapshots describe their wire formats.",
         "Register declared access when activating the app."
       ],
       "parts": [
