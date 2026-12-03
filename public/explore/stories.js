@@ -7,7 +7,7 @@ window.GUIDE_STORIES = [
         text: 'A photo app reads a record and its revision. It sends the complete edited record and the revision it expects. LastDB derives its declared alternate keys from the record fields.',
         why: 'The revision prevents an old edit from silently replacing newer data.', part: 'conditions' },
       { layer: 'engine', title: 'Check the record rules',
-        text: 'This story follows a direct write allowed by the owner, such as an Org Write grant in MultiWriter mode. LastDB checks the schema and expected revision, then prepares the record and its alternate entries together. Publisher sharing uses the proposal story by default.',
+        text: 'This story follows an owner’s write or a member’s Write grant. LastDB checks the schema and expected revision, then prepares the record and its alternate entries together. A Submit grant follows the proposal story instead.',
         why: 'An invalid or stale change must fail before it becomes the current record.', part: 'app-api' },
       { layer: 'disk', title: 'Commit the prepared change',
         text: 'Storage writes the complete change in order. Prepared writes are private until the disk commit finishes. New attachment bytes are saved before the record points to them.',
@@ -38,13 +38,13 @@ window.GUIDE_STORIES = [
     ]
   },
   {
-    id: 'share', title: 'Propose a shared change', summary: 'Follow the default Publisher sharing flow: a member proposes, the publisher decides, and LastDB carries the result.',
+    id: 'share', title: 'Propose a shared change', summary: 'Follow a Submit grant: a member proposes, the publisher decides, and LastDB carries the result.',
     steps: [
       { layer: 'apps', title: 'Show the member’s access',
-        text: 'In the default Publisher sharing mode, the publisher grants time-limited Read, Submit, or Write access to a database. People helps the owner manage contacts and access requests.',
+        text: 'The publisher gives this member time-limited Submit access. Read only permits reading; Write permits direct changes. People helps the owner manage contacts and access requests.',
         why: 'The app makes permissions understandable; signed grants establish them.', part: 'named-members' },
       { layer: 'sync', title: 'Check before sending',
-        text: 'The same write call checks this node’s permissions. For a member, LastDB checks its role, the creator, and expected state locally. A passing request queues one file-free proposal and returns pending.',
+        text: 'The same write call checks this node’s permissions. For this Submit member, LastDB checks its role, the creator, and expected state locally. A passing request queues one file-free proposal and returns pending.',
         why: 'A change that already fails the record rule can be refused without waiting for the publisher.', part: 'record-change' },
       { layer: 'engine', title: 'Let the publisher check it',
         text: 'The publisher’s LastDB runs the same record rule against its own record and the signed role. A concurrent change can still cause refusal. Only its signed acceptance makes the change count.',

@@ -100,10 +100,14 @@ export default function Apps() {
               apps you want from the registry. The live catalog includes <span className="bold">Brain</span>, <span className="bold">LastSecrets</span>, and LastSeek on next.
             </p>
             <p>
-              The registry records publication provenance for each release. The first{' '}
-              <span className="bold">lastdb app install</span> prints the consent plan and stops. Repeat the command
-              with <span className="bold">--accept-install</span> to build with Bun and link its commands into{' '}
-              <span className="bold">~/.local/bin</span>.
+              The registry records publication provenance for each release. In noninteractive mode, the first{' '}
+              <span className="bold">lastdb app install</span> prints the consent plan and stops; an interactive
+              terminal prompts you to accept it. Repeat the command with <span className="bold">--accept-install</span>
+              to build with Bun and link its commands into{' '}
+              <span className="bold">~/.local/bin</span>. LastDB resolves declared dependencies first. If the plan
+              changes an installed dependency, review it and repeat with the exact{' '}
+              <span className="bold">--accept-dependency-plan SHA256</span> shown. Install consent alone does not
+              approve that change.
             </p>
           </div>
           <div className="fg-code-stack">
@@ -119,6 +123,12 @@ export default function Apps() {
           <p className="fg-note">
             <span className="bold">status --check</span> runs the app&rsquo;s own health probe.{' '}
             <span className="bold">rollback</span> switches an app back to its previous local release.
+          </p>
+          <p className="fg-note">
+            Upgrades, rollbacks, and removals preserve the version ranges required by the other installed apps.
+            LastDB refuses a change that leaves a dependency missing or outside its range.{' '}
+            <span className="bold">lastdb app remove APP</span> keeps schemas and records;{' '}
+            <span className="bold">--delete-data</span> removes only the separate app data folder.
           </p>
         </div>
       </section>
