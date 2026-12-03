@@ -974,7 +974,7 @@ window.GUIDE_LAYERS = {
     {
       "id": "signed-streams",
       "title": "Signed streams",
-      "summary": "LastDB captures signed entries, encrypts content, and sends or receives ordered database streams.",
+      "summary": "LastDB stamps local writes, captures signed entries, encrypts content, and sends or receives ordered database streams.",
       "why": "Signed stream entries let LastDB check authorship, order, and content before applying remote changes.",
       "children": [],
       "parts": [
@@ -1021,6 +1021,7 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "LastDB checks signatures and stream order before replay.",
+        "Every local write gets a replay stamp; capture adds a signed entry to that writer’s own stream.",
         "A successful upload receipt does not prove another device applied the entry."
       ],
       "contracts": [
@@ -1038,8 +1039,8 @@ window.GUIDE_LAYERS = {
     {
       "id": "sharing",
       "title": "Sharing",
-      "summary": "Database-wide role grants govern reads and proposals; only the publisher decides which proposals become changes.",
-      "why": "A proposal stays distinct from an accepted record mutation until the publisher verifies and signs its decision.",
+      "summary": "LastDB supports Publisher sharing by default and an explicitly created MultiWriter mode, with different rules for shared writes.",
+      "why": "Publisher mode routes member changes through proposals; MultiWriter permits named writers to commit directly under their own stream identities.",
       "children": [],
       "parts": [
         "member-publish",
@@ -1062,7 +1063,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "from": "signed-streams",
-          "text": "Signed grants, owner entries, and member proposals."
+          "text": "Signed birth policy, grants, direct entries, and Publisher-mode proposals."
         },
         {
           "from": "interface",
@@ -1072,17 +1073,19 @@ window.GUIDE_LAYERS = {
       "outputs": [
         {
           "to": "signed-streams",
-          "text": "A signed grant or a publisher-signed acceptance/decline entry."
+          "text": "Signed grants, authorized direct entries, or publisher proposal decisions."
         },
         {
           "to": "engine",
-          "text": "A proposal decision and any accepted mutation."
+          "text": "An authorized direct change or an accepted proposal mutation."
         }
       ],
       "guarantees": [
-        "Only the publisher signs a shared change that counts as committed.",
+        "In Publisher mode, only the publisher signs a shared change that counts as committed.",
         "Proposal authorization uses the role in force at the proposal's signed order value.",
-        "The member checks the same record rule before signing; a local pass is not publisher acceptance."
+        "The member checks the same record rule before signing; a local pass is not publisher acceptance.",
+        "MultiWriter mode requires explicit owner creation through the multi_writer API and relay support for that capability.",
+        "MultiWriter uses named Read and Write grants. Permitted writers commit directly to their own signed streams; the owner alone publishes snapshots and requests cleanup."
       ],
       "contracts": [
         "publisher-sharing",
@@ -1090,9 +1093,11 @@ window.GUIDE_LAYERS = {
         "recovery-cleanup"
       ],
       "how": [
-        "Check the member’s current role, record creator, and expected state on its local replica.",
-        "Sign and queue only a proposal that passes; return a reason for a local refusal.",
-        "Have the publisher check its own current record and the role at the proposal’s signed order, then sign a decision."
+        "Choose Publisher sharing by default, or have the owner explicitly create MultiWriter mode when its relay supports it.",
+        "In Publisher mode, check the member’s current role, record creator, and expected state on its local replica.",
+        "Sign and queue only a Publisher-mode proposal that passes; return a reason for a local refusal.",
+        "In Publisher mode, have the publisher check its own current record and the role at the proposal’s signed order, then sign a decision.",
+        "In MultiWriter mode, apply an allowed direct write under the writer’s own stream; keep snapshot publication and cleanup with the owner."
       ]
     },
     {
@@ -1444,12 +1449,12 @@ window.GUIDE_LAYERS = {
     },
     {
       "id": "publisher-sharing",
-      "title": "Publisher-authorized sharing",
-      "summary": "Signed database-wide Read, Submit, and Write grants define access; the publisher decides whether proposals become changes.",
+      "title": "Shared write authority",
+      "summary": "The signed birth fixes the write policy. Publisher grants authorize proposals or direct Org writes across apps, storage, and the relay.",
       "participants": [
         {
           "layer": "apps",
-          "role": "Request a change and show whether it is pending, accepted, or refused."
+          "role": "Show whether a change applied locally, is pending publisher review, or was refused."
         },
         {
           "layer": "interface",
@@ -1457,7 +1462,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "layer": "sharing",
-          "role": "Run the same record rule on the member’s replica before submission and on the publisher before its decision."
+          "role": "Use the birth policy and signed grants to authorize direct member changes or publisher-reviewed proposals."
         },
         {
           "layer": "relay",
@@ -1473,22 +1478,23 @@ window.GUIDE_LAYERS = {
         }
       ],
       "guarantees": [
-        "Read permits reading but not proposing; active Submit and Write roles permit proposals.",
-        "The member checks creator and expected-state rules before signing. The publisher checks again against its own record and the role at the proposal’s signed order.",
-        "Submit is limited to creating records and changing records created by that member; Write may propose changes to any record.",
-        "Only the publisher signs an accepted shared change that counts as committed."
+        "The birth fixes Publisher or MultiWriter policy for the database. A link does not change it.",
+        "Publisher-policy members submit proposals. The publisher checks the cited grant and current record before accepting them.",
+        "MultiWriter named Write members commit and sign directly on their own streams. Read members cannot write.",
+        "Both policies keep grants, snapshots, and cloud cleanup with the publisher."
       ],
       "limits": [
-        "A local refusal signs and queues nothing. Passing locally still leaves a proposal pending; the publisher’s record may have changed.",
-        "The node and relays require an active Submit or Write grant for proposal submission. The publisher separately checks the role at the proposal’s signed order.",
-        "Member proposals cannot carry attachments. Expiring a grant does not erase data already downloaded.",
-        "A share link hands over a key; it grants no permission. Link creation needs this node’s direct-write authority and an eligible cloud connection. The default database can use this same sharing flow."
+        "MultiWriter needs explicit creation with multi_writer: true and a relay advertising support. Existing databases keep their policy.",
+        "MultiWriter permits named Read and Write grants only. Submit and public any grants are refused.",
+        "Proposals carry one mutation and no attachments. Direct writes use the normal batch and attachment limits.",
+        "Local applied does not mean relay upload or delivery to another device. Pending does not mean publisher acceptance.",
+        "Grant expiry does not erase downloaded records. A share link carries a key but grants no permission."
       ],
       "how": [
-        "The publisher signs database-wide grants for Read, Submit, or Write roles.",
-        "A permitted member write checks the creator and expected state locally, then queues one proposal. The API returns pending, not an applied record.",
-        "The publisher checks the role at the proposal order, the expected record state, and the Submit creator rule.",
-        "The publisher signs an accepted change or a decline entry; LastDB then reports the proposal outcome."
+        "Read the signed birth and the grants held by this node.",
+        "Route a permitted write to a direct commit or, under Publisher policy, a proposal.",
+        "A direct writer commits the record and signed entry together. Receivers verify its authority and replay it.",
+        "For proposals, the publisher checks the historical grant and current record, then signs acceptance or refusal."
       ],
       "parts": [
         "named-members",

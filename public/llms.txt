@@ -2,7 +2,7 @@
 
 Massively multi-user apps with no central database. LastDB Cloud relays end-to-end encrypted changes between invited participants. Each device checks signatures and hash links before applying shared history. Alpha. macOS on Apple Silicon.
 Website: https://thelastdb.com/
-Reviewed merged source: 60fea59a74048d88f8d2be67d1616e1231299196 (2 December 2026). Installed releases may differ.
+Reviewed merged source: 5cf5bb5529acaaf51632ff9661148daf7a57a17d (2 December 2026). Installed releases may differ.
 
 ## Choose a path
 
@@ -26,7 +26,7 @@ Read records by primary or alternate key, read a range under one hash, or list a
 
 A record replacement supplies the whole record. For directly permitted writes, local success follows the disk commit; it does not mean cloud upload has finished.
 
-Each shared database has a publisher. Members send proposals through an encrypted cloud relay; the publisher’s LastDB checks and accepts them. The publisher must be online to process new proposals.
+Publisher-policy shares use member proposals that the publisher checks and accepts. A new Org MultiWriter database lets named Write members publish direct records on their own signed streams; the publisher still owns grants, snapshots, and cleanup.
 
 LastDB Cloud is the backup and sharing service built into LastDB. It stores and carries encrypted data. LastDB owns record rules, recovery correctness, and cleanup decisions. This uses a central relay, not a peer-to-peer network.
 
