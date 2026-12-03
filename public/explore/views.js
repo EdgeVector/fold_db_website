@@ -116,7 +116,7 @@ window.createGuideViews = function (G, H, stories) {
       <p>The hierarchy organizes ${Object.keys(parts).length} source-reviewed parts. Each part links to its implementation and distinguishes current, partial, disabled, and proposed behavior.</p>
       <div class="source-cards"><section><h2>Local success</h2><p>A write reaches the ordered disk commit and memory publication before acknowledgement. On macOS, recent acknowledged bytes can remain in the drive cache until a full flush. Cloud storage is separate.</p>${partLink('flush')}</section>
       <section><h2>Recovery</h2><p>Recovery uses the newest checkpoint and later signed entries. There is no older-checkpoint fallback. Frozen streams can leave later data incomplete; source support does not establish PROD recovery.</p>${partLink('restore')}</section>
-      <section><h2>Sharing</h2><p>Member changes remain proposals until publisher acceptance. Member attachments, arbitrary metadata in signed entries, and bundle loading retain limits.</p>${partLink('publisher-intake')}</section></div>
+      <section><h2>Sharing</h2><p>Ordinary shares use publisher-approved proposals without attachments. In an explicitly created MultiWriter Org database, named Write members commit directly on their own signed streams. Creation requires relay support; local success does not confirm cloud delivery.</p>${partLink('member-write-rules')}</section></div>
       <p><a href="#decisions">Why these design choices?</a> · <a href="/explore/sources/design-notes.html" target="_blank" rel="noopener noreferrer">Detailed source notes and deployment evidence ↗</a></p><p>This guide does not connect to your database or establish a primary upgrade.</p>`;
   }
   function decisions(selected) {
