@@ -109,12 +109,13 @@ lastdb dev exec owner -- lastdb status`}</Code><p>Sessions keep their own databa
 lastdb dev exec --as-app notes-app owner -- node /path/to/notes-app/main.js
 lastdb dev down`}</Code><p>Install does not build, publish, or activate an app release. <code>--as-app</code> selects the app socket and registered ID; ordinary <code>dev exec</code> runs in the owner context. Separate data directories are not a security sandbox.</p><p><a href={`${PRODUCT.source}scripts/dev/session.py`}>Session implementation</a></p></details>
       <details><summary>Create and check an app checkout</summary>
-        <p><code>lastdb dev init</code> creates a TypeScript starter with a manifest, a <code>Note</code> schema, and a write/read example. <code>lastdb dev check</code> runs the manifest's prepare, install, and probe steps on a temporary local node; it does not publish the app or verify a registry release.</p>
-        <Code head="Starter app and local check">{`lastdb dev init notes-app
+        <p><code>lastdb dev init</code> and <code>lastdb app new</code> create the same TypeScript starter with a manifest, a <code>Note</code> schema, and a write/read example. The app command accepts an optional <code>--dir</code> path; its default is <code>./&lt;app-id&gt;</code>. It also creates a starter GitHub Actions workflow. <code>lastdb dev check</code> runs the manifest's prepare, install, and probe steps on a temporary local node; it does not publish the app or verify a registry release.</p>
+        <Code head="Starter app and local check">{`lastdb app new notes-app
 cd notes-app
 bun install
 lastdb dev check --json`}</Code>
         <p>The starter pins <code>@lastdb/app-sdk</code> 0.27.0. Check on an installed release with <code>lastdb dev --help</code>; these commands describe the reviewed source.</p>
+        <p><a href={`${PRODUCT.source}lastdb_node/src/bin/lastdb/app_cmds/advisor/new_app.rs`}>Starter command source →</a></p>
       </details>
       <details><summary>Run an installed app on one database</summary>
         <p>An operator can prepare the installed app's schemas for a named database, then run it with a socket bound to that database. Replace the database name, installed app ID, and command below:</p>
@@ -153,7 +154,7 @@ lastdb dev --session cloud-dev down`}</Code>
     </GuideSection>
 
     <GuideSection id="share" number="09" title="Share a database">
-      <h2>Share through an owner-signed grant.</h2><p className="fg-lede">A share link registers the receiver's database. A publisher-signed grant controls relay access and what a member may propose. Read the complete <Link to="/docs/sharing">Sharing guide</Link> for link acceptance, grants, renewal, relay processing, and limits.</p><p className="fg-more"><Link to="/docs/sharing">Open database sharing guide →</Link></p>
+      <h2>Share through an owner-signed grant.</h2><p className="fg-lede">A share link registers the receiver's database. A publisher-signed grant controls relay access and whether a member can propose or write directly. Read the complete <Link to="/docs/sharing">Sharing guide</Link> for link acceptance, grants, renewal, relay processing, and limits.</p><p className="fg-more"><Link to="/docs/sharing">Open database sharing guide →</Link></p>
     </GuideSection>
 
     <GuideSection id="publish" number="10" title="Publish an app">

@@ -2,7 +2,7 @@
 
 Massively multi-user apps with no central database. LastDB Cloud relays end-to-end encrypted changes between invited participants. Each device checks signatures and hash links before applying shared history. Alpha. macOS on Apple Silicon.
 Website: https://thelastdb.com/
-Reviewed merged source: 3d8ef00f00bd529ad8e5f9c4b8c6b85c03d08c69 (3 December 2026). Installed releases may differ.
+Reviewed merged source: c4827d14322d1a4c66b2cb352b931cb882a8c90f (3 December 2026). Installed releases may differ.
 
 ## Choose a path
 
@@ -26,7 +26,7 @@ Read records by primary or alternate key, read a range under one hash, or list a
 
 A record replacement supplies the whole record. For directly permitted writes, local success follows the disk commit; it does not mean cloud upload has finished.
 
-Publisher-policy shares use member proposals that the publisher checks and accepts. A new Org MultiWriter database lets named Write members publish direct records on their own signed streams; the publisher still owns grants, snapshots, and cleanup.
+Read grants permit reading, Submit grants permit publisher-reviewed proposals, and Write grants permit direct changes on the member’s signed stream. The publisher owns grants, snapshots, and cleanup.
 
 LastDB Cloud is the backup and sharing service built into LastDB. It stores and carries encrypted data. LastDB owns record rules, recovery correctness, and cleanup decisions. This uses a central relay, not a peer-to-peer network.
 
@@ -81,7 +81,7 @@ socket="$HOME/.lastdb/folddb.sock"
 curl --fail-with-body --unix-socket "$socket" \
   -X POST http://localhost/api/apps/declare-schema \
   -H 'Content-Type: application/json' \
-  -d '{"app_id":"notes","schema":{"name":"notes/Note","schema_type":"Hash","record_keys":{"primary":{"kind":"hash"},"alternates":{}},"fields":["id","title","body"],"field_types":{"id":"String","title":"String","body":"String"},"field_descriptions":{"id":"Note id","title":"Title","body":"Note text"},"field_versions":{"id":1,"title":1,"body":1}}}'
+  -d '{"app_id":"notes","schema":{"name":"notes/Note","schema_type":"Hash","record_keys":{"primary":{"kind":"hash"}},"fields":["id","title","body"],"field_types":{"id":"String","title":"String","body":"String"},"field_descriptions":{"id":"Note id","title":"Title","body":"Note text"},"field_versions":{"id":1,"title":1,"body":1}}}'
 ```
 
 ```sh

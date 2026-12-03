@@ -1,5 +1,5 @@
 // Copyable examples for the current app API. Reviewed against LastDB source
-// revision 3d8ef00f00bd529ad8e5f9c4b8c6b85c03d08c69.
+// revision c4827d14322d1a4c66b2cb352b931cb882a8c90f.
 export const OWNER_SOCKET = '$HOME/.lastdb/folddb.sock';
 // Older installed releases keep sockets beneath data/. Select only an existing socket.
 const socketSetup = name => `socket="$HOME/.lastdb/${name}"
@@ -11,7 +11,7 @@ export const SCHEMA_DECLARE = `${socketSetup('folddb.sock')}
 curl --fail-with-body --unix-socket "$socket" \\
   -X POST http://localhost/api/apps/declare-schema \\
   -H 'Content-Type: application/json' \\
-  -d '{"app_id":"notes","schema":{"name":"notes/Note","schema_type":"Hash","record_keys":{"primary":{"kind":"hash"},"alternates":{}},"fields":["id","title","body"],"field_types":{"id":"String","title":"String","body":"String"},"field_descriptions":{"id":"Note id","title":"Title","body":"Note text"},"field_versions":{"id":1,"title":1,"body":1}}}'`;
+  -d '{"app_id":"notes","schema":{"name":"notes/Note","schema_type":"Hash","record_keys":{"primary":{"kind":"hash"}},"fields":["id","title","body"],"field_types":{"id":"String","title":"String","body":"String"},"field_descriptions":{"id":"Note id","title":"Title","body":"Note text"},"field_versions":{"id":1,"title":1,"body":1}}}'`;
 
 export const CLI_READ_ONE = 'lastdb get notes/Note --key-hash n1 --json';
 
@@ -63,16 +63,17 @@ export const PUBLISH_MANIFEST = `{
   "app_id": "notes-app",
   "version": "1.0.0",
   "description": "A local notes app",
-  "dependencies": [],
+  "dependencies": {},
   "schemas": [
     {
       "name": "Note",
       "schema_type": "Hash",
-      "record_keys": { "primary": { "kind": "hash" }, "alternates": {} },
-      "fields": ["id", "title", "body"],
-      "field_types": { "id": "String", "title": "String", "body": "String" },
-      "field_descriptions": { "id": "Note id", "title": "Title", "body": "Note text" },
-      "field_versions": { "id": 1, "title": 1, "body": 1 }
+      "record_keys": { "primary": { "kind": "hash" } },
+      "fields": {
+        "id": { "type": "String", "description": "Note id", "version": 1 },
+        "title": { "type": "String", "description": "Title", "version": 1 },
+        "body": { "type": "String", "description": "Note text", "version": 1 }
+      }
     }
   ],
   "access": { "read": ["notes-app/Note"], "write": ["notes-app/Note"], "extensions": [] }

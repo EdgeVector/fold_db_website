@@ -1039,8 +1039,8 @@ window.GUIDE_LAYERS = {
     {
       "id": "sharing",
       "title": "Sharing",
-      "summary": "LastDB supports Publisher sharing by default and an explicitly created MultiWriter mode, with different rules for shared writes.",
-      "why": "Publisher mode routes member changes through proposals; MultiWriter permits named writers to commit directly under their own stream identities.",
+      "summary": "Signed grants decide whether a member reads, proposes a change, or writes directly.",
+      "why": "The same grant rules connect app permissions, local writes, signed streams, and relay access.",
       "children": [],
       "parts": [
         "member-publish",
@@ -1063,7 +1063,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "from": "signed-streams",
-          "text": "Signed birth policy, grants, direct entries, and Publisher-mode proposals."
+          "text": "Signed birth, grants, direct entries, and proposals."
         },
         {
           "from": "interface",
@@ -1081,11 +1081,10 @@ window.GUIDE_LAYERS = {
         }
       ],
       "guarantees": [
-        "In Publisher mode, only the publisher signs a shared change that counts as committed.",
-        "Proposal authorization uses the role in force at the proposal's signed order value.",
-        "The member checks the same record rule before signing; a local pass is not publisher acceptance.",
-        "MultiWriter mode requires explicit owner creation through the multi_writer API and relay support for that capability.",
-        "MultiWriter uses named Read and Write grants. Permitted writers commit directly to their own signed streams; the owner alone publishes snapshots and requests cleanup."
+        "Read permits reading. Submit permits proposals. Write permits direct changes and attachment uploads.",
+        "The publisher checks each proposal against its signed authorization and current record.",
+        "A direct writer commits the record and signed entry together. Other devices receive it through sync.",
+        "Only the publisher manages grants, publishes snapshots, and directs cloud cleanup."
       ],
       "contracts": [
         "publisher-sharing",
@@ -1093,11 +1092,10 @@ window.GUIDE_LAYERS = {
         "recovery-cleanup"
       ],
       "how": [
-        "Choose Publisher sharing by default, or have the owner explicitly create MultiWriter mode when its relay supports it.",
-        "In Publisher mode, check the member’s current role, record creator, and expected state on its local replica.",
-        "Sign and queue only a Publisher-mode proposal that passes; return a reason for a local refusal.",
-        "In Publisher mode, have the publisher check its own current record and the role at the proposal’s signed order, then sign a decision.",
-        "In MultiWriter mode, apply an allowed direct write under the writer’s own stream; keep snapshot publication and cleanup with the owner."
+        "Read the member’s strongest active grant; public access can grant Read only.",
+        "For Submit, check the record creator and expected state before signing a file-free proposal.",
+        "Have the publisher accept or decline the proposal against its own record.",
+        "For Write, commit and sign directly on the member’s stream."
       ]
     },
     {
@@ -1450,7 +1448,7 @@ window.GUIDE_LAYERS = {
     {
       "id": "publisher-sharing",
       "title": "Shared write authority",
-      "summary": "The signed birth fixes the write policy. Publisher grants authorize proposals or direct Org writes across apps, storage, and the relay.",
+      "summary": "Publisher-signed grants authorize reading, proposals, and direct writes across apps, storage, and the relay.",
       "participants": [
         {
           "layer": "apps",
@@ -1462,7 +1460,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "layer": "sharing",
-          "role": "Use the birth policy and signed grants to authorize direct member changes or publisher-reviewed proposals."
+          "role": "Use signed grants to authorize direct member changes or publisher-reviewed proposals."
         },
         {
           "layer": "relay",
@@ -1478,21 +1476,22 @@ window.GUIDE_LAYERS = {
         }
       ],
       "guarantees": [
-        "The birth fixes Publisher or MultiWriter policy for the database. A link does not change it.",
-        "Publisher-policy members submit proposals. The publisher checks the cited grant and current record before accepting them.",
-        "MultiWriter named Write members commit and sign directly on their own streams. Read members cannot write.",
-        "Both policies keep grants, snapshots, and cloud cleanup with the publisher."
+        "Read, Submit, and Write grants apply to the same kind of database. Creation has no write-mode selector.",
+        "Submit members propose changes. The publisher checks the cited grant and current record before accepting them.",
+        "Write members commit and sign directly on their own streams. Read members cannot write.",
+        "Grants, snapshots, and cloud cleanup remain the publisher’s responsibility."
       ],
       "limits": [
-        "MultiWriter needs explicit creation with multi_writer: true and a relay advertising support. Existing databases keep their policy.",
-        "MultiWriter permits named Read and Write grants only. Submit and public any grants are refused.",
+        "A public any grant permits Read only. A later weaker grant does not cancel a stronger grant still in force.",
+        "A Submit member may create records and propose changes to records it created.",
         "Proposals carry one mutation and no attachments. Direct writes use the normal batch and attachment limits.",
         "Local applied does not mean relay upload or delivery to another device. Pending does not mean publisher acceptance.",
-        "Grant expiry does not erase downloaded records. A share link carries a key but grants no permission."
+        "Grant expiry does not erase downloaded records. A share link carries a key but grants no permission.",
+        "Merged node behavior and a deployed relay’s support are separate facts."
       ],
       "how": [
-        "Read the signed birth and the grants held by this node.",
-        "Route a permitted write to a direct commit or, under Publisher policy, a proposal.",
+        "Read the signed birth and grants held by this node.",
+        "Route a permitted write to a direct commit for Write or a proposal for Submit.",
         "A direct writer commits the record and signed entry together. Receivers verify its authority and replay it.",
         "For proposals, the publisher checks the historical grant and current record, then signs acceptance or refusal."
       ],
