@@ -11,7 +11,7 @@ export const SCHEMA_DECLARE = `${socketSetup('folddb.sock')}
 curl --fail-with-body --unix-socket "$socket" \\
   -X POST http://localhost/api/apps/declare-schema \\
   -H 'Content-Type: application/json' \\
-  -d '{"app_id":"notes","schema":{"name":"notes/Note","schema_type":"Hash","record_keys":{"primary":{"kind":"hash"}},"fields":["id","title","body"],"field_types":{"id":"String","title":"String","body":"String"},"field_descriptions":{"id":"Note id","title":"Title","body":"Note text"},"field_versions":{"id":1,"title":1,"body":1}}}'`;
+  -d '{"app_id":"notes","schema":{"name":"notes/Note","schema_type":"Hash","record_keys":{"primary":{"kind":"hash"},"alternates":{}},"fields":["id","title","body"],"field_types":{"id":"String","title":"String","body":"String"},"field_descriptions":{"id":"Note id","title":"Title","body":"Note text"},"field_versions":{"id":1,"title":1,"body":1}}}'`;
 
 export const CLI_READ_ONE = 'lastdb get notes/Note --key-hash n1 --json';
 
@@ -68,7 +68,7 @@ export const PUBLISH_MANIFEST = `{
     {
       "name": "Note",
       "schema_type": "Hash",
-      "record_keys": { "primary": { "kind": "hash" } },
+      "record_keys": { "primary": { "kind": "hash" }, "alternates": {} },
       "fields": {
         "id": { "type": "String", "description": "Note id", "version": 1 },
         "title": { "type": "String", "description": "Title", "version": 1 },
