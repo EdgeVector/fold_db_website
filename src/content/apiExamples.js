@@ -69,11 +69,10 @@ export const PUBLISH_MANIFEST = `{
       "name": "Note",
       "schema_type": "Hash",
       "record_keys": { "primary": { "kind": "hash" }, "alternates": {} },
-      "fields": {
-        "id": { "type": "String", "description": "Note id", "version": 1 },
-        "title": { "type": "String", "description": "Title", "version": 1 },
-        "body": { "type": "String", "description": "Note text", "version": 1 }
-      }
+      "fields": ["id", "title", "body"],
+      "field_types": { "id": "String", "title": "String", "body": "String" },
+      "field_descriptions": { "id": "Note id", "title": "Title", "body": "Note text" },
+      "field_versions": { "id": 1, "title": 1, "body": 1 }
     }
   ],
   "access": { "read": ["notes-app/Note"], "write": ["notes-app/Note"], "extensions": [] }

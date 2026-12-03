@@ -38,7 +38,7 @@ export default function Docs() {
     <section className="fg-section" id="contents"><div className="fg-rail">On this page</div><div className="fg-body"><h2>Task guide.</h2><ol className="fg-steps">{DOC_PAGES.map((p, i) => <li key={p.path}><span className="fg-num">{String(i + 1).padStart(2, '0')}</span><div><h3><Link to={p.path}>{p.title}</Link></h3><p>{p.summary}</p></div></li>)}</ol></div></section>
     <section className="fg-section" id="topics"><div className="fg-rail">Related</div><div className="fg-body"><h2>Build, share, and understand.</h2><div className="fg-cards">
       <div className="fg-cardx fg-c2"><small>CLOUD</small><h3><Link to="/cloud">LastDB Cloud</Link></h3><p>Cloud backup, sharing, pricing, and setup.</p></div>
-      <div className="fg-cardx fg-c1"><small>SHARE</small><h3><Link to="/docs/sharing">Share a database</Link></h3><p>Understand access grants, member proposals, and direct Org writes.</p></div>
+      <div className="fg-cardx fg-c1"><small>SHARE</small><h3><Link to="/docs/sharing">Share a database</Link></h3><p>Understand Read, Submit, and Write grants, member proposals, and direct writes.</p></div>
       <div className="fg-cardx fg-c2"><small>PUBLISH</small><h3><Link to="/docs/publishing">Publish an app</Link></h3><p>Prepare an app release for the registry.</p></div>
       <div className="fg-cardx fg-c3"><small>DEVELOP</small><h3><Link to="/developer">Build an app</Link></h3><p>Use the app API, schemas, and native requests.</p></div>
       <div className="fg-cardx fg-c4"><small>EXPLORE</small><h3><a href={PRODUCT.guide}>Interactive system guide</a></h3><p>Open the system diagram and explore each layer.</p></div>
