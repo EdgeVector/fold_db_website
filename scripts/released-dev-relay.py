@@ -32,16 +32,19 @@ def main():
         ["node", "--input-type=module", "-e",
          "import {OPERATION_COMMANDS as c} from './src/content/operations.js'; console.log(c.restoreFresh)"],
         cwd=guide, text=True)
+    dev_command = command.replace("--env prod", "--env dev")
+    if dev_command == command:
+        raise RuntimeError("Published fresh-home restore command does not select production")
 
     class GuideDevice(personal.Device):
         def restore(self, phrase, databases=()):
             if databases:
                 return super().restore(phrase, databases)
-            # Run exactly the published command without the original Mac's environment or credentials.
+            # Run the published interaction against DEV without the original Mac's environment or credentials.
             with tempfile.TemporaryDirectory(dir=out.resolve()) as home:
                 env = {"HOME": home, "PATH": f"{prefix}/bin:/usr/bin:/bin"}
-                result = subprocess.run(["/bin/bash", "-c", command], env=env, cwd=home,
-                                        input=f"{dev}\n{phrase}\n", capture_output=True, text=True)
+                result = subprocess.run(["/bin/bash", "-c", dev_command], env=env, cwd=home,
+                                        input=f"{phrase}\n", capture_output=True, text=True)
                 if result.returncode:
                     detail = result.stderr
                     for word in phrase.split():
