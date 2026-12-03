@@ -26,12 +26,10 @@ export const OPERATION_COMMANDS = {
   connectBackup: `lastdb cloud connect --env prod`,
   restoreFresh: `(
   set -e
-  printf 'Relay URL: ' >&2
-  read -r RELAY
   printf 'Recovery phrase: ' >&2
   read -rs PHRASE
   printf '\\n' >&2
-  printf '%s' "$PHRASE" | lastdb backup restore --recovery-phrase-stdin --relay-url "$RELAY" --into "$HOME/.lastdb-recovered" --json
+  printf '%s' "$PHRASE" | lastdb backup restore --recovery-phrase-stdin --env prod --into "$HOME/.lastdb-recovered" --json
 )`,
   restore: `read -s RECOVERY_PHRASE\nprintf '\\n'\nprintf '%s' "$RECOVERY_PHRASE" | lastdb --data-dir "$HOME/.lastdb" cloud restore --recovery-phrase-stdin --into "$HOME/.lastdb-recovered"\nunset RECOVERY_PHRASE`,
   stopFreshServices: `(

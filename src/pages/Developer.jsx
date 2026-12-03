@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CopyBlock from '../components/CopyBlock';
 import { FACTS, PRODUCT } from '../content/product';
-import { APP_SOCKET_READ, CLI_READ_ONE, HEALTH, LIST_KEYS, READ_ONE, SCHEMA_DECLARE, WRITE_CREATE, WRITE_REPLACE } from '../content/apiExamples';
+import { APP_SOCKET_READ, CLI_READ_ONE, HEALTH, LIST_KEYS, READ_ONE, SCHEMA_DECLARE, WRITE_CREATE, WRITE_INLINE_FILE, WRITE_REPLACE } from '../content/apiExamples';
 
 function Code({ head, children }) {
   return <div className="fg-code"><div className="fg-code-head">{head}</div><CopyBlock text={children} /></div>;
@@ -29,16 +29,16 @@ export default function Developer() {
           <Link to="/docs/publishing" className="fg-btn">Publish an app</Link>
         </div>
       </div>
-      <nav className="fg-more" aria-label="On this page">On this page: <a href="#concepts">Concepts</a> · <a href="#health">Health</a> · <a href="#schema">Schema</a> · <a href="#records">Read and write</a> · <a href="#list">List keys</a> · <a href="#batching">Batching</a> · <a href="#errors">Errors</a> · <a href="#share">Sharing</a> · <a href="#publish">Publishing</a></nav>
+      <nav className="fg-more" aria-label="On this page">On this page: <a href="#concepts">Concepts</a> · <a href="#health">Health</a> · <a href="#schema">Schema</a> · <a href="#records">Read and write</a> · <a href="#list">List keys</a> · <a href="#batching">Batching</a> · <a href="#cli">Command line</a> · <a href="#errors">Errors</a> · <a href="#share">Sharing</a> · <a href="#publish">Publishing</a></nav>
     </section>
 
     <GuideSection id="concepts" number="01" title="Purpose and model">
       <h2>Purpose, inputs, outputs, and limits.</h2>
-      <div className="fg-two"><p><strong>Purpose.</strong> Store app data locally in named schemas, then address each record by a declared key.</p><p><strong>Inputs and outputs.</strong> Send JSON over the owner socket or a registered app socket. Reads return one result per request item. Writes return durable revisions or a conflict.</p></div>
+      <div className="fg-two"><p><strong>Purpose.</strong> Store app data locally in named schemas, then address each record by a declared key.</p><p><strong>Inputs and outputs.</strong> Send JSON over the owner socket or a registered app socket. Reads return one result per request item. Writes return applied revisions or a pending proposal.</p></div>
       <p><strong>Guarantees.</strong> A record replacement supplies the complete record and uses a revision condition; create requires an absent key. For directly permitted writes, the reply follows the local disk commit. It does not say cloud sync is complete. Ordinary file sync on macOS does not promise survival of every power cut; see the <Link to="/docs/how-storage-works#contract">storage boundary</Link>.</p>
-      <p><strong>Limits.</strong> There is no unkeyed record query. A paged <code>keys_only</code> read lists primary keys for one schema. It does not return records.</p>
+      <p><strong>Limits.</strong> There is no unkeyed record query. A paged <code>keys_only</code> read lists primary keys for one schema. It does not return records. Each write request accepts up to 1,024 mutations and the app socket accepts an 8 MiB body. An inline file is limited to 64 KiB.</p>
       <dl className="fg-faq"><div><dt>Schema</dt><dd>A named record type with fields and a primary key. It can mark fields for alternate lookup or sorted reads.</dd></div><div><dt>Record</dt><dd>The complete field values at one primary key.</dd></div><div><dt>Revision</dt><dd>The version token returned by a read. A replace or delete must send the revision it read.</dd></div><div><dt>Database</dt><dd>Omit <code>database</code> to use the personal database. Name a database to address its records.</dd></div></dl>
-      <p className="fg-note">Source review: {PRODUCT.reviewed} at <a href={`${PRODUCT.source}docs/app-api.md`}>docs/app-api.md</a> and <a href={`${PRODUCT.source}lastdb_node/app-api.json`}>lastdb_node/app-api.json</a>. That documents merged source, not every released version.</p>
+      <p className="fg-note">Source review: {PRODUCT.reviewed} at <a href={`${PRODUCT.source}docs/app-api.md`}>the behavioral guide</a>, <a href={`${PRODUCT.source}contracts/lastdb_api/`}>the Rust wire contract</a>, and the <a href={`${PRODUCT.source}contracts/snapshots/lastdb-app-api.openapi.json`}>generated app API contract</a>. These describe this source revision, not every released version. The socket protocol is API 53 (minimum 52); the app API remains version 1.</p>
     </GuideSection>
 
     <GuideSection id="health" number="02" title="Check the node">
@@ -58,10 +58,11 @@ export default function Developer() {
       <div className="fg-code-stack"><div><Code head="Create · POST /v1/write">{WRITE_CREATE}</Code><p className="fg-note">Create succeeds only when the key is absent. A direct-write list commits together or reports a conflict. The app socket limits the request body to 8 MiB; a member proposal accepts one mutation.</p></div><div><Code head="Read by primary key · POST /v1/read">{READ_ONE}</Code><p className="fg-note">The matching result contains the complete record and its <code>revision</code>. A record read names a primary or alternate key, or a range. Key listing uses the separate keys_only form below.</p></div><div><Code head="Replace · pass the revision from the read">{WRITE_REPLACE}</Code><p className="fg-note">Replace sends the complete new record. If its revision is stale, LastDB returns <code>409 conflict</code>; read again and resolve the change.</p></div></div>
       <h3>Open a second Terminal and read your note.</h3>
       <Code head="Read from the LastDB CLI">{CLI_READ_ONE}</Code>
-      <p>Look for <code>First note</code> and <code>Hello</code> in the returned fields. The CLI reads the record you created above. You can close the first Terminal.</p>
+      <p>After the replacement, look for <code>Revised title</code> and <code>Updated text</code> in the returned fields. The CLI reads the record you created above. You can close the first Terminal.</p>
       <details><summary>Use the registered app socket</summary><Code head="Installed app · registered notes grant required">{APP_SOCKET_READ}</Code><p>The app must be installed and hold a grant for this schema. Declaring a schema through the owner socket does not register that grant; setting the header alone does not authorize access.</p></details>
+      <details><summary>Attach a small inline file</summary><Code head="Write · inline file path, at most 64 KiB">{WRITE_INLINE_FILE}</Code><p>Replace the example path with a regular file outside the LastDB home. LastDB reads that file on write. A non-<code>keys_only</code> read returns <code>inline_file.data</code> as standard base64 with the file metadata. A regular <code>file</code> stays a path reference; its bytes do not pass through the app API.</p></details>
       <details><summary>Use the Rust app client</summary>
-        <p><code>lastdb_app_client</code> uses the same app API and grants as the TypeScript SDK. The reviewed crate is a Git dependency, not a crates.io release. Pin the reviewed source in your <code>Cargo.toml</code>:</p>
+        <p><code>lastdb_app_client</code> uses the same app API and grants as the TypeScript SDK. This revision is 0.27.0; crates.io currently lists 0.26.0, so use the Git dependency for the source shown here:</p>
         <Code head="Cargo.toml dependency">{`[dependencies.lastdb_app_client]
 git = "https://github.com/EdgeVector/lastdb"
 rev = "${PRODUCT.revision}"`}</Code>
@@ -107,9 +108,23 @@ lastdb dev status --json
 lastdb dev exec owner -- lastdb status`}</Code><p>Sessions keep their own database homes and app directories. <code>status --json</code> reports each node’s database, readiness, build, and owner/app socket paths. <code>down</code> stops the processes and retains their data. <code>down --delete</code> also removes that session’s private directory. Python 3 is required. These commands describe the reviewed source; check <code>lastdb dev --help</code> on your installed release.</p><p>For an app checkout with <code>lastdb-app.json</code>, place its schemas and register its declared access, then run your app command with its grant:</p><Code head="Replace the path, app ID, and command for your checkout">{`lastdb dev install owner /path/to/notes-app
 lastdb dev exec --as-app notes-app owner -- node /path/to/notes-app/main.js
 lastdb dev down`}</Code><p>Install does not build, publish, or activate an app release. <code>--as-app</code> selects the app socket and registered ID; ordinary <code>dev exec</code> runs in the owner context. Separate data directories are not a security sandbox.</p><p><a href={`${PRODUCT.source}scripts/dev/session.py`}>Session implementation</a></p></details>
+      <details><summary>Create and check an app checkout</summary>
+        <p><code>lastdb dev init</code> creates a TypeScript starter with a manifest, a <code>Note</code> schema, and a write/read example. <code>lastdb dev check</code> runs the manifest's prepare, install, and probe steps on a temporary local node; it does not publish the app or verify a registry release.</p>
+        <Code head="Starter app and local check">{`lastdb dev init notes-app
+cd notes-app
+bun install
+lastdb dev check --json`}</Code>
+        <p>The starter pins <code>@lastdb/app-sdk</code> 0.27.0. Check on an installed release with <code>lastdb dev --help</code>; these commands describe the reviewed source.</p>
+      </details>
+      <details><summary>Run an installed app on one database</summary>
+        <p>An operator can prepare the installed app's schemas for a named database, then run it with a socket bound to that database. Replace the database name, installed app ID, and command below:</p>
+        <Code head="Database-bound launch">{`lastdb --db work app prepare notes-app
+lastdb --db work app run notes-app ./bin/notes-app`}</Code>
+        <p>The launcher supplies a database-specific app data directory. Omitted database fields use the bound database; an explicit selector must resolve to it. Normal app grants still apply. A node restart closes bound sockets, so launch the app again after restart.</p>
+      </details>
       <details><summary>Run a shared notes example</summary>
         <p>Install LastDB, Node.js and Bun. In an empty folder save <a href="/examples/shared-notes.mjs" download>shared-notes.mjs</a>, then run these commands. The example creates a named session with a local relay and three isolated nodes. It uses each participant’s owner socket to demonstrate database permissions.</p>
-        <Code head="Shared notes · released JavaScript SDK">{`npm install https://github.com/EdgeVector/lastdb/releases/download/sdk-v0.25.0/lastdb-app-sdk-0.25.0.tgz
+        <Code head="Shared notes · released JavaScript SDK">{`npm install --save-exact @lastdb/app-sdk@0.27.0
 node shared-notes.mjs`}</Code>
         <p>The reader cannot write. The writer’s note waits while the owner is offline. Once the owner publishes it, the reader sees the note. The example stops the session and keeps its sample data. To reopen it, use <code>lastdb dev --session NAME up</code> with the name printed at startup.</p>
       </details>
@@ -128,8 +143,11 @@ lastdb dev --session cloud-dev down`}</Code>
       <p>Read batches can return HTTP 200 with an error on one item. When an alternate key is still being filled after a wait of up to ten seconds, that item has code <code>key_filling</code>. A whole-request refusal uses HTTP 400 and <code>Retry-After: 1</code>. The TypeScript SDK’s <code>isKeyFilling</code> helper recognizes both forms; your app decides when to retry. Primary-key reads and other keys do not wait.</p>
       <p><code>schema_absent</code> means this node does not hold that exact schema. A whole-call refusal uses HTTP 404; a batched read puts the error on its item. Install or declare the schema before retrying. A missing record in an existing schema instead returns no records. TypeScript’s <code>isSchemaAbsent</code> and Rust’s <code>is_schema_absent</code> recognize the code.</p>
       <details><summary>Retry busy refusals without repeating unknown writes</summary>
-        <p>TypeScript’s <code>isBusy</code> recognizes <code>busy</code>, <code>enrolling</code>, and <code>birth_pending</code>. Rust’s <code>retry_busy</code> also recognizes HTTP 503. Its default budget is four attempts with a growing wait starting at 50 ms. A supplied <code>Retry-After</code> takes precedence, capped at ten seconds.</p>
+        <p>TypeScript’s <code>isBusy</code> recognizes <code>busy</code>, <code>upgrading</code>, and <code>birth_pending</code>. Rust’s <code>retry_busy</code> also recognizes HTTP 503. Its default budget is four attempts with a growing wait starting at 50 ms. A supplied <code>Retry-After</code> takes precedence, capped at ten seconds.</p>
         <p>Rust’s retry helper returns conflicts, missing-schema errors, and transport failures immediately. A timeout does not say whether a write committed. Read the records before deciding what to send again. Keep the same proposal ID and body when retrying a proposal. For read-item busy errors, use <code>fail_on_busy</code> inside the closure, or convert the selected item there. TypeScript supplies error predicates, not an automatic retry loop.</p>
+      </details>
+      <details><summary>Other request limits</summary>
+        <p>A read request holds at most 64 items. Pages default to 100 records or keys and cap at 1,000. A write request accepts at most 1,024 mutations. Changes pages default to and cap at 500 entries; each database keeps the newest 250,000 change entries. Each manifest access list holds at most 256 names. The generated contract exposes these values as <code>x-lastdb-limits</code>.</p>
       </details>
       <p>Rust’s optional <code>retry_key_filling</code> helper retries only that error, for a bounded number of attempts. Convert read items with <code>into_records</code> or <code>into_keys</code> inside its closure so item errors reach the helper. Other errors return immediately. See the <a href={`${PRODUCT.source}lastdb_app_client/src/retry.rs`}>retry contract</a>.</p>
     </GuideSection>

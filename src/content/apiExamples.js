@@ -1,5 +1,5 @@
 // Copyable examples for the current app API. Reviewed against LastDB source
-// revision 5d9157e834f82299dab8348da4d17259822f453f.
+// revision 60fea59a74048d88f8d2be67d1616e1231299196.
 export const OWNER_SOCKET = '$HOME/.lastdb/folddb.sock';
 // Older installed releases keep sockets beneath data/. Select only an existing socket.
 const socketSetup = name => `socket="$HOME/.lastdb/${name}"
@@ -32,6 +32,12 @@ curl --fail-with-body --unix-socket "$socket" \\
   -X POST http://localhost/v1/write \\
   -H 'Content-Type: application/json' \\
   -d '{"mutations":[{"schema":"notes/Note","op":"replace","key":{"hash":"n1"},"revision":"REVISION_FROM_READ","record":{"id":"n1","title":"Revised title","body":"Updated text"}}]}'`;
+
+export const WRITE_INLINE_FILE = `${socketSetup('folddb.sock')}
+curl --fail-with-body --unix-socket "$socket" \\
+  -X POST http://localhost/v1/write \\
+  -H 'Content-Type: application/json' \\
+  -d '{"mutations":[{"schema":"notes/Note","op":"create","key":{"hash":"n2"},"record":{"id":"n2","title":"Note with attachment","body":"Hello"},"inline_file":{"path":"/Users/me/notes/diagram.png","name":"diagram.png","media_type":"image/png"}}]}'`;
 
 export const LIST_KEYS = `${socketSetup('folddb.sock')}
 curl --fail-with-body --unix-socket "$socket" \\

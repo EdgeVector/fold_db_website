@@ -33,7 +33,7 @@ window.GUIDE_STORIES = [
         text: 'The read captures matching memory and disk state. It reuses a warm record when available; otherwise it fetches the missing key from that storage view.',
         why: 'A concurrent write must not make one read combine mismatched states.', part: 'core-state' },
       { layer: 'disk', title: 'Return the record or confirmed absence',
-        text: 'On a cache miss, storage checks committed logged values and run files. LastDB returns the whole record, or reports that the key is absent in the local view. It does not fetch a missing record from the cloud on demand.',
+        text: 'On a cache miss, storage checks committed logged values and run files. LastDB returns the whole record, or reports that the key is absent in the local view. A record read includes base64 inline-file bytes when present. It does not fetch a missing record from the cloud on demand.',
         why: 'Background sync and local keyed reads have separate jobs.', part: 'query-replies' }
     ]
   },
@@ -58,7 +58,7 @@ window.GUIDE_STORIES = [
     id: 'recover', title: 'Recover a database', summary: 'Start from a checkpoint, then follow later signed changes.',
     steps: [
       { layer: 'sync', title: 'Choose the recovery source',
-        text: 'Fresh-home restore uses the owner’s recovery phrase, a relay, and a new destination. It always restores the default database; repeat --database with an owned database ID to restore another. A received database needs its publisher-supplied read key.',
+        text: 'Fresh-home restore uses the owner’s recovery phrase, a relay, and a new destination. Without an explicit relay or environment, it uses the saved relay or defaults to PROD. It always restores the default database; repeat --database with an owned database ID to restore another. A received database needs its publisher-supplied read key.',
         why: 'Recovery needs the right identity and keys before it can trust stored bytes.', part: 'restore' },
       { layer: 'disk', title: 'Verify the newest checkpoint',
         text: 'Fresh-home restore checks the newest snapshot, manifest, and files before installing them. An installation failure returns an error; there is no older-checkpoint fallback. A joining database adopts a snapshot if the relay has one.',
