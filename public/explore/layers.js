@@ -1588,7 +1588,7 @@ window.GUIDE_LAYERS = {
       ],
       "how": [
         "Sign the manifest’s dependencies, schema IDs, and pinned source commit, then verify them during installation.",
-        "Check API compatibility and schema definitions. The app and owner API definitions live in contracts/lastdb_api; generated snapshots describe their wire formats.",
+        "Use shared definitions for the app and owner APIs, signed catalogs, and schema access. CI compares generated contract snapshots; runtime code still checks compatibility and permissions.",
         "Register declared access when activating the app."
       ],
       "parts": [
