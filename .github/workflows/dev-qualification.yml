@@ -29,7 +29,9 @@ jobs:
           python-version: '3.12'
       - name: Build the release-matched synthetic relay
         working-directory: engine
-        run: cargo build --locked -p reference_relay --bin reference_relay --bin entry_audit
+        run: |
+          python -m pip install cryptography
+          cargo build --locked -p reference_relay --bin reference_relay --bin entry_audit
       - name: Run released binaries against bounded synthetic relay
         env:
           RELEASE_SHA: ${{ steps.release.outputs.sha }}
