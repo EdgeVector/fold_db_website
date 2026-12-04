@@ -311,7 +311,7 @@ window.GUIDE_LAYERS = {
     {
       "id": "schemas-records",
       "title": "Schemas and records",
-      "summary": "Schemas define fields, while each schema owns its records and attachment references.",
+      "summary": "Compatible app declarations combine into one schema. Each schema owns its records and attachment references.",
       "why": "Separating definitions from record values prevents shared field names from implying shared data.",
       "children": [],
       "parts": [
@@ -330,7 +330,7 @@ window.GUIDE_LAYERS = {
       "inputs": [
         {
           "from": "interface",
-          "text": "A schema declaration or a complete record mutation."
+          "text": "An app’s field declaration or a complete record mutation."
         },
         {
           "from": "storage",
@@ -345,6 +345,7 @@ window.GUIDE_LAYERS = {
       ],
       "guarantees": [
         "A schema owns its record values even when another schema reuses the same field definition.",
+        "Schema declarations preserve omitted fields; record replacements do not.",
         "A record keeps one metadata block and explicit attachment markers."
       ],
       "contracts": [
@@ -352,7 +353,7 @@ window.GUIDE_LAYERS = {
         "recovery-cleanup"
       ],
       "how": [
-        "Declare fields and schema-owned keys.",
+        "Combine compatible field declarations under one schema name; preserve fields omitted by a declaration.",
         "Read or replace the complete record value.",
         "Track its metadata and attachment markers."
       ]
@@ -1333,18 +1334,20 @@ window.GUIDE_LAYERS = {
         "Computed key entries follow the current record fields in the same transaction, including replay."
       ],
       "limits": [
+        "A schema declaration is not a record patch. Record replacements must include every field the caller wants to keep.",
         "There is no arbitrary field-value scan.",
         "A paged schema key listing returns keys, not full records.",
         "A native key fill waits up to ten seconds on a read, then returns a filling error. Repair derives entries from marked fields."
       ],
       "how": [
-        "Declare a schema and its keys.",
+        "Declare the fields an app uses. LastDB reconciles them with the installed schema and preserves compatible fields from other declarations.",
         "Read by key; use a range under a known hash when needed.",
         "Use the returned primary key for a mutation."
       ],
       "parts": [
         "database",
         "schema",
+        "local-schema-declaration",
         "key",
         "alternate-keys",
         "record",

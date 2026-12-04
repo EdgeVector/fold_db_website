@@ -2,7 +2,7 @@
 
 Massively multi-user apps with no central database. LastDB Cloud relays end-to-end encrypted changes between invited participants. Each device checks signatures and hash links before applying shared history. Alpha. macOS on Apple Silicon.
 Website: https://thelastdb.com/
-Reviewed merged source: c4827d14322d1a4c66b2cb352b931cb882a8c90f (3 December 2026). Installed releases may differ.
+Reviewed merged source: 5eb6a3a63e6bc3a1b59691c563a770905f7fcb5e (3 December 2026). Installed releases may differ.
 
 ## Choose a path
 
@@ -21,6 +21,8 @@ Reviewed merged source: c4827d14322d1a4c66b2cb352b931cb882a8c90f (3 December 202
 LastSeek provides semantic search beside LastDB. It is available on the next channel; the live app catalog shows the current release.
 
 The signed registry lists pinned app releases for the node’s supported app API versions. Installation also checks declared compatibility, publisher identity, and consent. A recorded build is publication provenance, not a requirement to run that exact build.
+
+Apps declare the fields they use. LastDB combines compatible declarations under one schema name, retaining omitted fields. This changes definitions only: record replacement still requires every field the caller wants to keep.
 
 Read records by primary or alternate key, read a range under one hash, or list a schema’s primary keys one page at a time. Key listing returns keys, not record fields.
 
