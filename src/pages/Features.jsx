@@ -8,118 +8,35 @@ import { PRODUCT, FACTS } from '../content/product';
  *
  * The page also indexes the feature posts under /features/<slug>. A feature
  * post is about something you can install and open; engineering notes live
- * in the Dev Blog (/blog).
+ * in the Journal (/blog).
  */
 const GROUPS = [
   {
-    id: 'one-person',
-    rail: '01 · For one person',
-    heading: 'A database on your own Mac.',
+    id: 'one-person', rail: '01 · Local data', heading: 'Store and query on your Mac.',
     items: [
-      {
-        title: 'One node per person',
-        body:
-          'LastDB is one background service on your Mac. That is your node. It holds several named databases, some private and some shared. Local use needs no account and no network.',
-        to: '/explore/#diagram',
-        document: true,
-        link: 'How it fits together',
-      },
-      {
-        title: 'Read and write by key',
-        body:
-          `${FACTS.reads} Apps use the local Unix socket. A write replaces the whole record.`,
-        to: '/developer',
-        link: 'Developer guide',
-      },
-      {
-        title: 'Primary and alternate keys',
-        body:
-          'A schema names its fields and primary key. Marked fields provide alternate lookups. Record reads use known keys. A paged key listing returns primary keys only, not record fields.',
-        to: '/developer#schema',
-        link: 'Declare a schema',
-      },
-      {
-        title: 'Encrypted storage on disk',
-        body:
-          'Data is encrypted at rest. A successful directly permitted write follows a local disk commit. Cloud upload can finish later.',
-        to: '/docs/how-storage-works',
-        link: 'How storage works',
-      },
+      { title: 'Keyed records', body: FACTS.reads + ' Schema fields can provide alternate lookups.', to: '/developer#schema', link: 'Schemas and keys' },
+      { title: 'Encrypted disk storage', body: FACTS.writes + ' Data is encrypted at rest.', to: '/docs/how-storage-works', link: 'Storage and durability' },
     ],
   },
   {
-    id: 'many-people',
-    rail: '02 · For many people',
-    heading: 'Share a database by invitation.',
+    id: 'many-people', rail: '02 · Sharing', heading: 'Choose the database and its members.',
     items: [
-      {
-        title: 'A database is shared whole',
-        body:
-          `${FACTS.sharing} Data for a different audience goes in a different database.`,
-        to: '/developer#share',
-        link: 'Share a database',
-      },
-      {
-        title: 'Shared databases and access',
-        body:
-          'The publisher shares a whole database. Publisher-signed grants define access and expiry. The publisher’s LastDB alone reads and settles pending proposals.',
-        to: '/docs/sharing',
-        link: 'The sharing steps',
-      },
-      {
-        title: 'The publisher’s LastDB checks every proposal',
-        body: FACTS.sharing,
-        to: '/developer#share',
-        link: 'Who can write',
-      },
+      { title: 'Share a whole database', body: 'Every authorized reader receives the whole database. Keep data for different audiences in separate databases.', to: '/docs/sharing', link: 'Sharing steps and limits' },
+      { title: 'Three access roles', body: FACTS.sharing, to: '/docs/sharing', link: 'Read, Submit, and Write' },
     ],
   },
   {
-    id: 'cloud',
-    rail: '03 · The cloud',
-    heading: 'An encrypted cloud that cannot read your data.',
+    id: 'cloud', rail: '03 · Cloud', heading: 'Back up, sync, and recover.',
     items: [
-      {
-        title: 'Backup and recovery',
-        body:
-          'Cloud backup is optional. It keeps an encrypted copy of your database and lets you recover onto a new Mac. It connects without a name or an email address. Cloud storage for backup is a paid subscription.',
-        to: '/cloud',
-        link: 'Cloud backup and pricing',
-      },
-      {
-        title: 'It carries shared changes',
-        body:
-          'The cloud is a central service. It stores and passes along end-to-end encrypted bytes, and it runs none of an app’s code. Reads and writes happen on each person’s Mac.',
-        to: '/cloud',
-        link: 'Questions about the cloud',
-      },
+      { title: 'Encrypted cloud storage', body: 'LastDB Cloud stores and relays encrypted data. It cannot read record contents. Local use works without an account; cloud storage is paid.', to: '/cloud', link: 'Cloud and pricing' },
+      { title: 'Recovery onto a new Mac', body: 'Use your recovery phrase and relay access to restore the personal database. Additional owned databases need their IDs; received shares need their own access material.', to: '/docs/backup-recovery', link: 'Recovery guide' },
     ],
   },
   {
-    id: 'apps',
-    rail: '04 · Apps',
-    heading: 'Install an app by name. Publish your own.',
+    id: 'apps', rail: '04 · Apps', heading: 'Install an app or build your own.',
     items: [
-      {
-        title: 'The App Registry',
-        body:
-          'The App Registry is a signed list of apps. You install an app by name, and it runs on your Mac against your own LastDB.',
-        to: '/apps#registry',
-        link: 'Apps',
-      },
-      {
-        title: 'Apps on the signed registry',
-        body: 'The live catalog lists apps on stable and next. Brain and LastSecrets are starter apps. LastSeek is available on the next channel. Check the live registry for current entries and channels.',
-        to: '/apps#starter',
-        link: 'The starter apps',
-      },
-      {
-        title: 'Publishing',
-        body:
-          'An app has no server, so there is nothing to deploy. A release is a signed entry in the App Registry. Publishing needs a paid LastDB Cloud subscription. People who install the app pay nothing to use it.',
-        to: '/developer#publish',
-        link: 'Publish your app',
-      },
+      { title: 'Signed app catalog', body: 'Choose optional apps such as Brain, LastSecrets, and LastSeek. The live catalog shows current channels, requirements, and permissions.', to: '/apps', link: 'Browse apps' },
+      { title: 'Develop and publish', body: 'Start with a local TypeScript app. Publishing to the signed registry needs a paid Cloud subscription. Installing and using published apps is free.', to: '/developer#starter', link: 'Create an app' },
     ],
   },
 ];
@@ -159,9 +76,7 @@ export default function Features() {
         <h1>What LastDB <em>does today.</em></h1>
         <div className="fg-hero-row">
           <p>
-            Each person runs one LastDB on their own Mac. Apps read and write it by key.
-            A person can share a whole database with other people by invitation.
-            This page lists each part and links to the page that covers it.
+            A capability checklist for the current alpha. Open a task guide for commands, or <Link to="/about">read the overview</Link> to understand the product.
           </p>
           <div className="fg-actions">
             <Link to="/docs/install" className="fg-btn fg-btn-primary">Install LastDB</Link>
@@ -246,7 +161,7 @@ export default function Features() {
             ))}
           </ol>
           <p className="fg-note">
-            Engineering notes on how LastDB is built are in the <Link to="/blog">Dev Blog</Link>.
+            Engineering notes on how LastDB is built are in the <Link to="/blog">Journal</Link>.
           </p>
         </div>
       </section>

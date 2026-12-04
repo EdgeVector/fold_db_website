@@ -1,7 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import HubToMesh from '../components/HubToMesh';
-import { PRODUCT } from '../content/product';
+import Ferrofluid from '../components/Ferrofluid';
 
 const description = 'Build apps that let people share a database by invitation. LastDB Cloud relays encrypted changes. Each device verifies the signed history it receives.';
 
@@ -16,33 +15,19 @@ export default function Home() {
       <meta name="twitter:description" content={description} />
       <link rel="canonical" href="https://thelastdb.com/" />
     </Helmet>
-    <header className="fg-hero home-intro">
-      <p className="fg-eyebrow">{PRODUCT.platform} · Open source</p>
-      <h1>Massively multi-user apps with <em>no central database.</em></h1>
-      <p className="hero-sub">Build an app that lets people choose who they share data with. Their devices encrypt each change before LastDB Cloud relays it. The relay can’t read their records, and each device can check the history it receives.</p>
-      <div className="fg-actions"><Link className="fg-btn fg-btn-primary" to="/developer">Build with LastDB</Link><Link className="fg-btn" to="/docs/sharing">See how sharing works</Link></div>
-    </header>
-    <HubToMesh />
-    <section className="home-explore" aria-labelledby="home-explore-title">
-      <h2 id="home-explore-title">Explore LastDB</h2>
-      <nav className="home-explore-links" aria-label="Explore LastDB">
-        <Link to="/apps">
-          <span className="home-explore-label">App Registry <span aria-hidden="true">→</span></span>
-          <span className="home-explore-description">Find apps to run on your own device.</span>
-        </Link>
-        <Link to="/developer">
-          <span className="home-explore-label">Developer guide <span aria-hidden="true">→</span></span>
-          <span className="home-explore-description">Build and publish an app.</span>
-        </Link>
-        <Link to="/cloud">
-          <span className="home-explore-label">LastDB Cloud <span aria-hidden="true">→</span></span>
-          <span className="home-explore-description">Encrypted backup, sync, and sharing.</span>
-        </Link>
-        <a href="/explore/#diagram">
-          <span className="home-explore-label">How it works <span aria-hidden="true">→</span></span>
-          <span className="home-explore-description">Explore the layers and their contracts.</span>
-        </a>
-      </nav>
+    <section className="ferro-hero" aria-labelledby="home-title">
+      <header className="ferro-copy">
+        <p className="ferro-eyebrow">Local-first. Open source.</p>
+        <h1 id="home-title">Massively multi‑user apps.<em>No central database.</em></h1>
+        <p className="ferro-intro">Your app runs on each person’s device. LastDB Cloud connects them through encrypted sync and sharing.</p>
+      </header>
+      <Ferrofluid />
     </section>
+    <nav className="destination-links" aria-label="Explore LastDB">
+      <Link to="/cloud" className="destination-cloud"><span>LastDB Cloud</span><p>Encrypted backup, sync, and sharing.</p></Link>
+      <Link to="/about"><span>How it works</span><p>Your data, your apps, and how sharing connects them.</p></Link>
+      <Link to="/developer"><span>Build an app</span><p>Create a notes app, then explore the API.</p></Link>
+      <Link to="/apps"><span>Browse apps</span><p>Find apps to run on your own LastDB.</p></Link>
+    </nav>
   </>;
 }

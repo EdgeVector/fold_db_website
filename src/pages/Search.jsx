@@ -3,7 +3,9 @@ import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 
 const KINDS = ['All', 'Guide', 'Docs', 'Apps', 'Articles', 'Pages'];
-const words = value => value.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || [];
+// Match the ordinary task words people use without stemming unrelated identifiers.
+const taskWords = { sharing: 'share', shared: 'share', shares: 'share', installation: 'install', installing: 'install', installed: 'install', publishing: 'publish', published: 'publish', backups: 'backup', restoring: 'restore', restored: 'restore', keys: 'key', schemas: 'schema', records: 'record', apps: 'app' };
+const words = value => (value.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || []).map(word => Object.hasOwn(taskWords, word) ? taskWords[word] : word);
 export default function Search() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') || '';
@@ -24,8 +26,14 @@ export default function Search() {
     const terms = words(query);
     if (!terms.length) return [];
     const matches = (value, term) => words(value).some(word => word.startsWith(term));
-    return entries.filter(entry => (kind === 'All' || kind === entry.kind) && terms.every(term => matches(`${entry.title} ${entry.text}`, term)))
-      .map(entry => ({ ...entry, rank: terms.reduce((sum, term) => sum + (matches(entry.title, term) ? 10 : 0), 0) }))
+    return entries.filter(entry => (kind === 'All' || kind === entry.kind) && terms.every(term => matches(`${entry.title} ${entry.keywords || ''} ${entry.summary} ${entry.text}`, term)))
+      .map(entry => {
+        const relevance = terms.reduce((sum, term) => sum +
+          (matches(`${entry.title} ${entry.keywords || ''}`, term) ? 16 : matches(entry.summary, term) ? 8 : 0), 0);
+        const exactTitle = words(entry.title).join(' ') === terms.join(' ') ? (terms.length > 1 ? 40 : 8) : 0;
+        const currentTask = entry.kind === 'Articles' ? -12 : ({ Docs: 12, Apps: 12, Pages: 4, Guide: 2 }[entry.kind] || 0);
+        return { ...entry, rank: relevance + exactTitle + currentTask };
+      })
       .sort((a, b) => b.rank - a.rank || a.title.localeCompare(b.title));
   }, [entries, query, kind]);
   function update(key, value) {
@@ -35,14 +43,14 @@ export default function Search() {
   }
   return <>
     <Helmet><title>Search — LastDB</title><meta name="description" content="Search LastDB documentation, interactive layers, contracts, apps, and engineering articles." /><link rel="canonical" href="https://thelastdb.com/search" /></Helmet>
-    <header className="hero"><p className="eyebrow">Find your next step</p><h1>Search LastDB.</h1><p>Search the website and interactive guide. Historical articles are labeled in the results.</p></header>
+    <header className="hero"><p className="eyebrow">Find your next step</p><h1>Search LastDB.</h1><p>Search the website and interactive guide. Current task guides come first when they match. Historical articles are labeled.</p></header>
     <form className="site-search" role="search" onSubmit={event => event.preventDefault()}>
       <label htmlFor="site-query">What are you looking for?</label>
       <input id="site-query" type="search" value={query} placeholder="Try backup, keys, or sharing" onChange={event => update('q', event.target.value)} />
       <label htmlFor="site-kind">Search within</label><select id="site-kind" value={KINDS.includes(kind) ? kind : 'All'} onChange={event => update('kind', event.target.value)}>{KINDS.map(value => <option key={value}>{value}</option>)}</select>
     </form>
     <p role="status">{status === 'loading' ? 'Loading search…' : status === 'error' ? 'Search is unavailable. Use the page links below.' : query.trim() ? `${results.length} results` : 'Enter a few words to search.'}</p>
-    <ol className="search-results">{results.slice(0, 60).map(entry => <li key={entry.url}><a href={entry.url}><span className="eyebrow">{entry.kind}{entry.historical ? ' · Historical article' : ''}</span><h2>{entry.title}</h2></a><p>{entry.summary}</p></li>)}</ol>
+    <ol className="search-results">{results.slice(0, 60).map(entry => <li key={entry.url}><a href={entry.url}><span className="eyebrow">{entry.kind}{entry.historical ? ' · Historical article' : entry.kind === 'Articles' ? ' · Dated article' : ''}</span><h2>{entry.title}</h2></a><p>{entry.summary}</p></li>)}</ol>
     {results.length > 60 && <p>Showing the first 60 results. Add another word or choose a section to narrow your search.</p>}
     {status !== 'loading' && !results.length && <p>Browse <a href="/docs">use guides</a>, <a href="/developer">app development</a>, <a href="/explore/#diagram">system layers</a>, or <a href="/blog">engineering articles</a>.</p>}
   </>;

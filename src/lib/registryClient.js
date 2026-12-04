@@ -17,29 +17,29 @@ export const PROD_REGISTRY_PUBLIC_KEY_B64 =
 export const PROD_REGISTRY_KEY_ID =
   '9c71dbfe32bc9088f53a1dcbc933dbff3016817a0a9d6079096525a492cc4d4a';
 
-// Curated display metadata used when a signed entry does not yet carry an
-// explicit `description` field from the publisher's manifest.
+// Plain-language display summaries. The signed publisher description and
+// release provenance remain available in the app inspector.
 export const KNOWN_APP_META = {
   brain: {
     title: 'Brain',
     tint: 'fg-c4',
     starter: true,
     summary:
-      'Long-term notes, decisions, designs, and SOPs. Write them once, then read by slug or search by keyword and meaning.',
+      'Keep notes, decisions, and designs. Find them by name or keyword; add LastSeek to search by meaning.',
   },
   lastsecrets: {
     title: 'LastSecrets',
     tint: 'fg-c1',
     starter: true,
     summary:
-      'Credentials stored in your LastDB. Tools hold only a lastsecrets:// locator so raw secret values stay out of logs and argv.',
+      'Keep credentials in your LastDB. Give tools a reference to a secret instead of copying its value into commands.',
   },
   lastseek: {
     title: 'LastSeek',
     tint: 'fg-c5',
     starter: false,
     summary:
-      'Read-only semantic search sidecar for Brain. Streams changes over the node socket and finds records by meaning.',
+      'Find Brain notes by meaning, even when you do not remember the exact words. Reads your notes without changing them.',
   },
   lastcorp: {
     title: 'LastCorp',
@@ -53,7 +53,7 @@ export const KNOWN_APP_META = {
     tint: 'fg-c2',
     starter: false,
     summary:
-      'Defect and sighting tracker with normalized symptom deduplication, severity census, and live verification tracking.',
+      'Track bugs and repeat sightings. Group matching symptoms, set priorities, and record how a fix was verified.',
   },
   'lastdb-browser': {
     title: 'LastDB Browser',
@@ -69,13 +69,7 @@ export const KNOWN_APP_META = {
     summary:
       'Contacts, circles, and whole-database sharing grants across LastDB nodes.',
   },
-  routines: {
-    title: 'Routines',
-    tint: 'fg-c3',
-    starter: false,
-    summary:
-      'Scheduled operational run summaries and fleet status records kept in your local LastDB.',
-  },
+
 };
 
 const TINT_ROTATION = ['fg-c1', 'fg-c2', 'fg-c3', 'fg-c4', 'fg-c5', 'fg-c6'];
@@ -297,7 +291,7 @@ export async function fetchLiveRegistryCatalogue(signal) {
         title: known?.title || formatTitleFromId(record.app_id),
         tint: known?.tint || tintForAppId(record.app_id),
         starter: Boolean(known?.starter),
-        summary: liveDesc || known?.summary || fallbackDesc,
+        summary: known?.summary || liveDesc || fallbackDesc,
       };
     });
 

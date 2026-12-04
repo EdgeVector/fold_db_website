@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
+import Explore from './pages/Explore';
 import Start from './pages/Start';
 import Cloud from './pages/Cloud';
 import Apps from './pages/Apps';
@@ -22,6 +23,7 @@ import BlogTheBackupThatWouldntCommit from './pages/BlogTheBackupThatWouldntComm
 import BlogRowsThatExpire from './pages/BlogRowsThatExpire';
 import BlogWeDeletedTheMolecules from './pages/BlogWeDeletedTheMolecules';
 import BlogHowSharingWorks from './pages/BlogHowSharingWorks';
+import BlogOneDatabaseLayeredGrants from './pages/BlogOneDatabaseLayeredGrants';
 import BlogTheFixWasSubtraction from './pages/BlogTheFixWasSubtraction';
 import BlogReadMeDontRunMe from './pages/BlogReadMeDontRunMe';
 import BlogDeclaredNotRegistered from './pages/BlogDeclaredNotRegistered';
@@ -48,6 +50,7 @@ import NotFound from './pages/NotFound';
 /** Shared route table for the browser app and build-time prerender. */
 export const PRERENDER_PATHS = [
   '/',
+  '/explore/',
   '/about',
   '/start',
   '/cloud',
@@ -66,6 +69,7 @@ export const PRERENDER_PATHS = [
   '/features',
   '/features/kanban-factory',
   '/blog',
+  '/blog/one-database-layered-grants',
   '/blog/how-sharing-works',
   '/blog/we-deleted-the-molecules',
   '/blog/the-lastdb-app-registry',
@@ -100,6 +104,8 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/explore" element={<Explore />} />
+      <Route path="/explore/index.html" element={<Explore />} />
       <Route path="/about" element={<About />} />
       <Route path="/cloud" element={<Cloud />} />
       <Route path="/start" element={<Start />} />
@@ -121,6 +127,7 @@ export default function AppRoutes() {
       <Route path="/features" element={<Features />} />
       <Route path="/features/kanban-factory" element={<FeatureKanbanFactory />} />
       <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/one-database-layered-grants" element={<BlogOneDatabaseLayeredGrants />} />
       <Route path="/blog/how-sharing-works" element={<BlogHowSharingWorks />} />
       <Route path="/blog/we-deleted-the-molecules" element={<BlogWeDeletedTheMolecules />} />
       <Route path="/blog/the-lastdb-app-registry" element={<BlogTheAppRegistry />} />

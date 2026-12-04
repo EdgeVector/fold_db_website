@@ -10,8 +10,12 @@
   <link rel="canonical" href="https://thelastdb.com/cloud/terms">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/site.css">
+  <script type="module" blocking="render" src="/assets/ambient.js"></script>
 </head>
 <body>
+  <div class="ambient-fluid" data-lighting="prism" aria-hidden="true"><canvas></canvas></div>
+
+  <aside class="site-alpha" aria-label="Alpha development notice"><p><strong>ALPHA — Heavy development</strong><span>Use at your own risk. <strong>Data loss is possible.</strong></span></p></aside>
   <div class="policy-page">
     <nav class="policy-nav" aria-label="Cloud policy navigation">
       <a class="policy-brand" href="/cloud">LastDB Cloud</a>
@@ -61,5 +65,6 @@
       <div class="policy-footer-links"><a href="/cloud">Cloud overview</a><a href="/cloud/privacy">Privacy</a></div>
     </footer>
   </div>
+  <button class="ambient-toggle" type="button" hidden>Pause background</button>
 </body>
 </html>

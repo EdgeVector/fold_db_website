@@ -41,7 +41,7 @@ window.createGuideViews = function (G, H, stories) {
       <div class="section-heading"><h2 id="contract-heading">The contract</h2><span>What this layer takes and promises</span></div>
       <div class="contract-columns"><div><h3>Inputs</h3>${boundary(n.inputs || [], 'From')}</div>
         <div><h3>Outputs</h3>${boundary(n.outputs || [], 'To')}</div>
-        <div><h3>Guarantees & boundaries</h3>${list(n.guarantees || [])}</div></div>
+        <div><h3>Core promise</h3>${list((n.guarantees || []).slice(0, 1))}${n.guarantees?.length > 1 ? `<details><summary>More guarantees & boundaries</summary>${list(n.guarantees.slice(1))}</details>` : ''}</div></div>
       ${(n.contracts || []).length ? `<div class="shared-contracts"><h3>Shared across layers</h3>${contractLinks(n.contracts, n.id)}<p class="caption">Open a contract to see each layer’s responsibility.</p></div>` : ''}
     </section>`;
   }
@@ -55,12 +55,12 @@ window.createGuideViews = function (G, H, stories) {
     const heading = root ? 'One system. Three layers.' : n.title;
     return `${crumbs(id)}<header class="page-heading"><p class="eyebrow">${root ? 'Start with the whole system' : 'Layer · '+esc(nodes[parents[id]].title)}</p><h1>${esc(heading)}</h1><p class="intro">${esc(n.summary)}</p>${!root && n.children.length ? '<button class="jump-inside" data-action="inside">Jump to sublayers ↓</button>' : ''}</header>
       ${root ? `<p class="orientation">Choose a layer. See its contract, then open a sublayer. You can always come back here.</p>` : layerContract(n)}
-      ${!root ? `<section class="how-section"><h2>Why this layer exists</h2><p>${esc(n.why)}</p>${n.how?.length ? `<h2>How it works</h2>${paragraphs(n.how)}` : ''}</section>` : ''}
       ${(n.children || []).length ? `<section aria-labelledby="inside-heading"><div class="section-heading"><h2 id="inside-heading">${root ? 'Choose a layer' : 'Look inside'}</h2><span>${root ? 'Three responsibilities, one system' : 'One level deeper'}</span></div><div class="layer-cards">${n.children.map(key => card(nodes[key].title, nodes[key].summary, layerURL(key))).join('')}</div></section>` : ''}
+      ${!root ? `<details class="technical layer-explanation"><summary>Why this layer exists & how it works</summary><p>${esc(n.why)}</p>${paragraphs(n.how || [])}</details>` : ''}
       ${(n.children || []).length && (n.parts || []).length ? `<details class="technical"><summary>Reference parts in this layer (${n.parts.length})</summary>${reference(n.parts)}</details>` : reference(n.parts || [])}
       ${root ? `<section class="learn-callout"><div><h2>Prefer to follow a story?</h2><p>Watch a save, read, shared change, or recovery cross the layers one step at a time.</p></div><a class="button" href="#stories">Choose a guided story →</a></section>
         <details class="root-contracts"><summary>See the contracts that connect the layers</summary><p>Each contract is defined once. Its participating layers link back to the same explanation.</p>${contractLinks(H.contracts.map(c => c.id), H.root)}</details>
-        <p class="caption">These layers organize the explanation. They are not a claim that the source has a separate module for every box.</p>` : `<p class="back-link"><a href="${layerURL(parents[id])}">← Back to ${esc(nodes[parents[id]].title)}</a></p>`}`;
+        <p class="caption">New to LastDB? <a href="/about">Start with the product overview</a>. These layers explain responsibilities rather than individual source modules.</p>` : `<p class="back-link"><a href="${layerURL(parents[id])}">← Back to ${esc(nodes[parents[id]].title)}</a></p>`}`;
   }
   const statusLabel = status => ({
     'dev-operation': 'DEV only', candidate: 'Unreleased source', current: 'Current source',

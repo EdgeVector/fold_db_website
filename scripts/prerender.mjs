@@ -85,12 +85,12 @@ async function main() {
       );
       html = applyHelmet(html, helmet);
 
-      if (!['/search', '/docs/daily-loop'].includes(routePath)) {
+      if (!['/search', '/docs/daily-loop', '/explore/'].includes(routePath)) {
         const main = body.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || body;
         const text = plainText(main);
         const title = plainText(main.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] || routePath);
         const description = html.match(/name="description" content="([^"]*)"/)?.[1];
-        searchEntries.push({ url: routePath, title, text, summary: plainText(description || text.slice(0, 200)), kind: routePath.startsWith('/blog/') ? 'Articles' : routePath.startsWith('/docs') || routePath === '/developer' || routePath === '/start' ? 'Docs' : routePath === '/apps' ? 'Apps' : 'Pages', historical: routePath.startsWith('/blog/') });
+        searchEntries.push({ url: routePath, title, text, keywords: routePath.replace(/[/_-]/g, ' '), summary: plainText(description || text.slice(0, 200)), kind: routePath.startsWith('/blog/') ? 'Articles' : routePath.startsWith('/docs') || routePath === '/developer' || routePath === '/start' ? 'Docs' : routePath === '/apps' ? 'Apps' : 'Pages', historical: main.includes('aria-label="Historical article notice"') });
       }
       const out = outFileForRoute(routePath);
       fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -120,7 +120,6 @@ async function main() {
       'https://thelastdb.com/cloud/privacy',
       'https://thelastdb.com/cloud/terms',
       'https://thelastdb.com/llms.txt',
-      'https://thelastdb.com/explore/',
     ];
     const priority = (url) => {
       if (url.endsWith('thelastdb.com/')) return '1.0';

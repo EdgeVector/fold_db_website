@@ -5,8 +5,12 @@ import { initAnalytics } from './analytics';
 import { initSentry } from './sentry';
 import './styles.css';
 
-void initSentry();
-initAnalytics();
+// Local design previews never send production analytics or fault events.
+const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+if (!localPreview) {
+  void initSentry();
+  initAnalytics();
+}
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
