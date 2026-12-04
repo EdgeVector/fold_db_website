@@ -1,13 +1,19 @@
 """Qualify the Homebrew release on real macOS binaries with synthetic relay state."""
 from pathlib import Path
 import os
-import subprocess
 import sys
 
 
-def run(arguments, env):
-    print("+", " ".join(str(item) for item in arguments), flush=True)
-    subprocess.run(arguments, check=True, env=env)
+def pin_release_version(module, class_name, version):
+    """Use the package's reported semantic version instead of the proof's bench marker."""
+    cls = getattr(module, class_name)
+    original = cls.__init__
+
+    def initialize(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        self.node.version_marker = version
+
+    cls.__init__ = initialize
 
 
 def main():
@@ -22,33 +28,39 @@ def main():
     if len(revision) != 40:
         raise ValueError("invalid source revision")
     output.mkdir(parents=True, exist_ok=True)
-    env = os.environ.copy()
+    sys.path[:0] = [str(engine / "scripts" / "operations"), str(engine / "scripts")]
 
     # This proof owns and starts its reference_relay processes. It uses the exact
     # installed Homebrew binaries and the matching LastDB source revision.
-    run([
-        sys.executable, str(engine / "scripts/operations/personal_database_proof.py"),
+    import personal_database_proof as personal
+
+    pin_release_version(personal, "Device", version)
+    sys.argv = [
+        str(engine / "scripts/operations/personal_database_proof.py"),
         "--daemon", str(daemon), "--cli", str(cli), "--relay-bin", str(binary),
         "--revision", revision, "--output", str(output / "personal"),
         "--part", "devices",
-    ], env)
+    ]
+    personal.main()
 
     # The shared proof needs to inspect local relay data as well as its HTTP routes.
     # Keep this separate relay and every proof home under the caller's temporary root.
     shared_root = output / "shared"
     shared_root.mkdir()
-    sys.path.insert(0, str(engine / "scripts/operations"))
+    import shared_database_proof as shared
     from personal_proof_nodes import Relay
 
+    pin_release_version(shared, "Member", version)
     relay = Relay(binary, shared_root)
     relay.start()
     try:
-        run([
-            sys.executable, str(engine / "scripts/operations/shared_database_proof.py"),
+        sys.argv = [
+            str(engine / "scripts/operations/shared_database_proof.py"),
             "--daemon", str(daemon), "--cli", str(cli), "--relay-url", relay.url,
             "--relay-data", str(relay.data), "--revision", revision,
             "--output", str(shared_root / "proof"),
-        ], env)
+        ]
+        shared.main()
     finally:
         relay.stop()
 
