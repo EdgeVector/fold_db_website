@@ -36,6 +36,7 @@ jobs:
         working-directory: engine
         run: |
           brew install age
+          python -m pip install cryptography
           cargo build --locked -p reference_relay --bin reference_relay
       - name: Start the participant with its own physical Mac home
         env:
