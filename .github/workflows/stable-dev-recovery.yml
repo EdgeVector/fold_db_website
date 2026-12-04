@@ -1,20 +1,19 @@
-name: Released Mac recovery and sharing on DEV
+name: Released Mac synthetic recovery and sharing
 on:
   schedule:
     - cron: '43 15 * * *'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: released-mac-dev-relay
+  group: released-mac-synthetic-relay
   cancel-in-progress: false
 
 jobs:
   operations:
     if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/dev-operations.yml
+    uses: ./.github/workflows/dev-qualification.yml
     permissions:
       actions: read
       contents: read
@@ -35,14 +34,14 @@ jobs:
           repository: EdgeVector/fold_db_website
           ref: main
           persist-credentials: false
-      - name: Track a failed DEV release operation until recovery
+      - name: Track a failed synthetic release qualification until recovery
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-          INCIDENT_TITLE: Released Mac recovery or sharing on DEV is failing
+          INCIDENT_TITLE: Released Mac synthetic recovery qualification is failing
           WORKFLOW_FILE: stable-dev-recovery.yml
-          REQUIRED_JOBS: '["operations / qualify", "operations / local", "operations / two-macs / participant (recipient)", "operations / two-macs / participant (publisher)"]'
+          REQUIRED_JOBS: '["operations / synthetic", "operations / local", "operations / two-mac-synthetic / participant (recipient)", "operations / two-mac-synthetic / participant (publisher)"]'
           REQUIRED_JOB_PREFIXES: '["operations / "]'
           REQUIRED_STEPS: '[]'
-          SOURCE_EVENTS: '["schedule", "workflow_dispatch"]'
+          SOURCE_EVENTS: '["schedule"]'
         run: bash scripts/reconcile-install-incident.sh
