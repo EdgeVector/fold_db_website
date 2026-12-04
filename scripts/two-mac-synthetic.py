@@ -76,7 +76,7 @@ def import_snapshot(relay, archive):
         if total > MAX_STATE_BYTES:
             raise RuntimeError("synthetic relay state exceeded the 16 MiB unpacked limit")
         for member in members:
-            if not member.name.startswith("relay-data/") or member.issym() or member.islnk():
+            if (member.name != "relay-data" and not member.name.startswith("relay-data/")) or member.issym() or member.islnk():
                 raise RuntimeError("synthetic relay snapshot contains an unsafe path or link")
             target = (relay.data.parent / member.name).resolve()
             if relay.data.parent.resolve() not in target.parents:
@@ -150,14 +150,16 @@ def main():
             pack_snapshot(relay, root / "relay-initial.tar.gz")
 
             wait_file(root / "offline.json", "recipient offline acknowledgement")
+            previous = stream_head(relay, peer, peer.db)
             row = peer.row("sample")
             edited = v1.replace_item(shared.SCHEMA, {"hash": "sample"},
                                      {"id": "sample", "note": second}, row["revision"], database=peer.db)
             status, reply = peer.post("/v1/write", {"mutations": [edited]})
             shared.require(status == 200 and reply.get("written") == 1, "publisher edit failed")
-            previous = 1
             shared.wait("publisher's later relay entry",
                         lambda: stream_head(relay, peer, peer.db) > previous)
+            shared.wait("publisher's final local value",
+                        lambda: current() == hashlib.sha256(second.encode()).hexdigest())
             pack_snapshot(relay, root / "relay-latest.tar.gz")
             atomic_json(root / "committed.json", {"committed": True})
             wait_file(root / "recipient-done.json", "recipient final catch-up acknowledgement")
