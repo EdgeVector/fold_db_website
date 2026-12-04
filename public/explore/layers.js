@@ -112,7 +112,8 @@ window.GUIDE_LAYERS = {
         "app-rollback",
         "app-publish",
         "app-publish-rules",
-        "manifest-schemas"
+        "manifest-schemas",
+        "app-withdraw"
       ],
       "inputs": [
         {
@@ -134,14 +135,15 @@ window.GUIDE_LAYERS = {
         "Activation checks publisher signatures, API compatibility, and declared schemas.",
         "Publication signs explicit dependencies and schema IDs from the manifest. Installation checks the signed definitions and whether the node can accept them.",
         "An installed app keeps its publisher key until the owner accepts the exact replacement key. Automatic updates cannot accept it.",
-        "Rollback restores app files and links; it does not reverse database writes or other install effects."
+        "Rollback restores app files and links; it does not reverse database writes or other install effects.",
+        "Install plans respect app exclusions through dependencies and recheck current catalog eligibility before activation."
       ],
       "contracts": [
         "app-access"
       ],
       "how": [
         "Publish the manifest’s dependencies and schema IDs with its source commit, then verify the signed release and publisher.",
-        "Activate the version and register its declared schema access.",
+        "Resolve the dependency plan, review any required consent, then recheck catalogs before activation and access registration.",
         "Use a retained version for rollback if checks fail."
       ]
     },
@@ -1582,7 +1584,8 @@ window.GUIDE_LAYERS = {
         "App API compatibility is separate from owner socket compatibility.",
         "Removing app code can remove its grant while preserving records.",
         "A changed app publisher needs explicit owner acceptance; signature and install checks still apply.",
-        "Publishing a new definition does not install it. The local node still checks compatibility when it is declared."
+        "Publishing a new definition does not install it. The local node still checks compatibility when it is declared.",
+        "An excluded required dependency refuses the install plan. Registry withdrawal does not remove installed copies or their records."
       ],
       "limits": [
         "Managed app installation is not a sandbox.",
@@ -1605,7 +1608,8 @@ window.GUIDE_LAYERS = {
         "app-rollback",
         "app-publish",
         "app-updates",
-        "app-publish-rules"
+        "app-publish-rules",
+        "app-withdraw"
       ]
     }
   ]
