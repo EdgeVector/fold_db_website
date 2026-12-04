@@ -1,0 +1,46 @@
+name: Released Mac live DEV recovery (operator dispatch)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: released-mac-dev-relay-live
+  cancel-in-progress: false
+
+jobs:
+  operations:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/dev-operations.yml
+    permissions:
+      actions: read
+      contents: read
+    with:
+      guide_sha: ${{ github.sha }}
+
+  incident:
+    if: always() && github.repository == 'EdgeVector/fold_db_website' && github.ref == 'refs/heads/main'
+    needs: operations
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      issues: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: EdgeVector/fold_db_website
+          ref: main
+          persist-credentials: false
+      - name: Track a failed operator-triggered live DEV proof
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          INCIDENT_TITLE: Released Mac recovery or sharing on DEV is failing
+          WORKFLOW_FILE: stable-dev-recovery-live.yml
+          REQUIRED_JOBS: '["operations / qualify", "operations / local", "operations / two-macs / participant (recipient)", "operations / two-macs / participant (publisher)"]'
+          REQUIRED_JOB_PREFIXES: '["operations / "]'
+          REQUIRED_STEPS: '[]'
+          SOURCE_EVENTS: '["workflow_dispatch"]'
+        run: bash scripts/reconcile-install-incident.sh
