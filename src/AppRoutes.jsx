@@ -23,6 +23,7 @@ import BlogTheBackupThatWouldntCommit from './pages/BlogTheBackupThatWouldntComm
 import BlogRowsThatExpire from './pages/BlogRowsThatExpire';
 import BlogWeDeletedTheMolecules from './pages/BlogWeDeletedTheMolecules';
 import BlogHowSharingWorks from './pages/BlogHowSharingWorks';
+import BlogBuildingVectorPlace from './pages/BlogBuildingVectorPlace';
 import BlogOneDatabaseLayeredGrants from './pages/BlogOneDatabaseLayeredGrants';
 import BlogTheFixWasSubtraction from './pages/BlogTheFixWasSubtraction';
 import BlogReadMeDontRunMe from './pages/BlogReadMeDontRunMe';
@@ -69,6 +70,7 @@ export const PRERENDER_PATHS = [
   '/features',
   '/features/kanban-factory',
   '/blog',
+  '/blog/building-vectorplace',
   '/blog/one-database-layered-grants',
   '/blog/how-sharing-works',
   '/blog/we-deleted-the-molecules',
@@ -127,6 +129,7 @@ export default function AppRoutes() {
       <Route path="/features" element={<Features />} />
       <Route path="/features/kanban-factory" element={<FeatureKanbanFactory />} />
       <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/building-vectorplace" element={<BlogBuildingVectorPlace />} />
       <Route path="/blog/one-database-layered-grants" element={<BlogOneDatabaseLayeredGrants />} />
       <Route path="/blog/how-sharing-works" element={<BlogHowSharingWorks />} />
       <Route path="/blog/we-deleted-the-molecules" element={<BlogWeDeletedTheMolecules />} />
