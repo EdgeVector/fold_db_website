@@ -1,9 +1,16 @@
 import { useState } from 'react';
+import { captureCommandCopied } from '../analytics';
 
 /**
  * <pre> with a one-click copy button (for install scripts agents/users paste).
  */
-export default function CopyBlock({ text, label = 'Copy', accessibleLabel = 'Copy code' }) {
+export default function CopyBlock({
+  text,
+  label = 'Copy',
+  accessibleLabel = 'Copy code',
+  analyticsKind,
+  analyticsProps,
+}) {
   const [status, setStatus] = useState('idle'); // idle | copied | error
 
   async function handleCopy() {
@@ -23,6 +30,12 @@ export default function CopyBlock({ text, label = 'Copy', accessibleLabel = 'Cop
         document.body.removeChild(ta);
         if (!copied) throw new Error('Clipboard unavailable');
       }
+      captureCommandCopied({
+        text,
+        page: typeof window !== 'undefined' ? window.location.pathname : '',
+        commandKind: analyticsKind,
+        ...(analyticsProps || {}),
+      });
       setStatus('copied');
       window.setTimeout(() => setStatus('idle'), 2000);
     } catch {

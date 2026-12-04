@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
+import { capture } from '../analytics';
 
 // Keep the source-reviewed guide files separate from the site shell. Load once
 // on demand; the guide's listeners belong to its mounted page, not the document.
@@ -30,7 +31,7 @@ export default function Explore() {
   useEffect(() => {
     let cancelled = false;
     loadGuide().then(() => {
-      if (!cancelled) guide.current = window.mountLastDBGuide(root.current);
+      if (!cancelled) guide.current = window.mountLastDBGuide(root.current, { onEvent: capture });
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; guide.current?.dispose(); guide.current = null; };
   }, []);

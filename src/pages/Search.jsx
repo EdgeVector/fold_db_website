@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
+import { capture } from '../analytics';
 
 const KINDS = ['All', 'Guide', 'Docs', 'Apps', 'Articles', 'Pages'];
 // Match the ordinary task words people use without stemming unrelated identifiers.
@@ -12,6 +13,7 @@ export default function Search() {
   const kind = KINDS.includes(params.get('kind')) ? params.get('kind') : 'All';
   const [entries, setEntries] = useState([]);
   const [status, setStatus] = useState('loading');
+  const lastTrackedQuery = useRef('');
   useEffect(() => {
     const controller = new AbortController();
     fetch('/search-index.json', { signal: controller.signal }).then(response => {
@@ -36,6 +38,24 @@ export default function Search() {
       })
       .sort((a, b) => b.rank - a.rank || a.title.localeCompare(b.title));
   }, [entries, query, kind]);
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (status !== 'ready' || trimmed.length < 2) return;
+    const key = `${kind}:${trimmed.length}:${results.length}`;
+    if (key === lastTrackedQuery.current) return;
+    const timer = window.setTimeout(() => {
+      lastTrackedQuery.current = key;
+      capture('site_search_used', {
+        kind,
+        query_length: trimmed.length,
+        result_count: results.length,
+        zero_results: results.length === 0,
+        source: 'lastdb-site',
+      });
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [status, query, kind, results.length]);
+
   function update(key, value) {
     const next = new URLSearchParams(params);
     if (value && value !== 'All') next.set(key, value); else next.delete(key);
@@ -50,7 +70,7 @@ export default function Search() {
       <label htmlFor="site-kind">Search within</label><select id="site-kind" value={KINDS.includes(kind) ? kind : 'All'} onChange={event => update('kind', event.target.value)}>{KINDS.map(value => <option key={value}>{value}</option>)}</select>
     </form>
     <p role="status">{status === 'loading' ? 'Loading search…' : status === 'error' ? 'Search is unavailable. Use the page links below.' : query.trim() ? `${results.length} results` : 'Enter a few words to search.'}</p>
-    <ol className="search-results">{results.slice(0, 60).map(entry => <li key={entry.url}><a href={entry.url}><span className="eyebrow">{entry.kind}{entry.historical ? ' · Historical article' : entry.kind === 'Articles' ? ' · Dated article' : ''}</span><h2>{entry.title}</h2></a><p>{entry.summary}</p></li>)}</ol>
+    <ol className="search-results">{results.slice(0, 60).map(entry => <li key={entry.url}><a href={entry.url} onClick={() => capture('site_search_result_clicked', { target_url: entry.url, kind: entry.kind, historical: Boolean(entry.historical), source: 'lastdb-site' })}><span className="eyebrow">{entry.kind}{entry.historical ? ' · Historical article' : entry.kind === 'Articles' ? ' · Dated article' : ''}</span><h2>{entry.title}</h2></a><p>{entry.summary}</p></li>)}</ol>
     {results.length > 60 && <p>Showing the first 60 results. Add another word or choose a section to narrow your search.</p>}
     {status !== 'loading' && !results.length && <p>Browse <a href="/docs">use guides</a>, <a href="/developer">app development</a>, <a href="/explore/#diagram">system layers</a>, or <a href="/blog">engineering articles</a>.</p>}
   </>;

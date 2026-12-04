@@ -1,4 +1,5 @@
 import { useCallback, useId, useMemo, useState } from 'react';
+import { capture } from '../analytics';
 
 /** Real laststore constants — labeled on the page; scale only shrinks demo thresholds. */
 export const REAL = {
@@ -582,9 +583,27 @@ export default function StorageSimulator() {
     [store, threshold],
   );
 
+  const trackSim = useCallback(
+    (control, extra = {}) => {
+      capture('simulator_interacted', {
+        control,
+        scale,
+        burst,
+        devices: devices.length,
+        source: 'lastdb-site',
+        ...extra,
+      });
+    },
+    [scale, burst, devices.length],
+  );
+
   const onWrite = useCallback(
-    (n, opts = {}) => setState((s) => applyWrites(s, n, opts.del, opts.upd)),
-    [],
+    (n, opts = {}) => {
+      const control = opts.del ? 'delete' : opts.upd ? 'update' : n > 1 ? 'burst' : 'write_1';
+      trackSim(control, { count: n });
+      setState((s) => applyWrites(s, n, opts.del, opts.upd));
+    },
+    [trackSim],
   );
 
   return (
@@ -595,13 +614,14 @@ export default function StorageSimulator() {
           <select
             id={`${formId}-scale`}
             value={scale}
-            onChange={(e) =>
+            onChange={(e) => {
+              const nextScale = Number(e.target.value);
+              trackSim('change_scale', { scale: nextScale });
               setState((s) => {
-                const nextScale = Number(e.target.value);
                 const settled = settle(s.store, nextScale, pushEvent(s.events, `Scale set to ${nextScale}× (thresholds ÷ ${nextScale}; real constants unchanged).`));
                 return { ...s, scale: nextScale, store: settled.store, events: settled.events };
-              })
-            }
+              });
+            }}
           >
             {SCALE_OPTIONS.map((n) => (
               <option key={n} value={n}>
@@ -671,7 +691,8 @@ export default function StorageSimulator() {
           type="button"
           className="ssim-btn"
           disabled={devices.length >= 2}
-          onClick={() =>
+          onClick={() => {
+            trackSim('add_device_b', { devices: devices.length + 1 });
             setState((s) => {
               const devicesNext = [...s.devices, emptyDevice('Device B')];
               return {
@@ -683,23 +704,23 @@ export default function StorageSimulator() {
                   'Device B added and selected. This demo combines both devices’ local store activity in one view; each keeps its own cloud log. Only sync bookkeeping is per device.',
                 ),
               };
-            })
-          }
+            });
+          }}
         >
           Add device B
         </button>
-        <button type="button" className="ssim-btn" onClick={() => setState((s) => syncDevices(s))}>
+        <button type="button" className="ssim-btn" onClick={() => { trackSim('sync'); setState((s) => syncDevices(s)); }}>
           Sync
         </button>
         <button
           type="button"
           className="ssim-btn"
           disabled={devices.some((device) => device.pending.length > 0)}
-          onClick={() => setState((s) => takeSnapshot(s))}
+          onClick={() => { trackSim('snapshot'); setState((s) => takeSnapshot(s)); }}
         >
           Snapshot
         </button>
-        <button type="button" className="ssim-btn ssim-btn-quiet" onClick={() => setState(initialState())}>
+        <button type="button" className="ssim-btn ssim-btn-quiet" onClick={() => { trackSim('reset'); setState(initialState()); }}>
           Reset
         </button>
       </div>
