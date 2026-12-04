@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as pause } from 'node:timers/promises';
 
 // Each dev exec supplies a different local socket and the same org database ID.
-async function participant(action, mutation_id) {
+async function participant(action) {
   const database = process.env.LASTDB_DEV_DATABASE_ID;
   if (!database || !process.env.LASTDB_SOCKET_PATH) throw Error('Use a dev org session');
   const db = await connect({ appId: 'devdemo' });
@@ -18,7 +18,6 @@ async function participant(action, mutation_id) {
       fields: ['text'], field_types: { text: 'String' }, field_descriptions: { text: 'Note text.' }
     }
   });
-  if (action === 'status') return db.databases({ database, action: 'write_status', mutation_id });
   if (action === 'read') {
     const [result] = await db.read([item]);
     if (!result.records) throw Error(JSON.stringify(result.error));
@@ -59,15 +58,15 @@ async function walkthrough() {
     if (!app('reader', 'write').denied) throw Error('Reader write was not refused');
     console.log('Reader write refused.');
     dev('stop', 'owner');
-    const proposal = app('writer', 'write');
-    if (proposal.status !== 'pending' || !proposal.mutation_id || app('reader', 'read').length) {
-      throw Error('Expected an unpublished proposal');
-    }
-    console.log('Writer proposal pending while the owner is offline.');
+    // Org writers hold write: the note commits on the writer's own stream.
+    const applied = app('writer', 'write');
+    if (applied.status !== 'applied') throw Error('Expected a direct write: ' + JSON.stringify(applied));
+    const note = record => record[0]?.record.text === 'Hello from the writer';
+    await waitFor('the reader while the owner is offline', () => note(app('reader', 'read')));
+    console.log('Writer applied the note while the owner is offline. Reader folded it.');
     dev('start', 'owner');
-    await waitFor('publication', () => app('writer', 'status', proposal.mutation_id).status === 'published');
-    await waitFor('delivery', () => app('reader', 'read')[0]?.record.text === 'Hello from the writer');
-    console.log('Owner published. Reader received the exact note.');
+    await waitFor('the owner to read the record', () => note(app('owner', 'read')));
+    console.log('Owner read the note after restart.');
   } finally {
     dev('down');
   }

@@ -128,7 +128,7 @@ lastdb --db work app run notes-app ./bin/notes-app`}</Code>
         <p>Install LastDB, Node.js and Bun. In an empty folder save <a href="/examples/shared-notes.mjs" download>shared-notes.mjs</a>, then run these commands. The example creates a named session with a local relay and three isolated nodes. It uses each participant’s owner socket to demonstrate database permissions.</p>
         <Code head="Shared notes · released JavaScript SDK">{`npm install --save-exact @lastdb/app-sdk@0.27.0
 node shared-notes.mjs`}</Code>
-        <p>The reader cannot write. The writer’s note waits while the owner is offline. Once the owner publishes it, the reader sees the note. The example stops the session and keeps its sample data. To reopen it, use <code>lastdb dev --session NAME up</code> with the name printed at startup.</p>
+        <p>The reader cannot write. The writer holds a write grant, so the note applies directly while the owner is offline and the reader folds it. After the owner starts again, the owner reads the same note. The example stops the session and keeps its sample data. To reopen it, use <code>lastdb dev --session NAME up</code> with the name printed at startup.</p>
       </details>
       <details><summary>Use the hosted DEV relay</summary>
         <p>A new session can use LastDB Cloud’s ExeMem DEV relay. This creates a separate DEV account for each node instead of starting a local relay:</p>
