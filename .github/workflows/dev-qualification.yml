@@ -74,3 +74,11 @@ jobs:
           npm init -y
           npm install https://github.com/EdgeVector/lastdb/releases/download/sdk-v0.25.0/lastdb-app-sdk-0.25.0.tgz
           node shared-notes.mjs
+
+  two-mac-synthetic:
+    uses: ./.github/workflows/two-mac-synthetic.yml
+    with:
+      guide_sha: ${{ inputs.guide_sha }}
+    permissions:
+      actions: read
+      contents: read
