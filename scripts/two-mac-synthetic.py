@@ -10,8 +10,6 @@ import tarfile
 import time
 from types import SimpleNamespace
 
-ENGINE, PREFIX, ROOT, VERSION, REVISION, RELAY_BIN = map(Path, sys.argv[1:]) if False else (None,) * 6
-
 PAIR_PORT = 42137
 MAX_ARCHIVE_BYTES = 8 * 1024 * 1024
 MAX_STATE_BYTES = 16 * 1024 * 1024
@@ -97,7 +95,6 @@ def main():
     root, prefix, version, revision, binary = Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4], sys.argv[5], Path(sys.argv[6])
     root, prefix, binary = root.resolve(), prefix.resolve(), binary.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    sys.path[:0] = [str(prefix.parent / "share/lastdb/engine/scripts/operations")] # replaced below from workflow engine path
     engine = Path(os.environ["GITHUB_WORKSPACE"]) / "engine"
     sys.path[:0] = [str(engine / "scripts" / "operations"), str(engine / "scripts")]
     import shared_database_proof as shared
@@ -171,16 +168,18 @@ def main():
             subprocess.run(["age-keygen", "-o", str(private_key)], check=True,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             address = subprocess.check_output(["age-keygen", "-y", str(private_key)], text=True).strip()
+            relay.start()
             peer = shared.Member("recipient", args, root)
             peer.node.version_marker = version
+            peer.start()
             atomic_json(root / "contact.json", {"key": peer.key, "address": address, "version": version})
             wait_file(root / "invite.age", "encrypted invitation")
             envelope = json.loads(age(["-d", "-i", str(private_key)], (root / "invite.age").read_bytes()))
             wait_file(root / "relay-initial.tar.gz", "initial synthetic relay state")
             wait_file(root / "relay-initial.tar.gz.sha256", "initial relay checksum")
+            relay.stop()
             import_snapshot(relay, root / "relay-initial.tar.gz")
             relay.start()
-            peer.start()
             peer.db = envelope["db"]
             accepted = peer.act(action="accept", link=envelope["link"])["database"]["id"]
             shared.require(accepted == peer.db, "invite opened a different synthetic database")
