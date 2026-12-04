@@ -87,7 +87,8 @@ def import_snapshot(relay, archive):
 
 
 def download_handoff(root, filename):
-    return wait_file(Path(root) / filename, filename)
+    path = wait_file(Path(root) / filename, filename)
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def main():
