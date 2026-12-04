@@ -1,6 +1,7 @@
 import { setupAppCommand } from '../content/operations';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CopyBlock from './CopyBlock';
+import { capture } from '../analytics';
 import {
   FALLBACK_STARTER_ITEMS,
   REGISTRY_API_VERSION,
@@ -125,8 +126,35 @@ export default function LiveAppRegistry() {
     });
   }, [status, catalogue.items, channel, capFilter, query]);
 
+  function selectChannel(next) {
+    if (next !== channel) {
+      capture('app_registry_filtered', { filter_type: 'channel', value: next, source: 'lastdb-site' });
+    }
+    setChannel(next);
+  }
+
+  function selectViewMode(next) {
+    if (next !== viewMode) {
+      capture('app_registry_filtered', { filter_type: 'view', value: next, source: 'lastdb-site' });
+    }
+    setViewMode(next);
+  }
+
+  function selectCapFilter(next) {
+    if (next !== capFilter) {
+      capture('app_registry_filtered', { filter_type: 'capability', value: next, source: 'lastdb-site' });
+    }
+    setCapFilter(next);
+  }
+
   function toggleAppDetails(appId) {
-    setExpandedIds((prev) => ({ ...prev, [appId]: !prev[appId] }));
+    setExpandedIds((prev) => {
+      const opening = !prev[appId];
+      if (opening) {
+        capture('app_inspected', { app_id: appId, channel, view: 'list', source: 'lastdb-site' });
+      }
+      return { ...prev, [appId]: opening };
+    });
   }
 
   function resetFilters() {
@@ -152,21 +180,21 @@ export default function LiveAppRegistry() {
           <button
             type="button"
             className={`ssim-btn${channel === 'all' ? ' ssim-btn-primary' : ''}`}
-            onClick={() => setChannel('all')}
+            onClick={() => selectChannel('all')}
           >
             All Active ({status === 'live' ? catalogue.items.length : '—'})
           </button>
           <button
             type="button"
             className={`ssim-btn${channel === 'stable' ? ' ssim-btn-primary' : ''}`}
-            onClick={() => setChannel('stable')}
+            onClick={() => selectChannel('stable')}
           >
             Stable ({status === 'live' ? catalogue.stableCount : '—'})
           </button>
           <button
             type="button"
             className={`ssim-btn${channel === 'next' ? ' ssim-btn-primary' : ''}`}
-            onClick={() => setChannel('next')}
+            onClick={() => selectChannel('next')}
           >
             Next ({status === 'live' ? catalogue.nextCount : '—'})
           </button>
@@ -190,14 +218,14 @@ export default function LiveAppRegistry() {
             <button
               type="button"
               className={`ssim-btn reg-compact-btn${viewMode === 'list' ? ' ssim-btn-primary' : ''}`}
-              onClick={() => setViewMode('list')}
+              onClick={() => selectViewMode('list')}
             >
               List
             </button>
             <button
               type="button"
               className={`ssim-btn reg-compact-btn${viewMode === 'table' ? ' ssim-btn-primary' : ''}`}
-              onClick={() => setViewMode('table')}
+              onClick={() => selectViewMode('table')}
             >
               Table
             </button>
@@ -206,35 +234,35 @@ export default function LiveAppRegistry() {
         <button
           type="button"
           className={`reg-pill${capFilter === 'all' ? ' active' : ''}`}
-          onClick={() => setCapFilter('all')}
+          onClick={() => selectCapFilter('all')}
         >
           All capabilities
         </button>
         <button
           type="button"
           className={`reg-pill${capFilter === 'starter' ? ' active' : ''}`}
-          onClick={() => setCapFilter('starter')}
+          onClick={() => selectCapFilter('starter')}
         >
           Starter apps
         </button>
         <button
           type="button"
           className={`reg-pill${capFilter === 'readonly' ? ' active' : ''}`}
-          onClick={() => setCapFilter('readonly')}
+          onClick={() => selectCapFilter('readonly')}
         >
           Read-only (write: 0)
         </button>
         <button
           type="button"
           className={`reg-pill${capFilter === 'databases' ? ' active' : ''}`}
-          onClick={() => setCapFilter('databases')}
+          onClick={() => selectCapFilter('databases')}
         >
           Database access
         </button>
         <button
           type="button"
           className={`reg-pill${capFilter === 'changes' ? ' active' : ''}`}
-          onClick={() => setCapFilter('changes')}
+          onClick={() => selectCapFilter('changes')}
         >
           Change stream access
         </button>
@@ -307,7 +335,17 @@ export default function LiveAppRegistry() {
                   {isExpanded && (
                     <div className="reg-drawer" id={`app-details-${item.app_id}`}>
                       <h4 className="reg-install-heading">Install {item.title}</h4>
-                      <CopyBlock text={installCommandsFor(item, channel)} label="Copy install" accessibleLabel={`Copy install command for ${item.title}`} />
+                      <CopyBlock
+                        text={installCommandsFor(item, channel)}
+                        label="Copy install"
+                        accessibleLabel={`Copy install command for ${item.title}`}
+                        analyticsKind="install_app"
+                        analyticsProps={{
+                          app_id: item.app_id,
+                          channel: channel === 'next' || (channel === 'all' && !item.stable) ? 'next' : 'stable',
+                          view: 'list',
+                        }}
+                      />
                       <p>If setup requests approval for other apps, <a href="/docs/install#app-dependencies">review its dependency plan</a> before continuing.</p>
                       <AppDependencies entry={entry} />
                       <p>App ID: <code>{item.app_id}</code></p>
@@ -407,7 +445,12 @@ export default function LiveAppRegistry() {
                     <tr
                       key={item.app_id}
                       className={isSelected ? 'selected' : ''}
-                      onClick={() => setSelectedTableId(item.app_id)}
+                      onClick={() => {
+                        if (item.app_id !== selectedTableId) {
+                          capture('app_inspected', { app_id: item.app_id, channel, view: 'table', source: 'lastdb-site' });
+                        }
+                        setSelectedTableId(item.app_id);
+                      }}
                     >
                       <td>
                         <div className="bold reg-mono-inline">{item.app_id}</div>
@@ -464,7 +507,15 @@ export default function LiveAppRegistry() {
               </h3>
               <p className="reg-inspector-summary">{selectedTableItem.summary}</p>
 
-              <CopyBlock text={installCommandsFor(selectedTableItem, channel)} />
+              <CopyBlock
+                text={installCommandsFor(selectedTableItem, channel)}
+                analyticsKind="install_app"
+                analyticsProps={{
+                  app_id: selectedTableItem.app_id,
+                  channel: channel === 'next' || (channel === 'all' && !selectedTableItem.stable) ? 'next' : 'stable',
+                  view: 'table',
+                }}
+              />
               <AppDependencies entry={selectedTableEntry} />
 
               <div className="reg-kv-grid">

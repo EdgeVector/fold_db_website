@@ -1,6 +1,11 @@
-window.mountLastDBGuide = function (root) {
+window.mountLastDBGuide = function (root, options = {}) {
   'use strict';
+  const emit = typeof options?.onEvent === 'function' ? options.onEvent : () => {};
   const listeners = new AbortController();
+  let lastRouteKey = null;
+  let initialRender = true;
+  const startedStories = new Set();
+  const completedStories = new Set();
   const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: listeners.signal });
   const G = window.GUIDE, H = window.GUIDE_LAYERS, stories = window.GUIDE_STORIES;
   const V = window.createGuideViews(G, H, stories), main = root.querySelector('#guide-content');
@@ -71,6 +76,32 @@ window.mountLastDBGuide = function (root) {
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
     if (r.type === 'search') openSearch();
+    const routeKey = JSON.stringify(r);
+    if (routeKey !== lastRouteKey) {
+      const isInitial = initialRender;
+      initialRender = false;
+      lastRouteKey = routeKey;
+      if (r.type === 'layer') {
+        emit('explore_layer_opened', { layer: r.id, initial: isInitial, source: 'lastdb-site' });
+      } else if (r.type === 'part') {
+        emit('explore_part_opened', { part: r.id, source: 'lastdb-site' });
+      } else if (r.type === 'contract') {
+        emit('explore_contract_opened', { contract: r.id, from: r.from, source: 'lastdb-site' });
+      } else if (r.type === 'story') {
+        const activeStory = stories.find(s => s.id === r.id);
+        const totalSteps = activeStory ? activeStory.steps.length : 0;
+        if (!startedStories.has(r.id)) {
+          startedStories.add(r.id);
+          emit('explore_story_started', { story: r.id, total_steps: totalSteps, source: 'lastdb-site' });
+        }
+        if (totalSteps > 0 && r.index >= totalSteps - 1 && !completedStories.has(r.id)) {
+          completedStories.add(r.id);
+          emit('explore_story_completed', { story: r.id, total_steps: totalSteps, source: 'lastdb-site' });
+        }
+      } else if (r.type === 'decisions') {
+        emit('explore_decisions_opened', { decision: r.id || 'index', source: 'lastdb-site' });
+      }
+    }
   }
   const searchItems = [
     ...G.decisions.map(([title, reason, limit, id]) => ({ title, summary: reason, kind: 'Design choice', href: `#decisions/${id}`, text: `${reason} ${limit}` })),
@@ -88,7 +119,10 @@ window.mountLastDBGuide = function (root) {
   let searchOpener;
   function openSearch() {
     searchOpener = document.activeElement;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      emit('explore_search_used', { action: 'open', source: 'lastdb-site' });
+    }
     input.value = '';
     search('');
     input.focus();
@@ -103,6 +137,7 @@ window.mountLastDBGuide = function (root) {
     }
     const result = event.target.closest('.search-result');
     if (result) {
+      emit('explore_search_used', { action: 'select', target: result.getAttribute('href') || '', source: 'lastdb-site' });
       dialog.close();
       if (result.hash === location.hash) { event.preventDefault(); render(); }
     }

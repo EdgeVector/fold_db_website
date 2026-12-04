@@ -40,7 +40,7 @@
       <p>The account identifier contains no name or email address. These records link requests made under the same account; they are pseudonymous and do not provide anonymity.</p>
 
       <h2>Website analytics, fonts, and fault telemetry</h2>
-      <p>These policy pages are static documents. They do not load the LastDB website’s analytics or error-reporting SDKs, and they use the browser’s system fonts without requesting remote fonts. Other pages on the LastDB website can load PostHog analytics, Sentry error reporting where configured, and Google Fonts. Those requests and the hosting/CDN requests needed to serve pages can expose network information such as IP address and request metadata to the relevant providers.</p>
+      <p>These policy pages are static documents. They do not load the LastDB website’s analytics or error-reporting SDKs, and they use the browser’s system fonts without requesting remote fonts. Other pages on the LastDB website can load PostHog analytics (proxied through the website’s <code>/ingest</code> path when Do Not Track is not enabled), Sentry error reporting where configured, and Google Fonts. Those requests and the hosting/CDN requests needed to serve pages can expose network information such as IP address and request metadata to the relevant providers.</p>
       <p>Cloud backend fault reporting sends sanitized metadata such as severity, fault category, service name, version, environment, and client version; it is designed to exclude keys, request payloads, and user content.</p>
 
       <h2>Encrypted backup data</h2>
