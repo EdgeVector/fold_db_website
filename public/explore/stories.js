@@ -4,7 +4,7 @@ window.GUIDE_STORIES = [
     id: 'save', title: 'Save a change', summary: 'Follow a permitted direct write to local success, then cloud delivery.',
     steps: [
       { layer: 'apps', title: 'Ask for a complete change',
-        text: 'A photo app reads a record and its revision. It sends the complete edited record and the revision it expects. LastDB derives its declared alternate keys from the record fields.',
+        text: 'A photo app reads a record and its revision. It sends the complete edited record and the revision it expects. Fields omitted from this replacement are not preserved, even if another app declared them. LastDB derives its declared alternate keys from the record fields.',
         why: 'The revision prevents an old edit from silently replacing newer data.', part: 'conditions' },
       { layer: 'engine', title: 'Check the record rules',
         text: 'This story follows an owner’s write or a member’s Write grant. LastDB checks the schema and expected revision, then prepares the record and its alternate entries together. A Submit grant follows the proposal story instead.',

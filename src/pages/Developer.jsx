@@ -51,6 +51,7 @@ export default function Developer() {
       <h2>Declare before you write.</h2><p className="fg-lede">This owner-socket example declares a hash-key schema. The body uses the current <code>/api/apps/declare-schema</code> shape.</p>
       <Code head="POST /api/apps/declare-schema">{SCHEMA_DECLARE}</Code>
       <p className="fg-note">Use the app id as the namespace. The response includes the canonical schema name and whether LastDB registered or reused its definition. This route is owner-only. An app with the databases extension can declare through its declare_schema action, subject to the selected database’s permissions.</p>
+      <p>Apps can declare different subsets of one schema. LastDB combines compatible fields and keeps fields omitted from a declaration. The reply’s identity describes the resulting installed schema. This does not make record writes partial: a replacement still needs every field you want to keep. See the <a href="/explore/#part/local-schema-declaration">declaration contract</a> for compatibility and key-mark permissions.</p>
     </GuideSection>
 
     <GuideSection id="records" number="04" title="Read and write">
