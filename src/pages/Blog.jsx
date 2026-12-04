@@ -5,6 +5,13 @@ import { useMemo, useState } from 'react';
 // Posts are dated writing. Keep every entry, its link, its date, and its order.
 const POSTS = [
   {
+    slug: 'building-vectorplace',
+    title: 'Building VectorPlace: A Multiplayer Canvas With No Central Database',
+    date: '2026-12-04',
+    blurb:
+      'One HashRange schema, four local nodes syncing in 506 ms, Layer 2 protected diagram reviews, and the real stack gaps shipping an app caught.',
+  },
+  {
     slug: 'one-database-layered-grants',
     title: 'One Database, Two Layers of Permission',
     date: '2026-12-04',
@@ -200,7 +207,7 @@ const HISTORICAL = new Set([
 ]);
 const TOPIC = (post) => {
   if (['how-sharing-works', 'the-thrash-was-in-the-order', 'the-backup-that-wouldnt-commit', 'anatomy-of-a-sync-outage'].includes(post.slug)) return 'Operations & sharing';
-  if (['one-database-layered-grants', 'the-lastdb-app-registry', 'kanban-factory', 'rows-that-expire', 'memory-first-disk-later', 'last-store', 'thin-tips-and-honest-history', 'evolving-a-live-schema', 'we-deleted-the-molecules', 'checking-every-shelf', 'declared-not-registered'].includes(post.slug)) return 'Product & design';
+  if (['building-vectorplace', 'one-database-layered-grants', 'the-lastdb-app-registry', 'kanban-factory', 'rows-that-expire', 'memory-first-disk-later', 'last-store', 'thin-tips-and-honest-history', 'evolving-a-live-schema', 'we-deleted-the-molecules', 'checking-every-shelf', 'declared-not-registered'].includes(post.slug)) return 'Product & design';
   return 'Engineering & process';
 };
 
