@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 from types import SimpleNamespace
 
 
@@ -15,6 +16,7 @@ def main():
     sys.path.insert(0, str(engine / "scripts" / "operations"))
     import personal_database_proof as personal
     import shared_database_proof as shared
+    import shared_proof_restore as shared_restore
 
     envs = json.loads((engine / "lastdb_node/environments.json").read_text())["environments"]
     dev = envs["dev"]["exemem_api"]
@@ -27,6 +29,19 @@ def main():
     with summary.open("a") as stream:
         print(f"Homebrew {version}, source {args.revision}, DEV relay {dev}.", file=stream)
     relay = personal.DeployedRelay(dev)
+    original_shared_cli = shared_restore.cli
+
+    def shared_cli(device, *arguments):
+        """Retry the release CLI's documented transient reclaim refusal once."""
+        try:
+            return original_shared_cli(device, *arguments)
+        except RuntimeError as error:
+            if arguments[:2] != ("backup", "reclaim") or "relay refused every drop" not in str(error):
+                raise
+            time.sleep(5)
+            return original_shared_cli(device, *arguments)
+
+    shared_restore.cli = shared_cli
     guide = Path(__file__).resolve().parent.parent
     command = subprocess.check_output(
         ["node", "--input-type=module", "-e",
