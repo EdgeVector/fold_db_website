@@ -216,7 +216,7 @@ async function verifySignedList(rawBytes, sigEnvelope) {
 }
 
 async function fetchChannelFromBase(baseUrl, channel, signal) {
-  const path = `${baseUrl}/${channel}/api/${REGISTRY_API_VERSION}.json`;
+  const path = `${baseUrl}/${channel}/api/${REGISTRY_API_VERSION}/releases.json`;
   const [listRes, sigRes] = await Promise.all([
     fetch(path, { signal, cache: 'no-cache' }),
     fetch(`${path}.sig`, { signal, cache: 'no-cache' }),
@@ -236,7 +236,7 @@ async function fetchChannelFromBase(baseUrl, channel, signal) {
   const verification = await verifySignedList(rawBytes, sigEnvelope);
   const doc = JSON.parse(new TextDecoder().decode(rawBytes));
   if (
-    doc.list_version !== 1 ||
+    doc.list_version !== 2 ||
     doc.channel !== channel ||
     doc.api_version !== REGISTRY_API_VERSION ||
     !Array.isArray(doc.apps)
