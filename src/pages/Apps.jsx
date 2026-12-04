@@ -48,7 +48,7 @@ export default function Apps() {
         <div className="fg-body">
           <h2>Active apps on the registry.</h2>
           <p>
-            Open an app to see its install command and permissions. Install LastDB first, then review the app’s prerequisites and install plan. Copy install prepares a command that accepts those steps.
+            Open an app to see its install command, required apps, and permissions. Install LastDB first, then review the app’s prerequisites and install plan. Copy install accepts the chosen app’s steps; dependency changes need their own approval.
           </p>
           <LiveAppRegistry />
           <p className="fg-note">
@@ -66,7 +66,7 @@ export default function Apps() {
           <p>In an interactive terminal, installation asks for consent. In noninteractive mode it prints the plan and stops. Add <code>--accept-install</code> after reviewing the steps. Here is an example with Brain:</p>
           <CopyBlock text={CODE_REGISTRY_INSTALL} />
           <details><summary>Dependencies, upgrades, and removal</summary>
-            <p>LastDB resolves declared dependencies first. If a plan changes an installed dependency, review it and repeat with the exact <code>--accept-dependency-plan SHA256</code> shown. Install consent alone does not approve that change.</p>
+            <p>LastDB resolves declared dependencies first. If a plan installs or changes another app, review it and repeat with the exact <code>--accept-dependency-plan SHA256</code> shown. Install consent alone does not approve dependency changes. <Link to="/docs/install#app-dependencies">Read the setup approval steps</Link>.</p>
             <CopyBlock text={`lastdb app status brain --check
 lastdb app upgrade brain
 lastdb app rollback brain`} />

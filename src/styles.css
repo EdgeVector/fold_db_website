@@ -667,6 +667,12 @@ figure img, figure video { max-width: 100%; height: auto; border-radius: 8px; }
 .reg-card > .reg-drawer { margin: 0; padding: 18px 20px; border: 0; border-top: 1px solid var(--line-soft); border-radius: 0; }
 .reg-card .copy-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .reg-install-heading { margin: 0 0 10px; font-size: 17px; font-weight: 500; }
+.reg-dependencies { margin: 24px 0; padding: 16px 0; border-block: 1px solid var(--line-soft); }
+.reg-dependencies h4 { margin: 0 0 8px; font-size: 16px; font-weight: 500; }
+.reg-dependencies ul { margin: 0; padding-left: 20px; }
+.reg-dependencies li { padding: 3px 0; }
+.reg-dependencies li span { margin-left: 8px; overflow-wrap: anywhere; }
+.reg-dependencies p { margin: 8px 0 0; }
 @container (max-width: 620px) {
   .reg-app-toggle {
     grid-template-columns: minmax(0, 1fr) 12px;

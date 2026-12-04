@@ -11,6 +11,14 @@
   ],
   "rewrites": [
     {
+      "source": "/api/registry/lists/stable/api/:version/releases.signed.json",
+      "destination": "https://lastdb-app-registry-prod-152335099025.s3.us-east-1.amazonaws.com/v1/lists/stable/api/:version/releases.signed.json"
+    },
+    {
+      "source": "/api/registry/lists/next/api/:version/releases.signed.json",
+      "destination": "https://lastdb-app-registry-prod-152335099025.s3.us-east-1.amazonaws.com/v1/lists/next/api/:version/releases.signed.json"
+    },
+    {
       "source": "/api/registry/lists/stable/api/:file",
       "destination": "https://lastdb-app-registry-prod-152335099025.s3.us-east-1.amazonaws.com/v1/lists/stable/api/:file"
     },

@@ -57,6 +57,9 @@ The app catalog uses one compact horizontal row per app: name, summary, and
 release badges. Click the row (or use Enter/Space) to reveal its install command
 and details; click again to close it. Narrow screens stack each app's content;
 filters and the optional table view remain.
+The catalog reads the signed V2 envelope and shows direct dependency version
+ranges in each app's details. Catalog V2 still targets App API v1. Current
+listings come from `apps`; historical `releases` do not become duplicate rows.
 
 The Journal post “One Database, Two Layers of Permission” explains
 the unified database and grant model with two monochrome figures. Its source

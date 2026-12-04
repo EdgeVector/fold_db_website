@@ -4,6 +4,7 @@ import CopyBlock from './CopyBlock';
 import {
   FALLBACK_STARTER_ITEMS,
   REGISTRY_API_VERSION,
+  REGISTRY_LIST_VERSION,
   commitTreeUrl,
   fetchLiveRegistryCatalogue,
   shortRepo,
@@ -28,6 +29,16 @@ function formatShortDate(iso) {
 function formatUtcStamp(iso) {
   if (!iso) return '';
   return `${iso.slice(0, 16).replace('T', ' ')} UTC`;
+}
+
+function AppDependencies({ entry }) {
+  return <div className="reg-dependencies">
+    <h4>Required apps</h4>
+    {entry.dependencies.length ? <ul>{entry.dependencies.map(({ id, range }) =>
+      <li key={id}><code>{id}</code> <span>{range === '*' ? 'any compatible version' : range}</span></li>
+    )}</ul> : <p>No app dependencies declared.</p>}
+    {entry.dependencies.length > 0 && <p>These are this release’s direct dependencies. LastDB resolves their dependencies and checks installed versions before asking you to approve changes.</p>}
+  </div>;
 }
 
 export default function LiveAppRegistry() {
@@ -104,6 +115,7 @@ export default function LiveAppRegistry() {
           item.summary,
           ...entry.read_schemas,
           ...entry.extensions,
+          ...entry.dependencies.map(({ id }) => id),
         ]
           .join(' ')
           .toLowerCase();
@@ -297,6 +309,7 @@ export default function LiveAppRegistry() {
                       <h4 className="reg-install-heading">Install {item.title}</h4>
                       <CopyBlock text={installCommandsFor(item, channel)} label="Copy install" accessibleLabel={`Copy install command for ${item.title}`} />
                       <p>If setup requests approval for other apps, <a href="/docs/install#app-dependencies">review its dependency plan</a> before continuing.</p>
+                      <AppDependencies entry={entry} />
                       <p>App ID: <code>{item.app_id}</code></p>
                       {entry.description && <p><strong>Publisher description:</strong> {entry.description}</p>}
                   <div className="reg-card-access">
@@ -452,6 +465,7 @@ export default function LiveAppRegistry() {
               <p className="reg-inspector-summary">{selectedTableItem.summary}</p>
 
               <CopyBlock text={installCommandsFor(selectedTableItem, channel)} />
+              <AppDependencies entry={selectedTableEntry} />
 
               <div className="reg-kv-grid">
                 <div className="reg-kv">
@@ -521,7 +535,7 @@ export default function LiveAppRegistry() {
               <span className="reg-dot" aria-hidden="true" />
               <span className="bold">LIVE REGISTRY</span>
               <span>
-                &middot; API v{REGISTRY_API_VERSION} &middot; stable seq{' '}
+                &middot; Catalog v{REGISTRY_LIST_VERSION} &middot; App API v{REGISTRY_API_VERSION} &middot; stable seq{' '}
                 {catalogue.stableSeq} ({catalogue.stableCount} apps) &middot; next seq{' '}
                 {catalogue.nextSeq} ({catalogue.nextCount} apps)
               </span>

@@ -163,7 +163,7 @@ Manifest dependencies, publisher signing, clean source checkout, compatibility a
 
 Install, upgrade, and setup --app accept repeatable --exclude-app APP. Exclusions apply to dependencies and refuse a plan that needs an excluded app; they do not uninstall existing copies. After approval, every selected catalog must be fetched and verified again. An explicit catalog may retain an exact installed dependency from its saved catalog under the same environment and pinned trust. lastdb app withdraw APP --env prod --channel next --api-version 1 requests registry withdrawal for that interface, without removing installed copies, grants, schemas, or records. Source support does not establish deployment of that registry operation.
 
-The live catalog is https://thelastdb.com/apps. Check lastdb app list on the actual node for compatibility. Read the install plan before accepting installation. Daily use and MCP setup: https://thelastdb.com/start.
+The live V2 catalog is https://thelastdb.com/apps. Each app shows its direct dependencies and required version ranges. Catalog format V2 is separate from App API v1. Check lastdb app list on the actual node for compatibility. Read the install plan before accepting installation. Daily use and MCP setup: https://thelastdb.com/start.
 
 Use LastSecrets for credentials. Store values on stdin, keep lastsecrets:// locators in documents, and retrieve secrets only at the point of use. Do not print or retain returned secrets. Stop if LastSecrets is unavailable.
 
