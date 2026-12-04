@@ -187,7 +187,7 @@ def main():
             accepted = peer.act(action="accept", link=envelope["link"])["database"]["id"]
             shared.require(accepted == peer.db, "invite opened a different synthetic database")
             shared.wait("first record on recipient Mac", lambda: current() == envelope["initial"])
-            status, _ = relay_post(relay, signer(peer, peer.db), peer.db, envelope["publisher"],
+            status, _ = relay_post(relay, signer(peer, peer.db), peer.db, node_hex(peer),
                                    "/relay/v1/log/read", {
                                        "database_id": peer.db, "writer_key": envelope["publisher"],
                                        "device_id": envelope["device"], "from_seq": 1, "limit": 1,
