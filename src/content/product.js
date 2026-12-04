@@ -13,7 +13,7 @@ export const PRODUCT = {
   guide: '/explore/#diagram',
 };
 export const FACTS = {
-  lastseek: 'LastSeek provides semantic search beside LastDB. It is available on the next channel; the live app catalog shows the current release.',
+  lastseek: 'LastSeek provides semantic search beside LastDB. The live app catalog shows its current releases and channels.',
   registry: 'The signed registry lists pinned app releases for the node’s supported app API versions. Installation also checks declared compatibility, publisher identity, and consent. A recorded build is publication provenance, not a requirement to run that exact build.',
   schemas: 'Apps declare the fields they use. LastDB combines compatible declarations under one schema name, retaining omitted fields. This changes definitions only: record replacement still requires every field the caller wants to keep.',
   reads: 'Read records by primary or alternate key, read a range under one hash, or list a schema’s primary keys one page at a time. Key listing returns keys, not record fields.',
@@ -24,5 +24,5 @@ export const FACTS = {
 export const COMMANDS = {
   health: HEALTH,
   versions: 'lastdb status\nlastdb --version\nlastdbd --version',
-  lastseek: 'lastdb app install lastseek --channel next\nlastdb app install lastseek --channel next --accept-install',
+  lastseek: 'lastdb app install lastseek\nlastdb app install lastseek --accept-install',
 };

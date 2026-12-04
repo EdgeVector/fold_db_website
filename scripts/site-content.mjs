@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { parseFragment } from 'parse5';
 import { PRODUCT, FACTS } from '../src/content/product.js';
-import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART, QUICKSTART_CLAIM } from '../src/content/operations.js';
+import { APP_DEPENDENCY_NOTE, OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART, QUICKSTART_CLAIM } from '../src/content/operations.js';
 import { SCHEMA_DECLARE, WRITE_CREATE, CLI_READ_ONE, READ_ONE, WRITE_REPLACE, LIST_KEYS, APP_SOCKET_READ } from '../src/content/apiExamples.js';
 
 const fence = text => `\n\`\`\`sh\n${text}\n\`\`\`\n`;
@@ -42,6 +42,8 @@ ${fence(QUICKSTART.choose)}
 For example, to install LastSecrets with Git and Bun on PATH:
 ${fence(QUICKSTART.app)}
 Selecting an app accepts its signed install steps. Check its prerequisites first. Each app provides its own commands for working with data.
+${APP_DEPENDENCY_NOTE}
+Dependency setup details (reviewed 4 December 2026 at LastDB 9ec213326): https://thelastdb.com/docs/install#app-dependencies
 For automation, capture Homebrew output separately. Parse setup stdout as one JSON object. Exit zero and ready:true indicate success. database.build identifies the running daemon, and app.revision identifies the installed app commit. On a nonzero exit, read error.stage and error.detail and repeat setup after resolving the cause.
 
 ## Operate the node
@@ -81,7 +83,7 @@ Manifest dependencies, publisher signing, clean source checkout, compatibility a
 
 Install, upgrade, and setup --app accept repeatable --exclude-app APP. Exclusions apply to dependencies and refuse a plan that needs an excluded app; they do not uninstall existing copies. After approval, every selected catalog must be fetched and verified again. An explicit catalog may retain an exact installed dependency from its saved catalog under the same environment and pinned trust. lastdb app withdraw APP --env prod --channel next --api-version 1 requests registry withdrawal for that interface, without removing installed copies, grants, schemas, or records. Source support does not establish deployment of that registry operation.
 
-The live catalog is https://thelastdb.com/apps. Check lastdb app list on the actual node for compatibility. Read the install plan before accepting installation. Daily use and MCP setup: https://thelastdb.com/start.
+The live V2 catalog is https://thelastdb.com/apps. Each app shows its direct dependencies and required version ranges. Catalog format V2 is separate from App API v1. Check lastdb app list on the actual node for compatibility. Read the install plan before accepting installation. Daily use and MCP setup: https://thelastdb.com/start.
 
 Use LastSecrets for credentials. Store values on stdin, keep lastsecrets:// locators in documents, and retrieve secrets only at the point of use. Do not print or retain returned secrets. Stop if LastSecrets is unavailable.
 

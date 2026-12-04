@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import ArchFigure from '../components/ArchFigure';
-import { PRODUCT, FACTS } from '../content/product';
+import { PRODUCT } from '../content/product';
 
 // Hand-drawn figures in the site's diagram style: thin uniform strokes, hatch
 // for stored data, joint marks, dimension lines, plain monospace labels.
@@ -139,7 +139,7 @@ export default function About() {
       <section className="fg-section" id="problem">
         <div className="fg-rail">01 &middot; The problem</div>
         <div className="fg-body">
-          <h2>Every app builds its own database of everyone.</h2>
+          <h2>Most multi-user apps start with a central database.</h2>
           <div className="fg-figure fg-figure-inline">
             <ArchFigure svg={FIG_SILOS} caption="Fig. 1 — One database of everyone, in every app" />
           </div>
@@ -150,9 +150,8 @@ export default function About() {
               in an account that must be protected.
             </p>
             <p>
-              The next app does all of it again. People end up with one copy of their life in each app,
-              and own none of them. No single system holds the full picture, and the person it describes
-              controls no part of it.
+              The next app does all of it again. People manage separate accounts and copies of their data,
+              with access controlled by each app’s provider.
             </p>
           </div>
         </div>
@@ -179,8 +178,8 @@ export default function About() {
             </p>
           </div>
           <p className="fg-note">
-            An app built this way has no backend. The developer&rsquo;s code runs on each person&rsquo;s machine,
-            next to the data, and the developer hosts nothing.
+            The developer does not need to host a central database for the app.
+            The app runs next to the person’s data; LastDB handles its storage and sharing.
           </p>
         </div>
       </section>
@@ -200,8 +199,8 @@ export default function About() {
             </p>
             <p>
               The cloud is a central service, and it is optional until a person wants backup or sharing.
-              It stores and passes along end-to-end encrypted bytes that it cannot read. It runs none of the app&rsquo;s code.
-              Follow the <Link to="/cloud#access">LastDB Cloud setup guide</Link> to register your node and check whether the running service needs a restart.
+              It stores and passes along end-to-end encrypted bytes that it cannot read. It runs none of the app&rsquo;s code.{' '}
+              <Link to="/cloud">LastDB Cloud</Link> provides backup and sharing as part of the same product.
             </p>
           </div>
         </div>
@@ -226,60 +225,26 @@ export default function About() {
             <div className="fg-cardx fg-c3">
               <small>03 &middot; SHARING</small>
               <h3>Share on purpose.</h3>
-              <p>A database is shared whole. Publisher-signed grants define access. Members send encrypted proposals; the publisher checks them before publishing accepted changes. See the sharing guide for current roles and expiry.</p>
+              <p>A database is shared whole. The publisher grants read access, permission to submit changes for review, or permission to write directly. <Link to="/docs/sharing">See the three sharing roles.</Link></p>
             </div>
             <div className="fg-cardx fg-c4">
               <small>04 &middot; THE CLOUD</small>
               <h3>The cloud carries. It does not read.</h3>
-              <p>The cloud holds encrypted bytes and runs no app code. The checks on shared data run on the publisher&rsquo;s own LastDB.</p>
+              <p>The cloud holds encrypted bytes and runs no app code. LastDB checks signed history and permissions on the devices that receive it.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 05 HOW IT WORKS */}
       <section className="fg-section" id="how-it-works">
-        <div className="fg-rail">
-          05 &middot; How it works
-          <p>The short version. The developer guide has the requests.</p>
-        </div>
+        <div className="fg-rail">05 &middot; Go deeper</div>
         <div className="fg-body">
-          <dl className="fg-faq">
-            <div>
-              <dt>Schemas and keys</dt>
-              <dd>
-                A schema names its fields and primary key. Marked fields provide alternate lookups. A record holds one value
-                for each field. Record reads use a primary or alternate key, either a hash or a hash plus a range. A separate paged listing returns one schema’s primary keys without field values.
-              </dd>
-            </div>
-            <div>
-              <dt>Apps</dt>
-              <dd>
-                An app is a program that talks to the node over a local Unix socket. Brain and LastSecrets are apps.
-                You can write your own in any language that can send HTTP over a Unix socket.
-              </dd>
-            </div>
-            <div>
-              <dt>Sharing</dt>
-              <dd>
-                The publisher signs access grants. An encrypted relay carries member proposals. The publisher’s LastDB checks proposals against the confirmed sharing configuration and record rules; only the publisher can read or settle pending entries. The publisher commits accepted changes before marking them processed.
-              </dd>
-            </div>
-            <div>
-              <dt>Publishing</dt>
-              <dd>
-                An app has no server. A release is a signed entry in the App Registry. Each person installs the app
-                by name, and it runs on their Mac.
-              </dd>
-            </div>
-            <div>
-              <dt>Search</dt>
-              <dd>
-                {FACTS.lastseek} Brain finds notes by name and keyword; LastSeek adds semantic search.
-              </dd>
-            </div>
-          </dl>
-          <p className="fg-more"><Link to="/developer">Read the developer guide &rarr;</Link></p>
+          <h2>Choose what you want to understand next.</h2>
+          <div className="fg-cards">
+            <div className="fg-cardx fg-c1"><h3><Link to="/explore/#diagram">Explore the architecture</Link></h3><p>Open a layer to see its inputs, outputs, and shared contracts.</p></div>
+            <div className="fg-cardx fg-c2"><h3><Link to="/features">See current capabilities</Link></h3><p>What is available, what is optional, and where the limits are.</p></div>
+            <div className="fg-cardx fg-c3"><h3><Link to="/developer#starter">Build an app</Link></h3><p>Create a TypeScript starter and follow its records through the API.</p></div>
+          </div>
         </div>
       </section>
 
@@ -291,7 +256,7 @@ export default function About() {
           <div className="fg-two">
             <p>
               LastDB is {PRODUCT.stage.toLowerCase()} and in active development. It runs on {PRODUCT.platform} only, and it is not ready
-              for production. The home installer includes Brain and LastSecrets; the live catalog lists other apps too.
+              for production. Apps are optional. Choose Brain, LastSecrets, or another app from the live catalog after installing LastDB.
             </p>
             <p>
               The database and the apps are free. Publishing an app needs a paid <Link to="/cloud">LastDB Cloud</Link> subscription. People who use a published app

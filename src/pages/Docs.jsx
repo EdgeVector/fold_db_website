@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CopyBlock from '../components/CopyBlock';
 import Start from './Start';
+import { SCHEMA_DECLARE, WRITE_CREATE, CLI_READ_ONE } from '../content/apiExamples';
 import { PRODUCT } from '../content/product';
-import { OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART, QUICKSTART_CLAIM } from '../content/operations';
+import { APP_DEPENDENCY_NOTE, OPERATION_COMMANDS, OPERATIONS_GUIDES, QUICKSTART, QUICKSTART_CLAIM } from '../content/operations';
 
 export const DOC_PAGES = OPERATIONS_GUIDES.map((page, i) => ({
   ...page,
@@ -22,7 +23,7 @@ export function DocsHeader({ title, heading, lede, description, path }) {
     <section className="fg-hero">
       <div className="fg-eyebrow"><Link to="/docs">Docs</Link> &middot; {PRODUCT.stage} &middot; {PRODUCT.platform}</div>
       <h1>{heading}</h1>
-      <div className="fg-hero-row"><p>{lede}</p><div className="fg-actions"><Link to="/docs" className="fg-btn">Docs index</Link><Link to="/developer" className="fg-btn">Developer guide</Link></div></div>
+      <div className="fg-hero-row"><p>{lede}</p><div className="fg-actions">{path !== '/docs' && <Link to="/docs" className="fg-btn">Docs index</Link>}<Link to="/developer" className="fg-btn">Developer guide</Link></div></div>
       <p className="fg-note">Source reviewed {PRODUCT.reviewed}: <a href={PRODUCT.source}>{PRODUCT.revision.slice(0, 9)}</a>. For your installed release, run <code>lastdb --help</code> and <code>lastdb --version</code>.</p>
     </section>
   </>;
@@ -58,17 +59,27 @@ export function DocsInstall() {
         <p>Use your login account on an Apple Silicon Mac with <a href="https://brew.sh">Homebrew</a> on your PATH. We time the commands from install to readback on a clean Mac. <a href="https://github.com/EdgeVector/fold_db_website/actions/workflows/install-proof.yml">See the latest runs</a>.</p>
         <CopyBlock text={QUICKSTART.install} />
         <p>Success returns <code>"ready": true</code> and the running daemon version in <code>database.build</code>. For scripts, run the Homebrew and setup commands separately. Setup writes one JSON object to stdout and accepts closed stdin.</p>
-        <p><Link to="/developer#schema">Write your first sample note and read it from a second Terminal</Link>. This uses your own schema and needs no catalog app.</p>
+        <h3>Write a sample note.</h3>
+        <p>Declare a schema, then create one record in your personal database. These commands use the owner socket; no catalog app is needed.</p>
+        <CopyBlock text={SCHEMA_DECLARE} />
+        <CopyBlock text={WRITE_CREATE} />
+        <h3>Read it from a second Terminal.</h3>
+        <CopyBlock text={CLI_READ_ONE} />
+        <p>Look for <code>First note</code> and <code>Hello</code> in the returned fields. Creating the same key again reports a conflict; the <Link to="/developer#records">read and replace example</Link> explains how to change it.</p>
+        <p className="fg-more"><Link to="/developer#starter">Build your own app with the TypeScript starter →</Link></p>
         <p><a href="https://github.com/EdgeVector/fold_db_website/issues/new?template=alpha-feedback.yml">Report an alpha problem</a> to the LastDB maintainers. Include the command and the error with private data removed.</p>
         <h2>Choose an app by name</h2>
         <CopyBlock text={QUICKSTART.choose} />
         <p>The first column lists the names you can use. You can also <Link to="/apps">find an app by its title and copy its install command</Link>. The example below installs LastSecrets, which uses Git and Bun. Check <code>git --version</code> and <code>bun --version</code> first. Substitute any other listed name to choose that app. Check the app’s prerequisites first. Selecting it accepts its install steps and runs its checks.</p>
         <CopyBlock text={QUICKSTART.app} />
+        <h3 id="app-dependencies">Review any dependency changes.</h3>
+        <p>{APP_DEPENDENCY_NOTE}</p>
+        <p>Use <code>--exclude-app APP</code> to refuse an app anywhere in the dependency plan. An exclusion does not uninstall an existing copy. Without <code>--json</code>, current setup prints the plan and retry command for you. <a href="https://github.com/EdgeVector/lastdb/blob/9ec2133269b3ff53e65633234cc50c631b2f0e0e/lastdb_node/src/bin/lastdb/setup.rs">Setup behavior reviewed 4 December 2026</a>; older installed releases may differ.</p>
         <p>Run <code>lastdb app status lastsecrets --check --json</code> to check this example independently. Use each app’s own commands to work with its data.</p>
         <p>On failure, setup exits nonzero. Read <code>error.stage</code> and <code>error.detail</code>, resolve the cause and repeat the command. A healthy database stays available if an app fails.</p>
       </div>
     </section>
-    <section className="fg-section" id="managed"><div className="fg-rail">02 &middot; Managed lifecycle</div><div className="fg-body"><h2>Set up a managed service.</h2><CopyBlock text={`lastdb --help\nlastdb upgrade --help\nlastdb service --help`} /><p>The current Homebrew formula installs the binaries and has no service block. On a fresh home, <code>lastdb service install</code> creates the managed LaunchAgent. It also installs the automatic node update job and the App Registry app updater. App update plans still require consent when their instructions change.</p><p>If an older Homebrew job already runs LastDB, keep it running and explicitly adopt it with its exact label; the installer does not adopt an existing job unless you pass <code>--adopt-service LABEL</code>.</p><CopyBlock text={OPERATION_COMMANDS.installerAdopt} /><p><code>homebrew.mxcl.lastdb</code> is a label used by an older Homebrew service. The current formula has no service label. Confirm the label from the existing job definition before adoption.</p><p className="fg-more"><Link to="/docs/upgrade">Upgrade, adopt, or remove the install &rarr;</Link> · <Link to="/docs/upgrade#limits">Removal steps &rarr;</Link></p></div></section>
+    <section className="fg-section" id="managed"><div className="fg-rail">02 &middot; Existing installs</div><div className="fg-body"><h2>Already running LastDB?</h2><p>Use the <Link to="/docs/upgrade">upgrade and service guide</Link> to update, roll back, or adopt an older Homebrew service. Service adoption is a separate operation; a fresh setup does not need it.</p></div></section>
     <section className="fg-section" id="verify"><div className="fg-rail">03 &middot; Verify</div><div className="fg-body"><h2>Confirm the node responds.</h2><CopyBlock text={OPERATION_COMMANDS.health} /><p>Health should return JSON with <code>"status":"ok"</code>. The status and version commands report the installed release, which may differ from the reviewed source revision above.</p></div></section>
     <RelatedDocs currentPath="/docs/install" />
   </>;

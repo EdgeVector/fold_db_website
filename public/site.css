@@ -4,59 +4,65 @@
    here and nowhere else. Other stylesheets hold layout only and read these
    variables. To change the palette, change this file. */
 :root {
+  color-scheme: dark;
+  --serif: Georgia, 'Times New Roman', serif;
+  --fluid-metal: #14191c;
+  --fluid-light: #e8eced;
+  --fluid-warm: #cb80b3;
+  --fluid-cool: #6ccbb9;
   /* ground and text */
-  --bg: #fbfaf7;
-  --surface: #ffffff;
-  --ink: #14171f;
-  --sub: #363b47;      /* body text on tints, secondary headings */
-  --muted: #555b69;    /* captions, labels; 4.5:1 on --bg and on every tint */
-  --line: #cfd2da;
-  --line-soft: #e1e3e8;
-  --hatch: #e9ebf0;
+  --bg: #161819;
+  --surface: #1d2122;
+  --ink: #eee9de;
+  --sub: #c4c7c2;      /* body text on tints, secondary headings */
+  --muted: #a9aeaa;    /* captions, labels; 4.5:1 on --bg and on every tint */
+  --line: #42494a;
+  --line-soft: #303637;
+  --hatch: #343b3c;
 
   /* accent */
-  --accent: #2447e6;
-  --accent-hover: #1a35b8;
-  --accent-soft: #7d93f2;
-  --on-accent: #ffffff;
+  --accent: #e4ddd0;
+  --accent-hover: #ffffff;
+  --accent-soft: #a8b8bc;
+  --on-accent: #161819;
 
   /* supporting hues, each dark enough for text on --bg */
-  --ok: #0f7a52;
-  --amber: #a2560a;
-  --violet: #7a3fc4;
-  --warn: #c0312b;
-  --teal: #0d7f86;
-  --sky: #2b7bb5;
+  --ok: #91c5aa;
+  --amber: #e1bd93;
+  --violet: #bbb1d7;
+  --warn: #efad9a;
+  --teal: #9bc9c6;
+  --sky: #a5c7db;
 
   /* soft tints with their borders */
-  --tint-blue: #e4e9fd;    --tint-blue-line: #c3cdfa;
-  --tint-mint: #dff3ea;    --tint-mint-line: #b9e0cd;
-  --tint-peach: #fdeedd;   --tint-peach-line: #f2d3ad;
-  --tint-lilac: #f1e6fb;   --tint-lilac-line: #dcc6f3;
-  --tint-sky: #dff1fb;     --tint-sky-line: #b8dcf1;
-  --tint-teal: #dcf3f3;    --tint-teal-line: #b5e0e0;
-  --tint-rose: #fde9e4;    --tint-rose-line: #f3cbbd;
-  --tint-grey: #eef0f4;    --tint-grey-line: #d6d9e1;
+  --tint-blue: #252e33;    --tint-blue-line: #43545e;
+  --tint-mint: #202e28;    --tint-mint-line: #3d584b;
+  --tint-peach: #302b25;   --tint-peach-line: #5a4b3d;
+  --tint-lilac: #2b2832;   --tint-lilac-line: #51495f;
+  --tint-sky: #232e35;     --tint-sky-line: #405563;
+  --tint-teal: #202e2f;    --tint-teal-line: #3c5658;
+  --tint-rose: #302724;    --tint-rose-line: #5d4640;
+  --tint-grey: #242a2b;    --tint-grey-line: #424b4d;
 
   /* shadows and overlays */
-  --shadow: rgba(16, 23, 54, 0.14);
-  --shadow-strong: rgba(16, 23, 54, 0.35);
-  --scrim: rgba(16, 23, 54, 0.45);
+  --shadow: rgba(0, 0, 0, 0.18);
+  --shadow-strong: rgba(0, 0, 0, 0.5);
+  --scrim: rgba(0, 0, 0, 0.65);
 
   /* dark band (install section) */
-  --band: #101736;
-  --band-text: #f5f6fb;
-  --band-sub: #cfd5ee;
-  --band-label: #9fb0ff;
-  --band-code: #090e24;
-  --band-line: #2b3566;
+  --band: #202526;
+  --band-text: #eee9de;
+  --band-sub: #c4c7c2;
+  --band-label: #e1bd93;
+  --band-code: #151819;
+  --band-line: #42494a;
 
   /* type */
   --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --diagram-ink: #000000;
-  --diagram-dim: #666666;
-  --diagram-paper: #ffffff;
+  --diagram-ink: #eee9de;
+  --diagram-dim: #a9aeaa;
+  --diagram-paper: #1d2122;
 }
 
 html { scroll-behavior: smooth; }
@@ -64,6 +70,7 @@ html { scroll-behavior: smooth; }
   html { scroll-behavior: auto; }
 }
 body {
+  isolation: isolate;
   font-family: var(--sans);
   color: var(--ink);
   background: var(--bg);
@@ -91,4 +98,157 @@ code, kbd, pre, samp { font-family: var(--mono); }
   .policy-page { padding: 0 20px; }
   .policy-nav { align-items: flex-start; flex-direction: column; }
   .policy-main { margin-top: 40px; }
+}
+
+/* The alpha notice is shared by the app, interactive guide, and policy pages. */
+.site-alpha { padding: 7px 16px; background: var(--tint-grey); border-bottom: 1px solid var(--line-soft); color: var(--ink); }
+.site-alpha p { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px 12px; margin: 0; font: 13px/1.5 var(--sans); text-align: center; }
+.site-alpha span { color: var(--muted); }
+.site-alpha strong { color: var(--ink); font-weight: 600; }
+.policy-main { font-size: 17px; line-height: 1.7; }
+.policy-main h1 { font-weight: 400; letter-spacing: -.05em; }
+.policy-page { padding-top: 12px; }
+
+/* A close-up of the same Prism liquid, quietly moving behind inner pages. */
+/* Small changes in reflected light identify sections without recolouring text
+   or UI. The renderer blends these tokens while keeping the liquid in motion. */
+.ambient-fluid[data-fluid-section="explore"] {
+  --fluid-warm: #b895d5;
+  --fluid-cool: #73c9ad;
+}
+.ambient-fluid[data-fluid-section="developer"] {
+  --fluid-warm: #b494d7;
+  --fluid-cool: #78bdcf;
+}
+.ambient-fluid[data-fluid-section="docs"],
+.ambient-fluid[data-fluid-section="start"] {
+  --fluid-warm: #a4accf;
+  --fluid-cool: #84c5cc;
+}
+.ambient-fluid[data-fluid-section="apps"] {
+  --fluid-warm: #ce9caf;
+  --fluid-cool: #98c49a;
+}
+.ambient-fluid[data-fluid-section="blog"] {
+  --fluid-warm: #d7a18e;
+  --fluid-cool: #b6b9a5;
+}
+.ambient-fluid[data-fluid-section="search"] {
+  --fluid-warm: #b9a2cc;
+  --fluid-cool: #8abcc5;
+}
+.ambient-fluid[data-fluid-section="cloud"] {
+  --fluid-warm: #a893d3;
+  --fluid-cool: #8baed7;
+}
+.ambient-fluid[data-fluid-section="about"] {
+  --fluid-warm: #cba199;
+  --fluid-cool: #80c2b9;
+}
+.ambient-fluid[data-fluid-section="features"] {
+  --fluid-warm: #b2a3d0;
+  --fluid-cool: #8cc6ad;
+}
+html:has(.ambient-fluid) {
+  --ink: #f4f2e9;
+  --sub: #d9ddd7;
+  --muted: #bcc3bd;
+}
+.ambient-fluid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 90% 25%, color-mix(in srgb, var(--fluid-cool) 8%, transparent), transparent 65%),
+    radial-gradient(ellipse at 5% 80%, color-mix(in srgb, var(--fluid-warm) 7%, transparent), transparent 65%);
+}
+.ambient-fluid canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .72;
+  transform: scale(1.16);
+  filter: blur(30px) saturate(1.25) contrast(1.1);
+}
+.ambient-fluid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 30%, transparent), transparent 75%);
+}
+.ambient-toggle {
+  display: block;
+  margin: 0 max(24px, calc((100vw - 1200px) / 2)) 24px auto;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  color: var(--muted);
+  font: 12px/1.4 var(--sans);
+  cursor: pointer;
+}
+.ambient-toggle:hover { color: var(--ink); border-color: var(--line); }
+.ambient-toggle[hidden] { display: none; }
+.ambient-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Match the hero and backdrop through both React and document navigation.
+   Text has its own layer so the enlarged liquid always travels behind it. */
+@view-transition { navigation: auto; }
+.ferrofluid-stage, .ambient-fluid { view-transition-name: ferrofluid; }
+.site-header { view-transition-name: site-header; }
+.site-content, .guide-shell, .policy-page, .source-content { view-transition-name: page-content; }
+::view-transition { pointer-events: none; }
+::view-transition-group(root) { z-index: 0; }
+::view-transition-group(ferrofluid) {
+  z-index: 1;
+  animation-duration: 1000ms;
+  animation-timing-function: cubic-bezier(.22,.68,.15,1);
+}
+::view-transition-group(page-content) { z-index: 2; animation-duration: 450ms; }
+::view-transition-group(site-header) { z-index: 3; animation-duration: 450ms; }
+::view-transition-old(root), ::view-transition-new(root),
+::view-transition-old(site-header), ::view-transition-new(site-header) { animation-duration: 400ms; }
+::view-transition-old(page-content) { animation-duration: 220ms; }
+::view-transition-new(page-content) { animation-duration: 550ms; animation-delay: 160ms; }
+::view-transition-old(ferrofluid), ::view-transition-new(ferrofluid) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+  animation-duration: 1000ms;
+}
+/* Monochrome drawings for the unified database article. */
+.unified-database-post {
+  --diagram-ink: #ffffff;
+  --diagram-paper: #000000;
+  --diagram-dim: #bcbcbc;
+  --diagram-hatch: #555555;
+  --diagram-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html:has(.ambient-fluid)::view-transition-old(ferrofluid) {
+  animation: fluid-immerse 1000ms cubic-bezier(.22,.68,.15,1) both;
+}
+html:has(.ferrofluid-stage)::view-transition-new(ferrofluid) {
+  animation: fluid-emerge 1000ms cubic-bezier(.22,.68,.15,1) both;
+}
+/* Once inside, keep the backdrop continuous while the content changes. */
+html[data-fluid-navigation="within"]::view-transition-old(ferrofluid) { animation: none; opacity: 0; }
+html[data-fluid-navigation="within"]::view-transition-new(ferrofluid) { animation: none; opacity: 1; }
+@keyframes fluid-immerse {
+  from { transform: scale(1); filter: blur(0); opacity: 1; }
+  to { transform: scale(3.4); filter: blur(22.5px); opacity: 0; }
+}
+@keyframes fluid-emerge {
+  from { transform: scale(2.8); filter: blur(22.5px); opacity: 0; }
+  to { transform: scale(1); filter: blur(0); opacity: 1; }
+}
+@media (max-width: 600px) {
+  .ambient-fluid canvas { filter: blur(21px) saturate(1.25) contrast(1.1); opacity: .52; }
+  .ambient-toggle { margin-right: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

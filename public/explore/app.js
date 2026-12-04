@@ -1,8 +1,10 @@
-(() => {
+window.mountLastDBGuide = function (root) {
   'use strict';
+  const listeners = new AbortController();
+  const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: listeners.signal });
   const G = window.GUIDE, H = window.GUIDE_LAYERS, stories = window.GUIDE_STORIES;
-  const V = window.createGuideViews(G, H, stories), main = document.querySelector('#main');
-  const dialog = document.querySelector('#search-dialog'), input = document.querySelector('#search-input');
+  const V = window.createGuideViews(G, H, stories), main = root.querySelector('#guide-content');
+  const dialog = root.querySelector('#search-dialog'), input = root.querySelector('#search-input');
   const legacyLayers = { overview: H.root, model: 'engine', lifetime: 'changes-deletion', cloud: 'sync', share: 'sharing', protection: 'engine', services: 'interface' };
   const partID = id => Object.hasOwn(V.parts, id) ? V.parts[id].id : Object.hasOwn(G.aliases, id) ? G.aliases[id] : undefined;
   const layerID = id => id === 'all' ? H.root : Object.hasOwn(V.nodes, id) ? V.nodes[id].id : Object.hasOwn(legacyLayers, id) ? legacyLayers[id] : undefined;
@@ -59,13 +61,13 @@
       default: page = '<h1>This guide link is not available.</h1><p>The layers and search can help you find it.</p><a class="button" href="#diagram">Return to the whole system</a>';
     }
     main.innerHTML = page;
-    document.querySelector('#nav-layers').toggleAttribute('aria-current', !['stories', 'story'].includes(r.type));
-    document.querySelector('#nav-stories').toggleAttribute('aria-current', ['stories', 'story'].includes(r.type));
-    document.querySelectorAll('.guide-nav [aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
-    document.querySelector('#source-review').textContent = `Source review · ${G.reviewed}`;
+    root.querySelector('#nav-layers').toggleAttribute('aria-current', !['stories', 'story'].includes(r.type));
+    root.querySelector('#nav-stories').toggleAttribute('aria-current', ['stories', 'story'].includes(r.type));
+    root.querySelectorAll('.guide-nav [aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
+    root.querySelector('#source-review').textContent = `Source review · ${G.reviewed}`;
     const title = main.querySelector('h1').textContent;
     document.title = `${title} · Inside LastDB`;
-    document.querySelector('#announcement').textContent = title;
+    root.querySelector('#announcement').textContent = title;
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
     if (r.type === 'search') openSearch();
@@ -80,8 +82,8 @@
     const words = value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const rank = item => words.every(word => item.title.toLowerCase().includes(word)) ? 0 : 1;
     const results = words.length ? searchItems.filter(item => words.every(word => `${item.title} ${item.kind} ${item.text}`.toLowerCase().includes(word))).sort((a, b) => rank(a) - rank(b)) : searchItems.filter(item => item.kind === 'Layer').slice(0, 10);
-    document.querySelector('#search-status').textContent = words.length ? `${results.length} matches${results.length > 30 ? ' · showing the first 30' : ''}` : 'Start with a layer';
-    document.querySelector('#search-results').innerHTML = results.length ? results.slice(0, 30).map(item => `<a class="search-result" href="${item.href}"><span>${V.esc(item.kind)}</span><strong>${V.esc(item.title)}</strong><small>${V.esc(item.summary)}</small></a>`).join('') : '<p class="empty">Try a shorter phrase, such as “memory” or “ack”.</p>';
+    root.querySelector('#search-status').textContent = words.length ? `${results.length} matches${results.length > 30 ? ' · showing the first 30' : ''}` : 'Start with a layer';
+    root.querySelector('#search-results').innerHTML = results.length ? results.slice(0, 30).map(item => `<a class="search-result" href="${item.href}"><span>${V.esc(item.kind)}</span><strong>${V.esc(item.title)}</strong><small>${V.esc(item.summary)}</small></a>`).join('') : '<p class="empty">Try a shorter phrase, such as “memory” or “ack”.</p>';
   }
   let searchOpener;
   function openSearch() {
@@ -91,15 +93,12 @@
     search('');
     input.focus();
   }
-  document.addEventListener('click', event => {
-    if (event.target.closest('a.skip')) {
-      event.preventDefault(); main.focus(); main.scrollIntoView(); return;
-    }
+  listen(root, 'click', event => {
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (action === 'search') openSearch();
     if (action === 'close-search') dialog.close();
     if (action === 'inside') {
-      const heading = document.querySelector('#inside-heading');
+      const heading = root.querySelector('#inside-heading');
       heading.setAttribute('tabindex', '-1'); heading.focus(); heading.scrollIntoView({ block: 'start' });
     }
     const result = event.target.closest('.search-result');
@@ -108,16 +107,16 @@
       if (result.hash === location.hash) { event.preventDefault(); render(); }
     }
   });
-  dialog.addEventListener('close', () => { if (searchOpener?.isConnected) searchOpener.focus(); });
-  dialog.addEventListener('click', event => {
+  listen(dialog, 'close', () => { if (searchOpener?.isConnected) searchOpener.focus(); });
+  listen(dialog, 'click', event => {
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
   });
-  input.addEventListener('input', () => search(input.value));
-  document.addEventListener('keydown', event => {
+  listen(input, 'input', () => search(input.value));
+  listen(document, 'keydown', event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openSearch(); }
   });
-  window.addEventListener('hashchange', render);
   render();
-})();
+  return { render, dispose() { listeners.abort(); if (dialog.open) dialog.close(); } };
+};

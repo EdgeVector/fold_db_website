@@ -4,6 +4,7 @@ import CopyBlock from './CopyBlock';
 import {
   FALLBACK_STARTER_ITEMS,
   REGISTRY_API_VERSION,
+  REGISTRY_LIST_VERSION,
   commitTreeUrl,
   fetchLiveRegistryCatalogue,
   shortRepo,
@@ -30,6 +31,16 @@ function formatUtcStamp(iso) {
   return `${iso.slice(0, 16).replace('T', ' ')} UTC`;
 }
 
+function AppDependencies({ entry }) {
+  return <div className="reg-dependencies">
+    <h4>Required apps</h4>
+    {entry.dependencies.length ? <ul>{entry.dependencies.map(({ id, range }) =>
+      <li key={id}><code>{id}</code> <span>{range === '*' ? 'any compatible version' : range}</span></li>
+    )}</ul> : <p>No app dependencies declared.</p>}
+    {entry.dependencies.length > 0 && <p>These are this release’s direct dependencies. LastDB resolves their dependencies and checks installed versions before asking you to approve changes.</p>}
+  </div>;
+}
+
 export default function LiveAppRegistry() {
   // Keep the catalogue empty until the signed live lists load. A fallback snapshot
   // would present stale permissions and counts as current facts.
@@ -44,7 +55,7 @@ export default function LiveAppRegistry() {
     verification: 'unverified',
   });
   const [channel, setChannel] = useState('all'); // all | stable | next
-  const [viewMode, setViewMode] = useState('cards'); // cards | table
+  const [viewMode, setViewMode] = useState('list'); // list | table
   const [capFilter, setCapFilter] = useState('all'); // all | starter | readonly | databases | changes
   const [query, setQuery] = useState('');
   const [expandedIds, setExpandedIds] = useState({});
@@ -104,6 +115,7 @@ export default function LiveAppRegistry() {
           item.summary,
           ...entry.read_schemas,
           ...entry.extensions,
+          ...entry.dependencies.map(({ id }) => id),
         ]
           .join(' ')
           .toLowerCase();
@@ -113,7 +125,7 @@ export default function LiveAppRegistry() {
     });
   }, [status, catalogue.items, channel, capFilter, query]);
 
-  function toggleCardDrawer(appId) {
+  function toggleAppDetails(appId) {
     setExpandedIds((prev) => ({ ...prev, [appId]: !prev[appId] }));
   }
 
@@ -132,69 +144,8 @@ export default function LiveAppRegistry() {
   return (
     <div className="ssim">
       <noscript><p>Enable JavaScript to fetch and verify the live app catalog, or run <code>lastdb app list</code> on your Mac.</p></noscript>
-      {/* LIVE STATUS STRIP */}
-      <div className="reg-live-bar">
-        {status === 'live' && (
-          <>
-            <div className="reg-live-status">
-              <span className="reg-dot" aria-hidden="true" />
-              <span className="bold">LIVE REGISTRY</span>
-              <span>
-                &middot; API v{REGISTRY_API_VERSION} &middot; stable seq{' '}
-                {catalogue.stableSeq} ({catalogue.stableCount} apps) &middot; next seq{' '}
-                {catalogue.nextSeq} ({catalogue.nextCount} apps)
-              </span>
-              {catalogue.verification === 'ed25519' && (
-                <span className="label label-green">Ed25519 verified</span>
-              )}
-              {catalogue.verification === 'sha256' && (
-                <span className="label label-green">SHA-256 verified</span>
-              )}
-            </div>
-            <div className="reg-live-actions">
-              {catalogue.generatedAt && (
-                <span>Updated {formatUtcStamp(catalogue.generatedAt)}</span>
-              )}
-              <button
-                type="button"
-                className="ssim-btn reg-compact-btn"
-                onClick={loadLiveRegistry}
-              >
-                Refresh
-              </button>
-            </div>
-          </>
-        )}
-
-        {status === 'loading' && (
-          <div className="reg-live-status">
-            <span className="reg-dot loading" aria-hidden="true" />
-            <span>
-              Fetching live signed index from the App Registry (
-              <code>stable</code> &amp; <code>next</code>)&hellip;
-            </span>
-          </div>
-        )}
-
-        {status === 'error' && (
-          <>
-            <div className="reg-live-status">
-              <span className="reg-dot offline" aria-hidden="true" />
-              <span>
-                Live registry index is unavailable. No app entries or permissions are shown until the signed catalogue loads.
-              </span>
-            </div>
-            <button
-              type="button"
-              className="ssim-btn reg-compact-btn"
-              onClick={loadLiveRegistry}
-            >
-              Retry live fetch
-            </button>
-          </>
-        )}
-      </div>
-
+      {status === 'loading' && <p role="status">Loading and verifying the app catalog…</p>}
+      {status === 'error' && <p role="status">The signed catalog could not load. <button className="reg-text-btn" type="button" onClick={loadLiveRegistry}>Try again</button></p>}
       {/* CHANNEL, SEARCH, AND VIEW CONTROLS */}
       <div className="reg-controls">
         <div className="reg-seg" role="group" aria-label="Registry channel">
@@ -226,17 +177,22 @@ export default function LiveAppRegistry() {
             type="search"
             className="reg-search"
             aria-label="Filter apps by name, capability, or schema"
-            placeholder="Filter apps or schemas..."
+            placeholder="Find an app..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+
+        </div>
+      </div>
+
+      <details className="registry-options"><summary>More filters and table view</summary>
           <div className="reg-seg" role="group" aria-label="Display layout">
             <button
               type="button"
-              className={`ssim-btn reg-compact-btn${viewMode === 'cards' ? ' ssim-btn-primary' : ''}`}
-              onClick={() => setViewMode('cards')}
+              className={`ssim-btn reg-compact-btn${viewMode === 'list' ? ' ssim-btn-primary' : ''}`}
+              onClick={() => setViewMode('list')}
             >
-              Cards
+              List
             </button>
             <button
               type="button"
@@ -245,11 +201,7 @@ export default function LiveAppRegistry() {
             >
               Table
             </button>
-          </div>
-        </div>
-      </div>
-
-      {/* CAPABILITY FILTER PILLS */}
+          </div>      {/* CAPABILITY FILTER PILLS */}
       <div className="reg-filter-pills" role="group" aria-label="Filter by capability">
         <button
           type="button"
@@ -263,7 +215,7 @@ export default function LiveAppRegistry() {
           className={`reg-pill${capFilter === 'starter' ? ' active' : ''}`}
           onClick={() => setCapFilter('starter')}
         >
-          Starter bundle
+          Starter apps
         </button>
         <button
           type="button"
@@ -277,17 +229,18 @@ export default function LiveAppRegistry() {
           className={`reg-pill${capFilter === 'databases' ? ' active' : ''}`}
           onClick={() => setCapFilter('databases')}
         >
-          Ext: databases
+          Database access
         </button>
         <button
           type="button"
           className={`reg-pill${capFilter === 'changes' ? ' active' : ''}`}
           onClick={() => setCapFilter('changes')}
         >
-          Ext: changes
+          Change stream access
         </button>
       </div>
 
+      </details>
       {/* EMPTY FILTER STATE */}
       {visibleItems.length === 0 && status === 'error' && (
         <p className="fg-note">The registry is unavailable, so current app entries and permissions cannot be shown. Retry the live fetch.</p>
@@ -305,9 +258,9 @@ export default function LiveAppRegistry() {
         </div>
       )}
 
-      {/* CARDS VIEW (Option A) */}
-      {visibleItems.length > 0 && viewMode === 'cards' && (
-        <div className="fg-cards">
+      {/* One app per row, with details expanded beneath that app. */}
+      {visibleItems.length > 0 && viewMode === 'list' && (
+        <ul className="reg-app-list" aria-label="Available apps" role="list">
           {visibleItems.map((item) => {
             const entry = activeEntryFor(item, channel);
             const isExpanded = Boolean(expandedIds[item.app_id]);
@@ -318,13 +271,18 @@ export default function LiveAppRegistry() {
             const extraSchemas = entry.read_schemas.length - schemaPreview.length;
 
             return (
-              <div className={`fg-cardx ${item.tint} reg-card`} key={item.app_id}>
-                <div>
-                  <div className="reg-card-top">
-                    <small>
-                      APP &middot; <span className="reg-mono-inline">{item.app_id}</span>
-                    </small>
-                    <div className="reg-card-badges">
+              <li className={`fg-cardx ${item.tint} reg-card`} key={item.app_id}>
+                <button
+                  type="button"
+                  className="reg-app-toggle"
+                  aria-expanded={isExpanded}
+                  aria-controls={isExpanded ? `app-details-${item.app_id}` : undefined}
+                  aria-labelledby={`app-title-${item.app_id}`}
+                  onClick={() => toggleAppDetails(item.app_id)}
+                >
+                  <span className="reg-app-title" id={`app-title-${item.app_id}`}>{item.title}</span>
+                  <span className="reg-app-description">{item.summary}</span>
+                  <span className="reg-card-badges">
                       {item.starter && <span className="label label-purple">Starter</span>}
                       {item.stable && channel !== 'next' && (
                         <span className="label label-green">
@@ -342,10 +300,18 @@ export default function LiveAppRegistry() {
                       {entry.write_count === 0 && (
                         <span className="label label-teal">Read-only</span>
                       )}
-                    </div>
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.summary}</p>
+                  </span>
+                  <span className="reg-app-chevron" aria-hidden="true" />
+                </button>
+
+                  {isExpanded && (
+                    <div className="reg-drawer" id={`app-details-${item.app_id}`}>
+                      <h4 className="reg-install-heading">Install {item.title}</h4>
+                      <CopyBlock text={installCommandsFor(item, channel)} label="Copy install" accessibleLabel={`Copy install command for ${item.title}`} />
+                      <p>If setup requests approval for other apps, <a href="/docs/install#app-dependencies">review its dependency plan</a> before continuing.</p>
+                      <AppDependencies entry={entry} />
+                      <p>App ID: <code>{item.app_id}</code></p>
+                      {entry.description && <p><strong>Publisher description:</strong> {entry.description}</p>}
                   <div className="reg-card-access">
                     <span>
                       READ <strong className="bold">{entry.read_count}</strong>
@@ -357,23 +323,6 @@ export default function LiveAppRegistry() {
                     <span>&middot;</span>
                     <span>{extLabel}</span>
                   </div>
-                </div>
-
-                <div>
-                  <div className="reg-card-foot">
-                    <CopyBlock text={installCommandsFor(item, channel)} label="Copy install" accessibleLabel={`Copy install command for ${item.title}`} />
-                    <button
-                      type="button"
-                      className="ssim-btn reg-compact-btn"
-                      aria-expanded={isExpanded}
-                      onClick={() => toggleCardDrawer(item.app_id)}
-                    >
-                      {isExpanded ? 'Hide plan' : 'Inspect & install'}
-                    </button>
-                  </div>
-
-                  {isExpanded && (
-                    <div className="reg-drawer">
                       <div className="reg-kv-grid">
                         <div className="reg-kv">
                           <small>Source commit</small>
@@ -428,14 +377,13 @@ export default function LiveAppRegistry() {
                       </div>
                     </div>
                   )}
-                </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
-      {/* TABLE / LEDGER VIEW (Option B toggle) */}
+      {/* Optional table view for comparing publication details. */}
       {visibleItems.length > 0 && viewMode === 'table' && (
         <div className="reg-split">
           <div className="reg-table-wrap">
@@ -517,6 +465,7 @@ export default function LiveAppRegistry() {
               <p className="reg-inspector-summary">{selectedTableItem.summary}</p>
 
               <CopyBlock text={installCommandsFor(selectedTableItem, channel)} />
+              <AppDependencies entry={selectedTableEntry} />
 
               <div className="reg-kv-grid">
                 <div className="reg-kv">
@@ -577,6 +526,71 @@ export default function LiveAppRegistry() {
           )}
         </div>
       )}
+      <details className="registry-provenance"><summary>Inspect catalog source and verification</summary>
+      {/* LIVE STATUS STRIP */}
+      <div className="reg-live-bar">
+        {status === 'live' && (
+          <>
+            <div className="reg-live-status">
+              <span className="reg-dot" aria-hidden="true" />
+              <span className="bold">LIVE REGISTRY</span>
+              <span>
+                &middot; Catalog v{REGISTRY_LIST_VERSION} &middot; App API v{REGISTRY_API_VERSION} &middot; stable seq{' '}
+                {catalogue.stableSeq} ({catalogue.stableCount} apps) &middot; next seq{' '}
+                {catalogue.nextSeq} ({catalogue.nextCount} apps)
+              </span>
+              {catalogue.verification === 'ed25519' && (
+                <span className="label label-green">Ed25519 verified</span>
+              )}
+              {catalogue.verification === 'sha256' && (
+                <span className="label label-green">SHA-256 verified</span>
+              )}
+            </div>
+            <div className="reg-live-actions">
+              {catalogue.generatedAt && (
+                <span>Updated {formatUtcStamp(catalogue.generatedAt)}</span>
+              )}
+              <button
+                type="button"
+                className="ssim-btn reg-compact-btn"
+                onClick={loadLiveRegistry}
+              >
+                Refresh
+              </button>
+            </div>
+          </>
+        )}
+
+        {status === 'loading' && (
+          <div className="reg-live-status">
+            <span className="reg-dot loading" aria-hidden="true" />
+            <span>
+              Fetching live signed index from the App Registry (
+              <code>stable</code> &amp; <code>next</code>)&hellip;
+            </span>
+          </div>
+        )}
+
+        {status === 'error' && (
+          <>
+            <div className="reg-live-status">
+              <span className="reg-dot offline" aria-hidden="true" />
+              <span>
+                Live registry index is unavailable. No app entries or permissions are shown until the signed catalogue loads.
+              </span>
+            </div>
+            <button
+              type="button"
+              className="ssim-btn reg-compact-btn"
+              onClick={loadLiveRegistry}
+            >
+              Retry live fetch
+            </button>
+          </>
+        )}
+      </div>
+
+      </details>
     </div>
   );
 }

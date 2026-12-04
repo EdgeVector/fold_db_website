@@ -82,9 +82,8 @@ export default function Start() {
             <p>
               LastDB can also share a whole database with other people by invitation, and a developer can
               publish an app to the App Registry. This page does not cover either. To build or publish
-              your own app, read the <Link to="/developer">Developer guide</Link>:
-              step 8 is <Link to="/developer#share">sharing</Link> and
-              step 9 is <Link to="/developer#publish">publishing</Link>.
+              your own app, start with the <Link to="/developer#starter">Developer guide</Link>.
+              For multi-user apps, see <Link to="/docs/sharing">sharing</Link> and <Link to="/docs/publishing">publishing</Link>.
             </p>
           </div>
         </div>

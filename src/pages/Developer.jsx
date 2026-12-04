@@ -25,11 +25,32 @@ export default function Developer() {
       <div className="fg-hero-row">
         <p>Start with a notes app for yourself. Give a note a key, save it on your Mac, then read it back. You can keep using the app locally or publish it for other people to run with their own notes.</p>
         <div className="fg-actions">
-          <Link to="/docs/install" className="fg-btn fg-btn-primary">Install LastDB</Link>
-          <Link to="/docs/publishing" className="fg-btn">Publish an app</Link>
+          <a href="#starter" className="fg-btn fg-btn-primary">Create an app</a>
+          <Link to="/docs/install" className="fg-btn">Install LastDB</Link>
         </div>
       </div>
-      <nav className="fg-more" aria-label="On this page">On this page: <a href="#concepts">Concepts</a> · <a href="#health">Health</a> · <a href="#schema">Schema</a> · <a href="#records">Read and write</a> · <a href="#list">List keys</a> · <a href="#batching">Batching</a> · <a href="#cli">Command line</a> · <a href="#errors">Errors</a> · <a href="#share">Sharing</a> · <a href="#publish">Publishing</a></nav>
+      <nav className="fg-more" aria-label="On this page">Start: <a href="#starter">Create an app</a>. API reference: <a href="#concepts">Concepts</a> · <a href="#health">Health</a> · <a href="#schema">Schema</a> · <a href="#records">Read and write</a> · <a href="#list">List keys</a> · <a href="#batching">Batching</a> · <a href="#cli">Command line</a> · <a href="#errors">Errors</a> · <a href="#share">Sharing</a> · <a href="#publish">Publishing</a></nav>
+    </section>
+
+    <section className="fg-section" id="starter">
+      <div className="fg-rail">Start here</div>
+      <div className="fg-body">
+        <h2>Create your first app.</h2>
+        <p>Use an Apple Silicon Mac with <Link to="/docs/install">LastDB installed</Link>, Bun, and Python 3. Start in a folder where you want to keep your app source.</p>
+
+        <p>Create a TypeScript notes app with a schema and a write/read example:</p>
+        <Code head="Starter app and local check">{`lastdb app new notes-app
+cd notes-app
+bun install
+lastdb dev check --json`}</Code>
+        <p>The local check prepares an isolated node, installs the app, and runs its probe. You can then edit the generated notes app. It does not publish anything or use your personal database.</p>
+        <details><summary>Starter contents and release compatibility</summary>
+          <p>The checkout includes a manifest, a <code>Note</code> schema, a write/read example, and a GitHub Actions workflow. The starter pins <code>@lastdb/app-sdk</code> 0.27.0. Check <code>lastdb dev --help</code> on your installed release; these commands describe the reviewed source.</p>
+          <p><code>lastdb dev init</code> creates the same starter. <code>lastdb app new</code> also accepts <code>--dir</code>; its default is <code>./&lt;app-id&gt;</code>. The local check runs the manifest’s prepare, install, and probe steps, not registry release verification.</p>
+          <p><a href={`${PRODUCT.source}lastdb_node/src/bin/lastdb/app_cmds/advisor/new_app.rs`}>Starter command source →</a></p>
+        </details>
+        <p className="fg-more"><a href="#schema">Understand schemas and requests →</a> · <Link to="/docs/sharing">Add sharing →</Link> · <Link to="/docs/publishing">Publish the app →</Link></p>
+      </div>
     </section>
 
     <GuideSection id="concepts" number="01" title="Purpose and model">
@@ -38,7 +59,7 @@ export default function Developer() {
       <p><strong>Guarantees.</strong> A record replacement supplies the complete record and uses a revision condition; create requires an absent key. For directly permitted writes, the reply follows the local disk commit. It does not say cloud sync is complete. Ordinary file sync on macOS does not promise survival of every power cut; see the <Link to="/docs/how-storage-works#contract">storage boundary</Link>.</p>
       <p><strong>Limits.</strong> There is no unkeyed record query. A paged <code>keys_only</code> read lists primary keys for one schema. It does not return records. Each write request accepts up to 1,024 mutations and the app socket accepts an 8 MiB body. An inline file is limited to 64 KiB.</p>
       <dl className="fg-faq"><div><dt>Schema</dt><dd>A named record type with fields and a primary key. It can mark fields for alternate lookup or sorted reads.</dd></div><div><dt>Record</dt><dd>The complete field values at one primary key.</dd></div><div><dt>Revision</dt><dd>The version token returned by a read. A replace or delete must send the revision it read.</dd></div><div><dt>Database</dt><dd>Omit <code>database</code> to use the personal database. Name a database to address its records.</dd></div></dl>
-      <p className="fg-note">Source review: {PRODUCT.reviewed} at <a href={`${PRODUCT.source}docs/app-api.md`}>the behavioral guide</a>, <a href={`${PRODUCT.source}contracts/lastdb_api/`}>the Rust wire contract</a>, and the <a href={`${PRODUCT.source}contracts/snapshots/lastdb-app-api.openapi.json`}>generated app API contract</a>. These describe this source revision, not every released version. The socket protocol is API 55 (minimum 52); the app API remains version 1. For persisted home files, see the <a href={`${PRODUCT.source}docs/home-format.md`}>home format guide</a> and <a href={`${PRODUCT.source}contracts/snapshots/disk-format.manifest.json`}>disk format manifest</a>. The non-relay ExeMem cloud HTTP contracts for auth, app registry, and node releases are in <a href={`${PRODUCT.source}contracts/exemem_cloud_api/`}>the cloud API crate</a> and its <a href={`${PRODUCT.source}contracts/snapshots/exemem-cloud.openapi.json`}>OpenAPI snapshot</a>.</p>
+      <details><summary>Source revisions and API contracts</summary><p className="fg-note">Source review: {PRODUCT.reviewed} at <a href={`${PRODUCT.source}docs/app-api.md`}>the behavioral guide</a>, <a href={`${PRODUCT.source}contracts/lastdb_api/`}>the Rust wire contract</a>, and the <a href={`${PRODUCT.source}contracts/snapshots/lastdb-app-api.openapi.json`}>generated app API contract</a>. These describe this source revision, not every released version. The socket protocol is API 55 (minimum 52); the app API remains version 1. For persisted home files, see the <a href={`${PRODUCT.source}docs/home-format.md`}>home format guide</a> and <a href={`${PRODUCT.source}contracts/snapshots/disk-format.manifest.json`}>disk format manifest</a>. The non-relay ExeMem cloud HTTP contracts for auth, app registry, and node releases are in <a href={`${PRODUCT.source}contracts/exemem_cloud_api/`}>the cloud API crate</a> and its <a href={`${PRODUCT.source}contracts/snapshots/exemem-cloud.openapi.json`}>OpenAPI snapshot</a>.</p></details>
     </GuideSection>
 
     <GuideSection id="health" number="02" title="Check the node">
@@ -109,15 +130,7 @@ lastdb dev status --json
 lastdb dev exec owner -- lastdb status`}</Code><p>Sessions keep their own database homes and app directories. <code>status --json</code> reports each node’s database, readiness, build, and owner/app socket paths. <code>down</code> stops the processes and retains their data. <code>down --delete</code> also removes that session’s private directory. Python 3 is required. These commands describe the reviewed source; check <code>lastdb dev --help</code> on your installed release.</p><p>For an app checkout with <code>lastdb-app.json</code>, place its schemas and register its declared access, then run your app command with its grant:</p><Code head="Replace the path, app ID, and command for your checkout">{`lastdb dev install owner /path/to/notes-app
 lastdb dev exec --as-app notes-app owner -- node /path/to/notes-app/main.js
 lastdb dev down`}</Code><p>Install does not build, publish, or activate an app release. <code>--as-app</code> selects the app socket and registered ID; ordinary <code>dev exec</code> runs in the owner context. Separate data directories are not a security sandbox.</p><p><a href={`${PRODUCT.source}scripts/dev/session.py`}>Session implementation</a></p></details>
-      <details><summary>Create and check an app checkout</summary>
-        <p><code>lastdb dev init</code> and <code>lastdb app new</code> create the same TypeScript starter with a manifest, a <code>Note</code> schema, and a write/read example. The app command accepts an optional <code>--dir</code> path; its default is <code>./&lt;app-id&gt;</code>. It also creates a starter GitHub Actions workflow. <code>lastdb dev check</code> runs the manifest's prepare, install, and probe steps on a temporary local node; it does not publish the app or verify a registry release.</p>
-        <Code head="Starter app and local check">{`lastdb app new notes-app
-cd notes-app
-bun install
-lastdb dev check --json`}</Code>
-        <p>The starter pins <code>@lastdb/app-sdk</code> 0.27.0. Check on an installed release with <code>lastdb dev --help</code>; these commands describe the reviewed source.</p>
-        <p><a href={`${PRODUCT.source}lastdb_node/src/bin/lastdb/app_cmds/advisor/new_app.rs`}>Starter command source →</a></p>
-      </details>
+
       <details><summary>Run an installed app on one database</summary>
         <p>An operator can prepare the installed app's schemas for a named database, then run it with a socket bound to that database. Replace the database name, installed app ID, and command below:</p>
         <Code head="Database-bound launch">{`lastdb --db work app prepare notes-app

@@ -2,10 +2,13 @@
 // Matches `app_identity_crypto/src/lib.rs` and `lastdb_node/environments.json`
 // in EdgeVector/lastdb:
 //   - Raw JSON bytes are hashed with SHA-256 (lowercase hex).
-//   - The companion `.sig` envelope carries `alg: "ed25519"`, `key_id`
+//   - The V2 envelope carries base64 payload bytes and a `signature` with
+//     `alg: "ed25519"`, `key_id`
 //     (SHA-256 hex of the 32-byte registry public key), `payload_sha256`, and
 //     `sig` (Ed25519 signature over the 64-byte ASCII hex `payload_sha256`).
 
+// Catalogue format and app API compatibility are independent versions.
+export const REGISTRY_LIST_VERSION = 2;
 export const REGISTRY_API_VERSION = 1;
 export const SAME_ORIGIN_INDEX = '/api/registry/lists';
 export const DIRECT_S3_INDEX =
@@ -17,29 +20,29 @@ export const PROD_REGISTRY_PUBLIC_KEY_B64 =
 export const PROD_REGISTRY_KEY_ID =
   '9c71dbfe32bc9088f53a1dcbc933dbff3016817a0a9d6079096525a492cc4d4a';
 
-// Curated display metadata used when a signed entry does not yet carry an
-// explicit `description` field from the publisher's manifest.
+// Plain-language display summaries. The signed publisher description and
+// release provenance remain available in the app inspector.
 export const KNOWN_APP_META = {
   brain: {
     title: 'Brain',
     tint: 'fg-c4',
     starter: true,
     summary:
-      'Long-term notes, decisions, designs, and SOPs. Write them once, then read by slug or search by keyword and meaning.',
+      'Keep notes, decisions, and designs. Find them by name or keyword; add LastSeek to search by meaning.',
   },
   lastsecrets: {
     title: 'LastSecrets',
     tint: 'fg-c1',
     starter: true,
     summary:
-      'Credentials stored in your LastDB. Tools hold only a lastsecrets:// locator so raw secret values stay out of logs and argv.',
+      'Keep credentials in your LastDB. Give tools a reference to a secret instead of copying its value into commands.',
   },
   lastseek: {
     title: 'LastSeek',
     tint: 'fg-c5',
     starter: false,
     summary:
-      'Read-only semantic search sidecar for Brain. Streams changes over the node socket and finds records by meaning.',
+      'Find Brain notes by meaning, even when you do not remember the exact words. Reads your notes without changing them.',
   },
   lastcorp: {
     title: 'LastCorp',
@@ -53,7 +56,7 @@ export const KNOWN_APP_META = {
     tint: 'fg-c2',
     starter: false,
     summary:
-      'Defect and sighting tracker with normalized symptom deduplication, severity census, and live verification tracking.',
+      'Track bugs and repeat sightings. Group matching symptoms, set priorities, and record how a fix was verified.',
   },
   'lastdb-browser': {
     title: 'LastDB Browser',
@@ -69,13 +72,7 @@ export const KNOWN_APP_META = {
     summary:
       'Contacts, circles, and whole-database sharing grants across LastDB nodes.',
   },
-  routines: {
-    title: 'Routines',
-    tint: 'fg-c3',
-    starter: false,
-    summary:
-      'Scheduled operational run summaries and fleet status records kept in your local LastDB.',
-  },
+
 };
 
 const TINT_ROTATION = ['fg-c1', 'fg-c2', 'fg-c3', 'fg-c4', 'fg-c5', 'fg-c6'];
@@ -155,12 +152,23 @@ function normalizeEntry(raw) {
     published_at: raw.published_at || '',
     publisher_key: raw.publisher_key || '',
     description: typeof raw.description === 'string' ? raw.description.trim() : '',
+    dependencies: normalizeDependencies(raw.dependencies),
     read_count: read.count,
     write_count: write.count,
     read_schemas: read.schemas,
     write_schemas: write.schemas,
     extensions,
   };
+}
+
+function normalizeDependencies(raw) {
+  // V2 retains older array declarations alongside npm version-range maps.
+  if (raw == null) return [];
+  const entries = Array.isArray(raw) ? raw.map(id => [id, '*']) : Object.entries(raw);
+  if (typeof raw !== 'object' || entries.length > 256 || entries.some(([id, range]) =>
+    !/^[a-z0-9-]{1,40}$/.test(id) || typeof range !== 'string' || !range.trim() || range.length > 256
+  )) throw new Error('Malformed registry dependencies');
+  return entries.sort(([a], [b]) => a.localeCompare(b)).map(([id, range]) => ({ id, range }));
 }
 
 async function verifySignedList(rawBytes, sigEnvelope) {
@@ -216,33 +224,36 @@ async function verifySignedList(rawBytes, sigEnvelope) {
 }
 
 async function fetchChannelFromBase(baseUrl, channel, signal) {
-  const path = `${baseUrl}/${channel}/api/${REGISTRY_API_VERSION}/releases.json`;
-  const [listRes, sigRes] = await Promise.all([
-    fetch(path, { signal, cache: 'no-cache' }),
-    fetch(`${path}.sig`, { signal, cache: 'no-cache' }),
-  ]);
-  if (!listRes.ok || !sigRes.ok) {
-    throw new Error(`Registry HTTP ${listRes.status}/${sigRes.status} for ${channel}`);
+  const path = `${baseUrl}/${channel}/api/${REGISTRY_API_VERSION}/releases.signed.json`;
+  const listRes = await fetch(path, { signal, cache: 'no-cache' });
+  if (!listRes.ok) {
+    throw new Error(`Registry HTTP ${listRes.status} for ${channel}`);
   }
   const contentType = listRes.headers.get('content-type') || '';
   if (contentType.includes('text/html')) {
     // Static SPA fallback served index.html instead of JSON (e.g. local vite preview).
     throw new Error('SPA fallback returned HTML instead of registry JSON');
   }
-  const [rawBytes, sigEnvelope] = await Promise.all([
-    listRes.arrayBuffer(),
-    sigRes.json(),
-  ]);
-  const verification = await verifySignedList(rawBytes, sigEnvelope);
+  const encoded = await listRes.arrayBuffer();
+  if (encoded.byteLength > 3 * 1024 * 1024) throw new Error('Registry catalogue exceeds 3 MiB');
+  const envelope = JSON.parse(new TextDecoder().decode(encoded));
+  if (typeof envelope.payload !== 'string' || !envelope.signature) {
+    throw new Error('Malformed signed registry envelope');
+  }
+  const rawBytes = base64ToBytes(envelope.payload);
+  const verification = await verifySignedList(rawBytes, envelope.signature);
   const doc = JSON.parse(new TextDecoder().decode(rawBytes));
   if (
-    doc.list_version !== 2 ||
+    doc.list_version !== REGISTRY_LIST_VERSION ||
+    doc.environment !== 'prod' ||
     doc.channel !== channel ||
     doc.api_version !== REGISTRY_API_VERSION ||
-    !Array.isArray(doc.apps)
+    !Array.isArray(doc.apps) || !Array.isArray(doc.releases)
   ) {
     throw new Error(`Malformed registry list for ${channel}`);
   }
+  // `apps` contains each current listing. `releases` is eligible history for
+  // the CLI resolver, not extra apps to show in the catalogue.
   const apps = doc.apps
     .filter((entry) => entry && entry.status === 'listed')
     .map(normalizeEntry);
@@ -297,7 +308,7 @@ export async function fetchLiveRegistryCatalogue(signal) {
         title: known?.title || formatTitleFromId(record.app_id),
         tint: known?.tint || tintForAppId(record.app_id),
         starter: Boolean(known?.starter),
-        summary: liveDesc || known?.summary || fallbackDesc,
+        summary: known?.summary || liveDesc || fallbackDesc,
       };
     });
 

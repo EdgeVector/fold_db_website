@@ -193,7 +193,7 @@ window.GUIDE_LAYERS = {
         }
       ],
       "guarantees": [
-        "LastDB decides data semantics and whether local or cloud data may be retired.",
+        "LastDB defines what reads and writes mean and decides when local or cloud data can be removed.",
         "LastDB Cloud does not inspect record content or decide database retention."
       ],
       "contracts": [
@@ -524,7 +524,7 @@ window.GUIDE_LAYERS = {
         },
         {
           "to": "disk",
-          "text": "Missing keys to fetch from the captured storage view."
+          "text": "Missing keys to fetch from the storage version chosen when this read began."
         }
       ],
       "guarantees": [
