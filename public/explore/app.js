@@ -1,4 +1,4 @@
-window.mountLastDBGuide = function (root, options = {}) {
+window.mountLastDBGuide = function (root, options) {
   'use strict';
   const emit = typeof options?.onEvent === 'function' ? options.onEvent : () => {};
   const listeners = new AbortController();

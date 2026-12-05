@@ -27,7 +27,7 @@ window.GUIDE_STORIES = [
         text: 'The app sends the database, schema, and a known key. It can batch several keyed reads in one request.',
         why: 'A key identifies the record without filtering every record in the database.', part: 'key' },
       { layer: 'interface', title: 'Check access',
-        text: 'LastDB checks the app’s permission and the selected database’s readiness. A refused or unavailable read returns an error. If its native key is still filling, the read waits briefly and then reports that work if unfinished.',
+        text: 'LastDB checks the app’s permission and the selected database’s readiness. A refused or unavailable read returns an error. If its native key is still filling, the read waits up to ten seconds total, then reports that work if unfinished.',
         why: 'An access failure must not be presented as an absent record.', part: 'app-grant' },
       { layer: 'memory', title: 'Use a coherent local view',
         text: 'The read captures matching memory and disk state. It reuses a warm record when available; otherwise it fetches the missing key from that storage view.',
@@ -67,7 +67,7 @@ window.GUIDE_STORIES = [
         text: 'Verify and decrypt entries after the covered positions. Save accepted records and replay progress together, applying the record ordering rules.',
         why: 'Arrival order alone must not choose which field or attachment wins.', part: 'write-order' },
       { layer: 'interface', title: 'Check what is ready',
-        text: 'A joining database verifies its birth and installs an available snapshot before opening. If no snapshot exists, it still adopts the verified birth. Native key fills resume from saved work. Each read reports unfinished key work rather than presenting it as complete.',
+        text: 'A joining database verifies its birth and installs an available snapshot before serving. It stays unavailable if adoption fails. If no snapshot exists, it still adopts the verified birth. Native key fills resume from saved work. Each read reports unfinished key work rather than presenting it as complete.',
         why: 'An open database and a completed recovery are different claims.', part: 'node-status' }
     ]
   }
