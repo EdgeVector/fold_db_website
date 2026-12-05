@@ -31,6 +31,8 @@
     { "source": "/cloud/privacy/", "destination": "/cloud/privacy/index.html" },
     { "source": "/cloud/terms", "destination": "/cloud/terms/index.html" },
     { "source": "/cloud/terms/", "destination": "/cloud/terms/index.html" },
+    { "source": "/cloud/payment-return", "destination": "/cloud/payment-return/index.html" },
+    { "source": "/cloud/payment-return/", "destination": "/cloud/payment-return/index.html" },
     { "source": "/explore", "destination": "/explore/index.html" },
     { "source": "/explore/", "destination": "/explore/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
