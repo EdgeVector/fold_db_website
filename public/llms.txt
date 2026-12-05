@@ -2,7 +2,7 @@
 
 Massively multi-user apps with no central database. LastDB Cloud relays end-to-end encrypted changes between invited participants. Each device checks signatures and hash links before applying shared history. Alpha. macOS on Apple Silicon.
 Website: https://thelastdb.com/
-Reviewed merged source: 1d2c6fba684f48feaea7cb0664f1405dd2688c2f (3 December 2026). Installed releases may differ.
+Reviewed merged source: 1cefe34af5f1784d569ae9097c31090d444a6547 (5 December 2026). Installed releases may differ.
 
 ## Choose a path
 
@@ -138,7 +138,7 @@ Batch independent reads and mutations. Inspect each result, not only the HTTP st
 
 ## App clients and developer sessions
 
-TypeScript and the blocking Rust crate lastdb_app_client share the app API and grant rules. The TypeScript package 0.27.0 is published. Rust 0.27.0 is present in the reviewed source, while crates.io lists 0.26.0; pin the reviewed Git revision for the behavior described here. Read replies carry per-item errors; writes distinguish Applied from Pending. Calls block, so async apps need a blocking worker. Rust read_many and write_many split long lists. Each accepted direct-write batch is atomic; the complete split list is not. A failed split write reports prior accepted batches and unsent mutations. Proposals still accept only one mutation. retry_busy handles explicit busy refusals, never timeouts or conflicts. A timeout leaves the write outcome unknown. schema_absent requires installing or declaring the exact schema; TypeScript and Rust expose code predicates. Source and examples: https://thelastdb.com/developer#records.
+TypeScript and the blocking Rust crate lastdb_app_client share the app API and grant rules. The TypeScript package @lastdb/app-sdk and Rust crate lastdb_app_client are both published at 0.28.0. Pin that version for the examples shown here. Read replies carry per-item errors; writes distinguish Applied from Pending. Calls block, so async apps need a blocking worker. Rust read_many and write_many split long lists. Each accepted direct-write batch is atomic; the complete split list is not. A failed split write reports prior accepted batches and unsent mutations. Proposals still accept only one mutation. retry_busy handles explicit busy refusals, never timeouts or conflicts. A timeout leaves the write outcome unknown. schema_absent requires installing or declaring the exact schema; TypeScript and Rust expose code predicates. Source and examples: https://thelastdb.com/developer#records.
 
 A new lastdb dev up session uses a local reference relay. lastdb dev --session cloud-dev up --env dev uses a separate ExeMem DEV account per node. Existing sessions keep their chosen relay; --env prod is refused. The hosted session operation qualifies one node; use the local relay for the org walkthrough. down retains session data; down --delete removes local session data but not hosted accounts or cloud data. Details: https://thelastdb.com/developer#cli.
 

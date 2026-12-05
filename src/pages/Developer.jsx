@@ -45,7 +45,7 @@ bun install
 lastdb dev check --json`}</Code>
         <p>The local check prepares an isolated node, installs the app, and runs its probe. You can then edit the generated notes app. It does not publish anything or use your personal database.</p>
         <details><summary>Starter contents and release compatibility</summary>
-          <p>The checkout includes a manifest, a <code>Note</code> schema, a write/read example, and a GitHub Actions workflow. The starter pins <code>@lastdb/app-sdk</code> 0.27.0. Check <code>lastdb dev --help</code> on your installed release; these commands describe the reviewed source.</p>
+          <p>The checkout includes a manifest, a <code>Note</code> schema, a write/read example, and a GitHub Actions workflow. The starter pins <code>@lastdb/app-sdk</code> 0.28.0. Check <code>lastdb dev --help</code> on your installed release; these commands describe the reviewed source.</p>
           <p><code>lastdb dev init</code> creates the same starter. <code>lastdb app new</code> also accepts <code>--dir</code>; its default is <code>./&lt;app-id&gt;</code>. The local check runs the manifest’s prepare, install, and probe steps, not registry release verification.</p>
           <p><a href={`${PRODUCT.source}lastdb_node/src/bin/lastdb/app_cmds/advisor/new_app.rs`}>Starter command source →</a></p>
         </details>
@@ -84,10 +84,9 @@ lastdb dev check --json`}</Code>
       <details><summary>Use the registered app socket</summary><Code head="Installed app · registered notes grant required">{APP_SOCKET_READ}</Code><p>The app must be installed and hold a grant for this schema. Declaring a schema through the owner socket does not register that grant; setting the header alone does not authorize access.</p></details>
       <details><summary>Attach a small inline file</summary><Code head="Write · inline file path, at most 64 KiB">{WRITE_INLINE_FILE}</Code><p>Replace the example path with a regular file outside the LastDB home. LastDB reads that file on write. A non-<code>keys_only</code> read returns <code>inline_file.data</code> as standard base64 with the file metadata. A regular <code>file</code> stays a path reference; its bytes do not pass through the app API.</p></details>
       <details><summary>Use the Rust app client</summary>
-        <p><code>lastdb_app_client</code> uses the same app API and grants as the TypeScript SDK. This revision is 0.27.0; crates.io currently lists 0.26.0, so use the Git dependency for the source shown here:</p>
+        <p><code>lastdb_app_client</code> uses the same app API and grants as the TypeScript SDK. Version 0.28.0 is published on crates.io, matching the TypeScript SDK version used here:</p>
         <Code head="Cargo.toml dependency">{`[dependencies.lastdb_app_client]
-git = "https://github.com/EdgeVector/lastdb"
-rev = "${PRODUCT.revision}"`}</Code>
+version = "=0.28.0"`}</Code>
         <p>This example reads the note created above. Run it in the owner tutorial context, or launch it with the registered notes app grant:</p>
         <Code head="Rust · read and handle the item result">{`use lastdb_app_client::{Client, Key, Read, Result};
 
@@ -139,7 +138,7 @@ lastdb --db work app run notes-app ./bin/notes-app`}</Code>
       </details>
       <details><summary>Run a shared notes example</summary>
         <p>Install LastDB, Node.js and Bun. In an empty folder save <a href="/examples/shared-notes.mjs" download>shared-notes.mjs</a>, then run these commands. The example creates a named session with a local relay and three isolated nodes. It uses each participant’s owner socket to demonstrate database permissions.</p>
-        <Code head="Shared notes · released JavaScript SDK">{`npm install --save-exact @lastdb/app-sdk@0.27.0
+        <Code head="Shared notes · released JavaScript SDK">{`npm install --save-exact @lastdb/app-sdk@0.28.0
 node shared-notes.mjs`}</Code>
         <p>The reader cannot write. The writer holds a write grant, so the note applies directly while the owner is offline and the reader folds it. After the owner starts again, the owner reads the same note. The example stops the session and keeps its sample data. To reopen it, use <code>lastdb dev --session NAME up</code> with the name printed at startup.</p>
       </details>

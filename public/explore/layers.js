@@ -1541,7 +1541,7 @@ window.GUIDE_LAYERS = {
       ],
       "limits": [
         "A successful upload does not prove that every device has recovered. Cleanup does not wait for every device; a lagging device may need the newest snapshot.",
-        "A failed snapshot, dependency, listing, or trim check blocks the associated cleanup.",
+        "A failed snapshot, dependency, listing, or trim check blocks the associated cleanup. With Write members, cleanup also checks every database stream for unseen changes.",
         "Fresh-home restore does not fall back to an older checkpoint. Frozen later streams can leave recovery incomplete."
       ],
       "how": [
@@ -1592,7 +1592,7 @@ window.GUIDE_LAYERS = {
         "Rollback does not undo database mutations or arbitrary install effects."
       ],
       "how": [
-        "Sign the manifest’s dependencies, schema IDs, and pinned source commit, then verify them during installation.",
+        "Sign the manifest’s dependencies, schema IDs, and pinned source commit, then verify them during installation. A root-authorized CI signer keeps the same publisher identity.",
         "Use shared definitions for the app and owner APIs, signed catalogs, and schema access. CI compares generated contract snapshots; runtime code still checks compatibility and permissions.",
         "Register declared access when activating the app."
       ],
