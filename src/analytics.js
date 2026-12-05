@@ -1,4 +1,4 @@
-// PostHog analytics for the LastDB website (thelastdb.com).
+// PostHog analytics for the LastDB website (lastdb.io).
 //
 // Shares PostHog project 310814 (US Cloud, write-only project token) with
 // www.edgevector.org so cross-site journeys stitch into one funnel. Requests
@@ -10,7 +10,7 @@ const POSTHOG_KEY =
   import.meta.env.VITE_POSTHOG_KEY || 'phc_gMzYLqfT6baay4Ve4q00PVRcCy4xUv3pCsQjreIt5aS';
 const POSTHOG_HOST = import.meta.env.VITE_POSTHOG_HOST || '/ingest';
 const POSTHOG_UI_HOST = 'https://us.posthog.com';
-const PROD_HOSTS = new Set(['thelastdb.com', 'www.thelastdb.com']);
+const PROD_HOSTS = new Set(['lastdb.io', 'www.lastdb.io', 'thelastdb.com', 'www.thelastdb.com']);
 
 const SAFE_ID_RE = /^[a-zA-Z0-9_-]{8,128}$/;
 const UUID_V7_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -153,7 +153,7 @@ export function initAnalytics() {
     respect_dnt: true,
     ...(bootstrap ? { bootstrap } : {}),
   });
-  posthog.register({ site: 'thelastdb.com' });
+  posthog.register({ site: 'lastdb.io' });
   initialized = true;
   installOutboundClickTracking();
 }
@@ -225,7 +225,7 @@ function classifyCommand(text = '', page = '') {
   return { command_kind: 'other', ...(appId ? { app_id: appId } : {}) };
 }
 
-// Primary conversion-intent signal on thelastdb.com: copying a CLI or API command.
+// Primary conversion-intent signal on lastdb.io: copying a CLI or API command.
 export function captureCommandCopied({ text = '', page = '', commandKind, ...extra } = {}) {
   const currentPath =
     page || (typeof window !== 'undefined' ? window.location.pathname : '/');

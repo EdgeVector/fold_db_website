@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install LaunchAgent: GitHub main (green ci-required) -> Vercel production for thelastdb.com.
+# Install LaunchAgent: GitHub main (green ci-required) -> Vercel production for lastdb.io.
 #
 # The plist runs .lastgit/deploy-run.sh from a dedicated deploy checkout of
 # https://github.com/EdgeVector/fold_db_website.git (default

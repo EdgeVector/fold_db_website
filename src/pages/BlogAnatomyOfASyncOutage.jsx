@@ -125,7 +125,7 @@ export default function BlogAnatomyOfASyncOutage() {
         <meta name="description" content="Cloud sync went down. What looked like one bug was three, stacked — each hiding the one behind it — and two of our first diagnoses were wrong. A debugging tale, and the rules we took from it." />
         <meta property="og:title" content="Anatomy of a Sync Outage" />
         <meta property="og:description" content="Three bugs in a trenchcoat: a scan on a hot path, a list that couldn't finish, and a fix that never ran. The whole descent, honestly told, plus how we keep it from recurring." />
-        <link rel="canonical" href="https://thelastdb.com/blog/anatomy-of-a-sync-outage" />
+        <link rel="canonical" href="https://lastdb.io/blog/anatomy-of-a-sync-outage" />
       </Helmet>
       <HistoricalNotice />
 

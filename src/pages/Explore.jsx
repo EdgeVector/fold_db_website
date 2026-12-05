@@ -41,7 +41,7 @@ export default function Explore() {
     <Helmet>
       <title>Inside LastDB — layers and contracts</title>
       <meta name="description" content="Explore Apps, LastDB, and LastDB Cloud one layer at a time. See each layer’s inputs, outputs, and shared contracts, or follow a guided story." />
-      <link rel="canonical" href="https://thelastdb.com/explore/" />
+      <link rel="canonical" href="https://lastdb.io/explore/" />
       <link rel="stylesheet" href="/explore/style.css" />
     </Helmet>
     <nav className="guide-nav" aria-label="Explore navigation">

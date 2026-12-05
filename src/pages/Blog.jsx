@@ -227,7 +227,7 @@ export default function Blog() {
         <meta name="description" content="Engineering notes from the team that builds LastDB: incidents, measurements, design changes, and how we work. Each post is dated and describes LastDB as it was on that date." />
         <meta property="og:title" content="Journal - LastDB" />
         <meta property="og:description" content="Dated engineering notes on how LastDB is built: incidents, measurements, and design changes." />
-        <link rel="canonical" href="https://thelastdb.com/blog" />
+        <link rel="canonical" href="https://lastdb.io/blog" />
       </Helmet>
 
       {/* HERO */}

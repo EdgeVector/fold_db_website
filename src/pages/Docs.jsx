@@ -18,7 +18,7 @@ export function DocsHeader({ title, heading, lede, description, path }) {
   return <>
     <Helmet>
       <title>{fullTitle}</title><meta name="description" content={description} />
-      <link rel="canonical" href={`https://thelastdb.com${path}`} />
+      <link rel="canonical" href={`https://lastdb.io${path}`} />
     </Helmet>
     <section className="fg-hero">
       <div className="fg-eyebrow"><Link to="/docs">Docs</Link> &middot; {PRODUCT.stage} &middot; {PRODUCT.platform}</div>

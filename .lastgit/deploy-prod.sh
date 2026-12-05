@@ -22,7 +22,7 @@
 #
 # Optional env:
 #   VERCEL_SCOPE   (default shiba4lifes-projects)
-#   VERCEL_PROJECT (default fold_db — the project that owns thelastdb.com;
+#   VERCEL_PROJECT (default lastdb — the project that owns lastdb.io;
 #                  NOT fold_db_website, which is a separate empty alias project)
 #   VERCEL_DEPLOY_GIT_AUTHOR_EMAIL / VERCEL_DEPLOY_GIT_AUTHOR_NAME
 #     Override for the scratch attribution commit (defaults to Tom's GitHub
@@ -79,9 +79,9 @@ if [ -z "$TOKEN" ]; then
 fi
 
 SCOPE="${VERCEL_SCOPE:-shiba4lifes-projects}"
-# Live domain thelastdb.com is attached to project "fold_db" (Vite site).
+# Live domain lastdb.io is attached to project "lastdb" (Vite site; renamed from fold_db 2026-12-05).
 # "fold_db_website" is a separate Vercel project without that domain.
-PROJECT="${VERCEL_PROJECT:-fold_db}"
+PROJECT="${VERCEL_PROJECT:-lastdb}"
 # Vercel team seat check uses HEAD commit author email.
 DEPLOY_GIT_AUTHOR_EMAIL="${VERCEL_DEPLOY_GIT_AUTHOR_EMAIL:-4220945+shiba4life@users.noreply.github.com}"
 DEPLOY_GIT_AUTHOR_NAME="${VERCEL_DEPLOY_GIT_AUTHOR_NAME:-Tom Tang}"

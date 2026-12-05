@@ -100,7 +100,7 @@ export default function BlogProveItToLand() {
         <meta name="description" content="A green pull request is not proof the thing works. When agents write and merge their own code, 'done' has to mean the user-visible capability works — checked by something other than the author. Here is the gate we put in front of every merge, and the two ways code lies about being finished." />
         <meta property="og:title" content="Prove It To Land" />
         <meta property="og:description" content="A merged PR is a milestone; the capability working is the finish line. How we make every change — human or agent — prove itself before it lands." />
-        <link rel="canonical" href="https://thelastdb.com/blog/prove-it-to-land" />
+        <link rel="canonical" href="https://lastdb.io/blog/prove-it-to-land" />
       </Helmet>
       <HistoricalNotice />
 

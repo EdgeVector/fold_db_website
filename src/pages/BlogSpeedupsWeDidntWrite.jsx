@@ -93,7 +93,7 @@ export default function BlogSpeedupsWeDidntWrite() {
         <meta name="description" content="Last week the database got materially faster — one operation went from ~4.4 seconds to ~10 milliseconds, another from ~7 hours to ~15 minutes. No human wrote those changes. Our autonomous build loop did: it wrote the fixes, wrote the benchmarks that prove they worked, and merged its own pull requests." />
         <meta property="og:title" content="A week of speedups we didn’t write" />
         <meta property="og:description" content="The autonomous loop made the database faster — and built the benchmarks that prove it, including one win it found and deliberately chose not to take." />
-        <link rel="canonical" href="https://thelastdb.com/blog/speedups-we-didnt-write" />
+        <link rel="canonical" href="https://lastdb.io/blog/speedups-we-didnt-write" />
       </Helmet>
       <HistoricalNotice />
 

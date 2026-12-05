@@ -271,7 +271,7 @@ export default function BlogLastStore() {
           property="og:description"
           content="Storage v2, product name Last Store: segments, collections, hash groups, and how layout on disk decides whether a partition read is cheap."
         />
-        <link rel="canonical" href="https://thelastdb.com/blog/last-store" />
+        <link rel="canonical" href="https://lastdb.io/blog/last-store" />
       </Helmet>
       <HistoricalNotice />
 

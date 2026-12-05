@@ -143,7 +143,7 @@ export default function BlogBuildingVectorPlace() {
         />
         <link
           rel="canonical"
-          href="https://thelastdb.com/blog/building-vectorplace"
+          href="https://lastdb.io/blog/building-vectorplace"
         />
       </Helmet>
 
@@ -400,7 +400,7 @@ vectorplace update --tile t:0:0 --range <range_key> \\
           Right after <code>vectorplace 0.1.0</code> went live on{" "}
           <code>next</code> and <code>stable</code> and installed cleanly via{" "}
           <code>lastdb app install</code>, it did not appear on{" "}
-          <Link to="/apps">thelastdb.com/apps</Link>. Modern manifests carry a{" "}
+          <Link to="/apps">lastdb.io/apps</Link>. Modern manifests carry a{" "}
           <code>dependencies</code> map, which the registry puts in the signed
           v2 catalogue (<code>releases.json</code> /{" "}
           <code>releases.signed.json</code>) and omits from legacy v1 lists.

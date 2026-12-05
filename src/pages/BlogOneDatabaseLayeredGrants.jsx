@@ -83,7 +83,7 @@ export default function BlogOneDatabaseLayeredGrants() {
         <meta name="description" content="LastDB and LastDB Cloud share one database model. Signed grants define who can access a database and what they can do, with independent checks at the relay and on local nodes." />
         <meta property="og:title" content="One Database, Two Layers of Permission" />
         <meta property="og:description" content="One database across devices and cloud. Separate grants for access, different kinds of writes, and nodes that verify for themselves." />
-        <link rel="canonical" href="https://thelastdb.com/blog/one-database-layered-grants" />
+        <link rel="canonical" href="https://lastdb.io/blog/one-database-layered-grants" />
       </Helmet>
 
       <p><Link to="/blog" className="link-btn">&larr; Journal</Link></p>

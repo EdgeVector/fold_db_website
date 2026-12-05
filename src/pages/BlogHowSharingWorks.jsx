@@ -103,7 +103,7 @@ export default function BlogHowSharingWorks() {
         />
         <link
           rel="canonical"
-          href="https://thelastdb.com/blog/how-sharing-works"
+          href="https://lastdb.io/blog/how-sharing-works"
         />
       </Helmet>
       <HistoricalNotice />

@@ -13,8 +13,8 @@ export default function Cloud() {
         <meta property="og:description" content={description} />
         <meta name="twitter:title" content="LastDB Cloud — Backup and sharing" />
         <meta name="twitter:description" content={description} />
-        <meta property="og:url" content="https://thelastdb.com/cloud" />
-        <link rel="canonical" href="https://thelastdb.com/cloud" />
+        <meta property="og:url" content="https://lastdb.io/cloud" />
+        <link rel="canonical" href="https://lastdb.io/cloud" />
       </Helmet>
       <section className="fg-hero" id="what">
         <div className="fg-eyebrow">LastDB Cloud</div>

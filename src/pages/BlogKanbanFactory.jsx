@@ -132,7 +132,7 @@ export default function BlogKanbanFactory() {
           property="og:description"
           content="A dashboard that is entertaining on purpose — because the board is real, and watching work move is how you feel the autonomous loop."
         />
-        <link rel="canonical" href="https://thelastdb.com/blog/kanban-factory" />
+        <link rel="canonical" href="https://lastdb.io/blog/kanban-factory" />
       </Helmet>
       <HistoricalNotice />
 

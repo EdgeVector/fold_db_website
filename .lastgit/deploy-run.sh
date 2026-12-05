@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Post-merge production deploy watcher for fold_db_website (thelastdb.com), keyed to GitHub main.
+# Post-merge production deploy watcher for fold_db_website (lastdb.io), keyed to GitHub main.
 #
 # Polls github.com/EdgeVector/fold_db_website. When main has a new commit and the
 # `ci-required` check run on that exact commit is `success`, it checks out the

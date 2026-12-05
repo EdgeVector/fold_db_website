@@ -105,7 +105,7 @@ export default function BlogThinTipsAndHonestHistory() {
           property="og:description"
           content="Pointers got thinner, the always-on event log went away, and as-of history became a linked chain of tip versions. How we simplified storage without dropping the product."
         />
-        <link rel="canonical" href="https://thelastdb.com/blog/thin-tips-and-honest-history" />
+        <link rel="canonical" href="https://lastdb.io/blog/thin-tips-and-honest-history" />
       </Helmet>
       <HistoricalNotice />
 

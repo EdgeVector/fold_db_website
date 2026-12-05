@@ -67,7 +67,7 @@ export default function Features() {
           property="og:description"
           content="A short list of what LastDB does today, each item linked to the page that covers it."
         />
-        <link rel="canonical" href="https://thelastdb.com/features" />
+        <link rel="canonical" href="https://lastdb.io/features" />
       </Helmet>
 
       {/* HERO */}

@@ -155,7 +155,7 @@ export default function BlogTheBackupThatWouldntCommit() {
         />
         <link
           rel="canonical"
-          href="https://thelastdb.com/blog/the-backup-that-wouldnt-commit"
+          href="https://lastdb.io/blog/the-backup-that-wouldnt-commit"
         />
       </Helmet>
       <HistoricalNotice />

@@ -120,7 +120,7 @@ export default function BlogMachineryListeningToSilence() {
         <meta name="description" content="Our database core carried a pub/sub event bus from an earlier design. In production it published exactly one kind of event and ran five subscriber loops per boot — four of them waiting forever on events that never came. Worse, the unused machinery invented a bug. We deleted the whole thing and made the one real behavior a direct call." />
         <meta property="og:title" content="Machinery Listening to Silence" />
         <meta property="og:description" content="An event bus that published one event and ran five subscribers — four listening to silence — and quietly turned a committed write into an error. The cost of an abstraction you don't use isn't zero. It's negative." />
-        <link rel="canonical" href="https://thelastdb.com/blog/machinery-listening-to-silence" />
+        <link rel="canonical" href="https://lastdb.io/blog/machinery-listening-to-silence" />
       </Helmet>
       <HistoricalNotice />
 

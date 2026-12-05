@@ -1,5 +1,5 @@
 /* LastDB shared design tokens and base styles.
-   Every page on thelastdb.com loads this file first: the React pages, the
+   Every page on lastdb.io loads this file first: the React pages, the
    Explore guide under /explore/, and its design notes. Colours and fonts live
    here and nowhere else. Other stylesheets hold layout only and read these
    variables. To change the palette, change this file. */

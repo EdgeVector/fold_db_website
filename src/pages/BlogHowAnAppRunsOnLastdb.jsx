@@ -113,7 +113,7 @@ export default function BlogHowAnAppRunsOnLastdb() {
           property="og:description"
           content="Jail is not a catalog. Consent is not a binary. The nice product rule is simple: attributed apps read widely and write only their own namespace."
         />
-        <link rel="canonical" href="https://thelastdb.com/blog/how-an-app-runs-on-lastdb" />
+        <link rel="canonical" href="https://lastdb.io/blog/how-an-app-runs-on-lastdb" />
       </Helmet>
       <HistoricalNotice />
 

@@ -100,7 +100,7 @@ export default function FeatureKanbanFactory() {
           property="og:description"
           content="Install and open a live dashboard for your own Kanban board and scheduled jobs. One clone, one command, one browser tab."
         />
-        <link rel="canonical" href="https://thelastdb.com/features/kanban-factory" />
+        <link rel="canonical" href="https://lastdb.io/features/kanban-factory" />
       </Helmet>
 
       {/* HERO */}

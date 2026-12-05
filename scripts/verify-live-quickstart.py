@@ -30,7 +30,7 @@ class Blocks(HTMLParser):
 
 
 def fetch(path):
-    with urlopen(f"https://thelastdb.com/{path}", timeout=30) as response:
+    with urlopen(f"https://lastdb.io/{path}", timeout=30) as response:
         return response.read().decode()
 
 

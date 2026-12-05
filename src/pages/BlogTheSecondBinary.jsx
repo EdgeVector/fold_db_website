@@ -125,7 +125,7 @@ export default function BlogTheSecondBinary() {
         <meta name="description" content="Two builds of our developer tool, weeks of work apart, both reported v0.3.0 — and both were telling the truth. That investigation ended with a decision: delete the second binary. Dev becomes a compile-time mode of the one real node, and the safety we liked about the separate binary survives as construction, not discipline." />
         <meta property="og:title" content="The Second Binary" />
         <meta property="og:description" content="A separate dev binary is a standing invitation to drift: every fix lands twice, every release is a race, and the version string can't warn you. So we're deleting ours." />
-        <link rel="canonical" href="https://thelastdb.com/blog/the-second-binary" />
+        <link rel="canonical" href="https://lastdb.io/blog/the-second-binary" />
       </Helmet>
       <HistoricalNotice />
 
