@@ -22,7 +22,21 @@ source scripts/quickstart-record.sh
 unset HOMEBREW_NO_AUTO_UPDATE HOMEBREW_NO_INSTALL_CLEANUP
 started=$SECONDS
 # Execute the copy block as published. Homebrew's stdout is human-readable.
-bash -c "$install" > "$out/install.log"
+# The anonymous tap clone occasionally hits a transient GitHub auth challenge
+# (seen on this same job, fixed by a plain re-run); retry a few times rather
+# than failing the job on that one external hiccup.
+tap_dir="$(brew --repo edgevector/lastdb)"
+for attempt in 1 2 3; do
+    if bash -c "$install" > "$out/install.log"; then
+        break
+    fi
+    if (( attempt == 3 )); then
+        cat "$out/install.log" >&2
+        exit 1
+    fi
+    rm -rf "$tap_dir"
+    sleep 5
+done
 cold=$((SECONDS - started))
 version="$(brew list --versions lastdb | awk '{print $2}')"
 lastdb status --json | jq -e --arg v "$version" '.running and .daemon_build == $v'
