@@ -33,57 +33,36 @@ npm run preview
 
 ## Deploy
 
-**GitHub `main` is the production deploy path** for `lastdb.io`
-(`https://github.com/EdgeVector/fold_db_website`, since 2026-09-30).
+**GitHub Actions deploys production** to Vercel for `lastdb.io`
+(`.github/workflows/deploy-production.yml`, since 2026-12-05; it replaced a
+LaunchAgent watcher on Tom's Mac).
 
 | Step | Who |
 |------|-----|
 | Review + merge gate | GitHub PR + `ci-required` (`.github/workflows/ci-required.yml`; body `.lastgit/ci.sh`: `npm ci` + `npm run build`; the tests are deleted, Tom 2026-10-09) |
-| Production publish | LaunchAgent `com.edgevector.github-deploy-fold-db-website` runs `.lastgit/deploy-run.sh`. It polls GitHub `main`. On a new tip with a green `ci-required` check run it runs `.lastgit/deploy-prod.sh` (`vercel deploy --prod` of that tip) |
+| Production publish | `deploy-production` runs when `ci-required` succeeds on a push to `main`. It skips a commit that is no longer the tip of `main`, runs `vercel build --prod` with the Sentry env, uploads with `vercel deploy --prebuilt --prod`, and checks that `lastdb.io` serves the new deployment |
 
-The watcher runs from a dedicated deploy checkout at
-`~/.local/state/edgevector/fold-db-website-deploy/checkout`. When `main` moves,
-the watcher advances that checkout and re-execs itself if `deploy-run.sh`
-changed. Install or re-point it (once per machine that should publish). This
-STARTS the watcher, and its first poll deploys `main` if `ci-required` is green:
+- Secrets: org-level `VERCEL_TOKEN` and `VITE_SENTRY_DSN` (copies of LastSecrets
+  `lastgit-vercel-token` and `obs-sentry-dsn-javascript-react`).
+- The workflow addresses the Vercel project by ID
+  (`prj_MBg7wCwPKKhuEjAFHXU6q21sjm16`, project `lastdb`), so a rename does not break it.
+- Retry a failed deploy with **Re-run jobs** on the run, or a re-run of a red
+  `ci-required` that turns green deploys by itself.
+- Deploy the current `main` by hand (still needs a green `ci-required`):
+  `gh workflow run deploy-production.yml -R EdgeVector/fold_db_website`.
 
-```bash
-# Token in LastSecrets (not keychain): https://vercel.com/account/tokens
-export PATH="$HOME/.bun/bin:$PATH"
-printf '%s' "$(pbpaste)" | lastsecrets put lastgit-vercel-token \
-  --label "Vercel deploy token for fold_db_website" \
-  --provider vercel --purpose lastgit-fold-db-website-deploy-prod \
-  --env prod --value-stdin
-bash .lastgit/install-deploy-launchd.sh
-```
-
-Manual deploy from a checkout of the commit you want: `bash .lastgit/deploy-prod.sh`.
-Dry run (decide only): `FOLD_DB_WEBSITE_DEPLOY_ONCE=1 FOLD_DB_WEBSITE_DEPLOY_DRY_RUN=1 bash .lastgit/deploy-run.sh`.
-
-Optional env: `VERCEL_SCOPE` (default `shiba4lifes-projects`), `VERCEL_PROJECT` (default `lastdb`, the project that owns lastdb.io).
-
-`vercel.json` has `"git": { "deploymentEnabled": false }` — GitHub pushes do not
-trigger Vercel. Production deploys only via `deploy-prod`. A green `ci-required`
-is not a deploy; look at the watcher log:
-`~/.local/state/edgevector/fold-db-website-deploy/logs/launchd.log`.
+`vercel.json` has `"git": { "deploymentEnabled": false }` — Vercel's own GitHub
+integration does not deploy. A green `ci-required` is not a deploy; look at the
+`deploy-production` run and its summary.
 
 Static prerendered routes under `dist/<path>/index.html` are served before the SPA rewrite.
 
 ## Browser Error Reporting
 
 The site initializes Sentry only when `VITE_SENTRY_DSN` is present at build time.
-Keep the DSN in LastSecrets and inject it into the deploy environment at the
-point of use. The production deploy script defaults to
-`lastsecrets://obs-sentry-dsn-javascript-react` when `VITE_SENTRY_DSN` is not
-already set.
-
-Recommended deploy env:
-
-```bash
-VITE_SENTRY_DSN=<from LastSecrets>
-VITE_SENTRY_ENVIRONMENT=production
-VITE_SENTRY_RELEASE=<deployed commit sha>
-```
+Production builds get it from the `VITE_SENTRY_DSN` GitHub secret (source of
+truth: LastSecrets `obs-sentry-dsn-javascript-react`), with
+`VITE_SENTRY_ENVIRONMENT=production` and `VITE_SENTRY_RELEASE=<deployed commit sha>`.
 
 The browser SDK is configured with `sendDefaultPii=false`; event payloads also
 strip user fields, cookies, headers, request bodies, query strings, and URL

@@ -1,0 +1,161 @@
+# Production deploy for the LastDB website (lastdb.io) on Vercel.
+#
+# Runs after `ci-required` succeeds on a push to main, and deploys that exact
+# commit: vercel build here (so the Sentry DSN from GitHub secrets is baked in),
+# upload the prebuilt output, and let Vercel promote it to production.
+# Replaces the LaunchAgent watcher (.lastgit/deploy-run.sh) on Tom's Mac,
+# 2026-12-05. vercel.json keeps "git.deploymentEnabled": false, so this
+# workflow is the only production deploy path.
+#
+# Retry a failed deploy with "Re-run jobs". Deploy main by hand with
+# `gh workflow run deploy-production.yml -R EdgeVector/fold_db_website`
+# (it still requires a green ci-required on that commit).
+#
+# Secrets (org-level): VERCEL_TOKEN, VITE_SENTRY_DSN.
+# The project is addressed by ID, so a Vercel project rename cannot break it.
+name: deploy-production
+
+on:
+  workflow_run:
+    workflows: [ci-required]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+
+# One production deploy at a time; never cancel one halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: team_TikmAWdVtAIAvydznRIbKKaS
+  VERCEL_PROJECT_ID: prj_MBg7wCwPKKhuEjAFHXU6q21sjm16
+  VERCEL_CLI_VERSION: 50.37.3
+  SITE_URL: https://lastdb.io/
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://lastdb.io/
+    steps:
+      - name: Choose the commit
+        id: sha
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" -q .sha)"
+          sha="${RUN_SHA:-$main_sha}"
+          if [ "$sha" != "$main_sha" ]; then
+            # A newer main commit exists; its own run deploys it. Deploying
+            # this older one now would roll the site back.
+            echo "main moved to $main_sha; skipping older $sha"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gate="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=ci-required" \
+            -q '[.check_runs[] | .conclusion] | if index("success") then "success" else (first // "missing") end')"
+          if [ "$gate" != success ]; then
+            echo "::error::ci-required is '$gate' on $sha; not deploying"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "Deploying $sha"
+
+      - uses: actions/checkout@v4
+        if: steps.sha.outputs.skip == 'false'
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: steps.sha.outputs.skip == 'false'
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install the Vercel CLI
+        if: steps.sha.outputs.skip == 'false'
+        run: npm install --global "vercel@${VERCEL_CLI_VERSION}"
+
+      - name: Pull production project settings
+        if: steps.sha.outputs.skip == 'false'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build
+        if: steps.sha.outputs.skip == 'false'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          VITE_SENTRY_ENVIRONMENT: production
+          VITE_SENTRY_RELEASE: ${{ steps.sha.outputs.sha }}
+        run: |
+          set -euo pipefail
+          [ -n "$VITE_SENTRY_DSN" ] || echo "::warning::VITE_SENTRY_DSN is empty; building without browser Sentry"
+          vercel build --prod --yes --token="$VERCEL_TOKEN"
+
+      - name: Deploy to production
+        id: deploy
+        if: steps.sha.outputs.skip == 'false'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # Vercel checks that the commit author is a team member. Main's
+          # squash commits are authored by Tom's GitHub noreply address.
+          for attempt in 1 2 3; do
+            if url="$(vercel deploy --prebuilt --prod --yes --archive=tgz \
+                --meta "githubCommitSha=$SHA" --token="$VERCEL_TOKEN")"; then
+              break
+            fi
+            [ "$attempt" = 3 ] && { echo "::error::vercel deploy failed 3 times"; exit 1; }
+            echo "vercel deploy failed (attempt $attempt); retrying in 15 s"
+            sleep 15
+          done
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployment: $url"
+
+      - name: Check lastdb.io serves the new deployment
+        if: steps.sha.outputs.skip == 'false'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          URL: ${{ steps.deploy.outputs.url }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          set -euo pipefail
+          api() { curl -fsS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com$1?teamId=$VERCEL_ORG_ID"; }
+          want="$(api "/v13/deployments/${URL#https://}" | jq -r .id)"
+          for attempt in $(seq 1 12); do
+            live="$(api /v13/deployments/lastdb.io | jq -r .id)"
+            if [ "$live" = "$want" ]; then
+              code="$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL")"
+              [ "$code" = 200 ] || { echo "::error::$SITE_URL returned $code"; exit 1; }
+              echo "lastdb.io serves $want ($SHA), HTTP $code"
+              {
+                echo "### Deployed to production"
+                echo "- Commit: \`$SHA\`"
+                echo "- Deployment: $URL ($want)"
+                echo "- $SITE_URL returns HTTP $code"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "lastdb.io still on $live; waiting for $want ($attempt/12)"
+            sleep 10
+          done
+          echo "::error::lastdb.io did not move to $want"
+          exit 1
