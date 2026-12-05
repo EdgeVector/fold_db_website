@@ -1,4 +1,4 @@
 github
 # Gate of record for EdgeVector/fold_db_website: GitHub (.github/workflows/ci-required.yml, job ci-required).
 # Moved from LastGit on 2026-09-30. Decision: decision-2026-09-29-retire-lastgit-all-repos-to-github.
-# The LastGit and Forgejo copies are frozen. Deploy watcher: .lastgit/deploy-run.sh (polls GitHub main).
+# The LastGit and Forgejo copies are frozen. Production deploy: .github/workflows/deploy-production.yml (after ci-required on main).
