@@ -122,7 +122,7 @@ async function main() {
       'https://lastdb.io/llms.txt',
     ];
     const priority = (url) => {
-      if (url.endsWith('lastdb.io/')) return '1.0';
+      if (url === 'https://lastdb.io/') return '1.0';
       if (url.includes('/apps')) return '0.9';
       if (url.endsWith('/docs')) return '0.82';
       if (url.includes('/docs/')) return '0.7';
