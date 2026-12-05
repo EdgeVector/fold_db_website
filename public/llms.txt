@@ -2,7 +2,7 @@
 
 Massively multi-user apps with no central database. LastDB Cloud relays end-to-end encrypted changes between invited participants. Each device checks signatures and hash links before applying shared history. Alpha. macOS on Apple Silicon.
 Website: https://thelastdb.com/
-Reviewed merged source: 1cefe34af5f1784d569ae9097c31090d444a6547 (5 December 2026). Installed releases may differ.
+Reviewed merged source: 060a9c04f4f3e5655e107430d443c38bb9b52b72 (5 December 2026). Installed releases may differ.
 
 ## Choose a path
 
