@@ -114,7 +114,7 @@ GitHub `EdgeVector/fold_db_website` is the source of truth and the merge gate
 ## Interactive guide
 
 `public/explore/` is a standalone guide with Layers as its default view. Start
-with Apps, LastDB, and ExeMem, then open one sublayer or part at a time. Each
+with Apps, LastDB, and LastDB Cloud, then open one sublayer or part at a time. Each
 layer begins with inputs, outputs, and guarantees. Shared contracts link the
 responsibilities of participating layers to one definition. Guided stories
 optionally follow a save, read, shared proposal, or recovery one step at a time.
@@ -127,7 +127,7 @@ hierarchy and defines the shared contracts. `stories.js` holds learning paths;
 implementation limits, and revision-specific operational evidence.
 
 Keep contracts tied to implemented behavior. LastDB owns record semantics,
-local storage, proposal decisions, and recovery retention. ExeMem routes
+local storage, proposal decisions, and recovery retention. LastDB Cloud routes
 encrypted data and checks service eligibility. Local acknowledgement, relay
 storage, and acceptance on another device are separate results. Each part
 retains its example, limits, pinned source link, and connected parts.
