@@ -6,10 +6,10 @@ export const PRODUCT = {
   name: 'LastDB',
   stage: 'Alpha',
   platform: 'macOS on Apple Silicon',
-  revision: '1cefe34af5f1784d569ae9097c31090d444a6547',
+  revision: '060a9c04f4f3e5655e107430d443c38bb9b52b72',
   reviewed: '5 December 2026',
   reviewedISO: '2026-12-05',
-  source: 'https://github.com/EdgeVector/lastdb/blob/1cefe34af5f1784d569ae9097c31090d444a6547/',
+  source: 'https://github.com/EdgeVector/lastdb/blob/060a9c04f4f3e5655e107430d443c38bb9b52b72/',
   guide: '/explore/#diagram',
 };
 export const FACTS = {
