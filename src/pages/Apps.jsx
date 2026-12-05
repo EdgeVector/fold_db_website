@@ -22,7 +22,7 @@ export default function Apps() {
           property="og:description"
           content="Live catalog of signed apps on the LastDB App Registry, with declared schema permissions and install commands."
         />
-        <link rel="canonical" href="https://thelastdb.com/apps" />
+        <link rel="canonical" href="https://lastdb.io/apps" />
       </Helmet>
 
       {/* HERO */}

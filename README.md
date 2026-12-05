@@ -1,6 +1,6 @@
 # LastDB Website
 
-Marketing site for **LastDB** — the local database you build your own tool stack on; apps (Brain, Kanban, …) are thin clients. Live at **[thelastdb.com](https://thelastdb.com)**.
+Marketing site for **LastDB** — the local database you build your own tool stack on; apps (Brain, Kanban, …) are thin clients. Live at **[lastdb.io](https://lastdb.io)**.
 
 ## Pages
 
@@ -33,7 +33,7 @@ npm run preview
 
 ## Deploy
 
-**GitHub `main` is the production deploy path** for `thelastdb.com`
+**GitHub `main` is the production deploy path** for `lastdb.io`
 (`https://github.com/EdgeVector/fold_db_website`, since 2026-09-30).
 
 | Step | Who |
@@ -60,7 +60,7 @@ bash .lastgit/install-deploy-launchd.sh
 Manual deploy from a checkout of the commit you want: `bash .lastgit/deploy-prod.sh`.
 Dry run (decide only): `FOLD_DB_WEBSITE_DEPLOY_ONCE=1 FOLD_DB_WEBSITE_DEPLOY_DRY_RUN=1 bash .lastgit/deploy-run.sh`.
 
-Optional env: `VERCEL_SCOPE` (default `shiba4lifes-projects`), `VERCEL_PROJECT` (default `fold_db`, the project that owns thelastdb.com).
+Optional env: `VERCEL_SCOPE` (default `shiba4lifes-projects`), `VERCEL_PROJECT` (default `lastdb`, the project that owns lastdb.io).
 
 `vercel.json` has `"git": { "deploymentEnabled": false }` — GitHub pushes do not
 trigger Vercel. Production deploys only via `deploy-prod`. A green `ci-required`
@@ -107,7 +107,7 @@ GitHub `EdgeVector/fold_db_website` is the source of truth and the merge gate
 
 ## Related
 
-- Install: https://thelastdb.com/#install
+- Install: https://lastdb.io/#install
 - Homebrew: `brew install edgevector/lastdb/lastdb` — [homebrew-lastdb](https://github.com/EdgeVector/homebrew-lastdb)
 - Public apps: [EdgeVector on GitHub](https://github.com/EdgeVector)
 

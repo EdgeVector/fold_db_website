@@ -127,7 +127,7 @@ export default function BlogMemoryFirstDiskLater() {
         <meta name="description" content="Our data measured under a gigabyte; our reads took three seconds. In one working session we made memory the primary and disk the diary: point reads went from 2,970 ms to 48 ms, and the write pipeline from seconds to under twenty milliseconds — on production data, measured honestly, with one incident along the way." />
         <meta property="og:title" content="Memory First, Disk Later" />
         <meta property="og:description" content="One working session: memory becomes the primary, disk becomes write-behind durability. Point reads 62x faster, measured on clones of the real production database — including the incident our own guardrail caught." />
-        <link rel="canonical" href="https://thelastdb.com/blog/memory-first-disk-later" />
+        <link rel="canonical" href="https://lastdb.io/blog/memory-first-disk-later" />
       </Helmet>
       <HistoricalNotice topic="durability" />
 

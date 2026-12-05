@@ -7,7 +7,7 @@ import { PRODUCT } from '../content/product';
 
 export default function Layout({ children }) {
   const { pathname } = useLocation();
-  const url = 'https://thelastdb.com' + pathname;
+  const url = 'https://lastdb.io' + pathname;
   return (
     <>
       <a className="skip-link" href="#main-content" onClick={event => {

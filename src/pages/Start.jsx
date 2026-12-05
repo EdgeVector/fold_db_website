@@ -36,7 +36,7 @@ export default function Start() {
         <meta name="description" content="After install: keep notes and decisions in Brain, keep credentials in LastSecrets, and give your AI agent access through MCP. Both apps run on your own LastDB, on your own Mac." />
         <meta property="og:title" content="How to use LastDB" />
         <meta property="og:description" content="After install: daily use of Brain and LastSecrets, for you and for your agent." />
-        <link rel="canonical" href="https://thelastdb.com/start" />
+        <link rel="canonical" href="https://lastdb.io/start" />
       </Helmet>
 
       {/* HERO */}
@@ -155,7 +155,7 @@ export default function Start() {
         <div className="fg-body">
           <h2>Give your agent the same memory.</h2>
           <p className="fg-lede">
-            Point the agent at <a href="https://thelastdb.com/llms.txt">llms.txt</a>. It is the plain-text version of this site.
+            Point the agent at <a href="https://lastdb.io/llms.txt">llms.txt</a>. It is the plain-text version of this site.
             Then connect Brain through MCP, so the agent can read and write your notes.
           </p>
           <div className="fg-code-stack">

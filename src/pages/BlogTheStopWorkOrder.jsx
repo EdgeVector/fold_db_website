@@ -160,7 +160,7 @@ export default function BlogTheStopWorkOrder() {
         <meta name="description" content="A decommissioning report: how we removed 275,958 lines of Rust — 61% of the total — over three days while an autonomous agent fleet continued normal operations. The coordination mechanism was a single machine-readable stop-work order that every agent checks before changing anything, plus Kanban for the work, Brain for the decisions, and a scheduled routine verifying progress." />
         <meta property="og:title" content="The Stop-Work Order" />
         <meta property="og:description" content="A decommissioning report: removing 61% of the codebase while the agent fleet continued normal operations. One machine-readable record said stop; everything else read it." />
-        <link rel="canonical" href="https://thelastdb.com/blog/the-stop-work-order" />
+        <link rel="canonical" href="https://lastdb.io/blog/the-stop-work-order" />
       </Helmet>
       <HistoricalNotice />
 

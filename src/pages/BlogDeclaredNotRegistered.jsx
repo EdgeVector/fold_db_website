@@ -86,7 +86,7 @@ export default function BlogDeclaredNotRegistered() {
         <meta name="description" content="An app shouldn't have to phone a central registry before it can use its own schema. In LastDB, an app declares its schema to its own node — and because a schema's name is a fingerprint of its shape, the locally-minted name is byte-identical to the one a central service would assign. Convergence without coordination." />
         <meta property="og:title" content="Declared, Not Registered" />
         <meta property="og:description" content="The app declares its schema locally; the node mints a content-addressed name; that name matches the central registry's — exactly — without ever calling it. The registrar was never the source of the name. The shape was." />
-        <link rel="canonical" href="https://thelastdb.com/blog/declared-not-registered" />
+        <link rel="canonical" href="https://lastdb.io/blog/declared-not-registered" />
       </Helmet>
       <HistoricalNotice />
 

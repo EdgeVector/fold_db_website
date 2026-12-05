@@ -113,7 +113,7 @@ export default function BlogWeDeletedTheMolecules() {
         />
         <link
           rel="canonical"
-          href="https://thelastdb.com/blog/we-deleted-the-molecules"
+          href="https://lastdb.io/blog/we-deleted-the-molecules"
         />
       </Helmet>
       <HistoricalNotice />

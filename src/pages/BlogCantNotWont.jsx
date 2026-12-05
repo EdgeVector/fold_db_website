@@ -117,7 +117,7 @@ export default function BlogCantNotWont() {
         <meta name="description" content="Key-less hosted AI chat that we cryptographically cannot read. Why we threw away the easy proxy, why a blind relay wasn't enough on its own, and how a sealed enclave turns 'we won't read your chats' into 'we can't.'" />
         <meta property="og:title" content="Can't, Not Won't" />
         <meta property="og:description" content="A privacy promise that depends on our good behavior isn't a promise — it's a hope. Here's how we built hosted AI chat we are physically unable to read." />
-        <link rel="canonical" href="https://thelastdb.com/blog/cant-not-wont" />
+        <link rel="canonical" href="https://lastdb.io/blog/cant-not-wont" />
       </Helmet>
       <HistoricalNotice />
 

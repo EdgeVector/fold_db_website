@@ -204,7 +204,7 @@ export default function BlogNPlusOneSixBugs() {
         <meta name="description" content="For three days our own database greeted us with a blank window, and we diagnosed six different bugs. There was one: a textbook N+1 in the data browser — one request per schema, hundreds at once — that exhausted the file descriptors macOS grants a GUI app and killed the embedded server seconds after every launch. The full descent: the six disguises, the controlled experiment that ended the argument, the five releases it took to ship one fix — including the safety gate that rejected a correct release — and the proof at the end." />
         <meta property="og:title" content="The N+1 That Looked Like Six Bugs" />
         <meta property="og:description" content="One textbook N+1, billed in file descriptors instead of latency. Six disguises, one thirty-second diagnosis, five releases to ship the cure — and the experiment that settled it in two commands." />
-        <link rel="canonical" href="https://thelastdb.com/blog/n-plus-one-six-bugs" />
+        <link rel="canonical" href="https://lastdb.io/blog/n-plus-one-six-bugs" />
       </Helmet>
       <HistoricalNotice />
 

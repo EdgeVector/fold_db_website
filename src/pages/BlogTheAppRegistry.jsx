@@ -239,7 +239,7 @@ export default function BlogTheAppRegistry() {
           property="og:description"
           content="One signed index of proved pairs. Install reads your node build and picks the newest row that was actually run with it. No account, no live service."
         />
-        <link rel="canonical" href="https://thelastdb.com/blog/the-lastdb-app-registry" />
+        <link rel="canonical" href="https://lastdb.io/blog/the-lastdb-app-registry" />
       </Helmet>
       <HistoricalNotice />
 

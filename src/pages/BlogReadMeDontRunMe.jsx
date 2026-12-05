@@ -105,7 +105,7 @@ export default function BlogReadMeDontRunMe() {
         <meta name="description" content="A Markdown code fence is ambiguous: a human reads it as an illustration, an agent runs it as an instruction. When the autonomous fleet that builds LastDB started shelling commands out of its own skill and card files, prose inside a ```bash fence became a live command. We fixed it with a lint that runs before the shell does — the text-vs-command boundary, enforced mechanically." />
         <meta property="og:title" content="Read Me, Don't Run Me" />
         <meta property="og:description" content="A ```bash fence looks like documentation to a person and an instruction to a machine. Feed the same file to both and prose meant to be read gets executed. The lint that keeps card text off the command line." />
-        <link rel="canonical" href="https://thelastdb.com/blog/read-me-dont-run-me" />
+        <link rel="canonical" href="https://lastdb.io/blog/read-me-dont-run-me" />
       </Helmet>
       <HistoricalNotice />
 

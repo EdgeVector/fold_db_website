@@ -84,7 +84,7 @@ export default function BlogTheFixWasSubtraction() {
         <meta name="description" content="To read one record, our tooling hauled a thousand across the wire — and years of retry loops and heuristics had grown to defend that scan. Deleting it turned 20 seconds into a tenth of one. On measuring before you name a cause." />
         <meta property="og:title" content="The Fix Was Subtraction" />
         <meta property="og:description" content="To read one record, our tools scanned a thousand and kept one — and years of retry loops and heuristics had grown up to survive that scan. The store served a keyed read all along. The fix removed code, and 20 seconds became a tenth of one." />
-        <link rel="canonical" href="https://thelastdb.com/blog/the-fix-was-subtraction" />
+        <link rel="canonical" href="https://lastdb.io/blog/the-fix-was-subtraction" />
       </Helmet>
       <HistoricalNotice />
 

@@ -128,7 +128,7 @@ export default function BlogTheThrashWasInTheOrder() {
           property="og:description"
           content="Download idle, pending full, swap climbing, never reached upload. Two wrong diagnoses. The schedule was downloading every registered shared log first."
         />
-        <link rel="canonical" href="https://thelastdb.com/blog/the-thrash-was-in-the-order" />
+        <link rel="canonical" href="https://lastdb.io/blog/the-thrash-was-in-the-order" />
       </Helmet>
       <HistoricalNotice />
 

@@ -113,7 +113,7 @@ export default function BlogArgumentListTooLong() {
         <meta name="description" content="A dashboard we had shipped a hundred times started refusing to run — not because the data was wrong, but because there was too much of it to hand over the way we were handing it. The story of an invisible ceiling that scales in exact proportion to how well things are going, and the three-line fix." />
         <meta property="og:title" content="Argument List Too Long" />
         <meta property="og:description" content="argv is not a data channel. It has a fixed, invisible ceiling — and anywhere you pour growing data into a command line is a failure that passes every test and every early day, then trips the moment you succeed enough." />
-        <link rel="canonical" href="https://thelastdb.com/blog/argument-list-too-long" />
+        <link rel="canonical" href="https://lastdb.io/blog/argument-list-too-long" />
       </Helmet>
       <HistoricalNotice />
 

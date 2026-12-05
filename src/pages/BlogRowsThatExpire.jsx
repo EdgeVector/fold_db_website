@@ -218,7 +218,7 @@ export default function BlogRowsThatExpire() {
         />
         <link
           rel="canonical"
-          href="https://thelastdb.com/blog/rows-that-expire"
+          href="https://lastdb.io/blog/rows-that-expire"
         />
       </Helmet>
       <HistoricalNotice />

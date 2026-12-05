@@ -97,7 +97,7 @@ export default function BlogHowAnAppGetsPublishedOnLastdb() {
         <meta name="description" content="LastDB's app registry launched with zero rows in it. Apps appear only by completing the real registration flow — check, publish, register, promote — and the gate at promote rejects any manifest that still carries an unregistered shape, by name, before the promote request leaves your machine." />
         <meta property="og:title" content="How an App Gets Published on LastDB" />
         <meta property="og:description" content="Why the LastDB app registry launched with zero rows: a registry row is a schema-manifest disclosure, and a gate at promote keeps unregistered shapes off the visible shelf." />
-        <link rel="canonical" href="https://thelastdb.com/blog/how-an-app-gets-published-on-lastdb" />
+        <link rel="canonical" href="https://lastdb.io/blog/how-an-app-gets-published-on-lastdb" />
       </Helmet>
       <HistoricalNotice />
 

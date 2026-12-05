@@ -97,7 +97,7 @@ export default function BlogEvolvingALiveSchema() {
         <meta name="description" content="Adding a field to a live system is conventionally a crisis: a window, a script, a rollback plan. We added eight fields to a running application and convened none of it. The database was not consulted. The migration is not a technical necessity — it is a tax levied by databases that confuse storing data with owning its shape." />
         <meta property="og:title" content="Against Migration" />
         <meta property="og:description" content="The application owns the shape of its data. The database stores against it. Remove that confusion and the migration — the window, the script, the apology — simply disappears." />
-        <link rel="canonical" href="https://thelastdb.com/blog/evolving-a-live-schema" />
+        <link rel="canonical" href="https://lastdb.io/blog/evolving-a-live-schema" />
       </Helmet>
       <HistoricalNotice />
 

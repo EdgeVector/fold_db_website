@@ -147,7 +147,7 @@ export default function BlogTheParallelismTax() {
         <meta name="description" content="We split our test suite into 267 parallel shards to make CI faster. It worked — and the monthly compute bill went up roughly a hundredfold. The catch nobody prices in: every parallel job re-pays a fixed startup cost, so parallelism buys wall-clock with billed compute. Here's the fix, and the three guardrails that stop it recurring." />
         <meta property="og:title" content="The Parallelism Tax" />
         <meta property="og:description" content="Splitting a test suite into hundreds of parallel shards made CI faster and the bill enormous. Parallelism doesn't divide the work — it multiplies the fixed cost each job pays before its first test." />
-        <link rel="canonical" href="https://thelastdb.com/blog/the-parallelism-tax" />
+        <link rel="canonical" href="https://lastdb.io/blog/the-parallelism-tax" />
       </Helmet>
       <HistoricalNotice />
 

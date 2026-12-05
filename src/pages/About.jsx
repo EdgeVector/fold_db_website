@@ -116,7 +116,7 @@ export default function About() {
         <meta name="description" content="Why LastDB exists: a multi-user app usually starts with one database that holds everyone. LastDB starts with one node per person, on their own Mac, and lets people share whole databases by invitation." />
         <meta property="og:title" content="About - LastDB" />
         <meta property="og:description" content="The problem with a database of everyone, the LastDB model of one node per person, and the principles behind it." />
-        <link rel="canonical" href="https://thelastdb.com/about" />
+        <link rel="canonical" href="https://lastdb.io/about" />
       </Helmet>
 
       {/* HERO */}

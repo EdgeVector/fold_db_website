@@ -17,7 +17,7 @@ export default function Developer() {
     <Helmet>
       <title>Developer Guide - LastDB</title>
       <meta name="description" content="Build a LastDB app with the current keyed app API, then share a database or publish a signed app." />
-      <link rel="canonical" href="https://thelastdb.com/developer" />
+      <link rel="canonical" href="https://lastdb.io/developer" />
     </Helmet>
     <section className="fg-hero">
       <div className="fg-eyebrow">Developer guide · {PRODUCT.stage} · reviewed {PRODUCT.reviewed}</div>

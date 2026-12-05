@@ -62,7 +62,7 @@ export default function Search() {
     setParams(next, { replace: true });
   }
   return <>
-    <Helmet><title>Search — LastDB</title><meta name="description" content="Search LastDB documentation, interactive layers, contracts, apps, and engineering articles." /><link rel="canonical" href="https://thelastdb.com/search" /></Helmet>
+    <Helmet><title>Search — LastDB</title><meta name="description" content="Search LastDB documentation, interactive layers, contracts, apps, and engineering articles." /><link rel="canonical" href="https://lastdb.io/search" /></Helmet>
     <header className="hero"><p className="eyebrow">Find your next step</p><h1>Search LastDB.</h1><p>Search the website and interactive guide. Current task guides come first when they match. Historical articles are labeled.</p></header>
     <form className="site-search" role="search" onSubmit={event => event.preventDefault()}>
       <label htmlFor="site-query">What are you looking for?</label>

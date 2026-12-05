@@ -94,7 +94,7 @@ export default function BlogProgressThatReportsItself() {
         <meta name="description" content="We don't write status updates. A durable notes store, a card per feature, and the actual git history combine into a dashboard that knows what's shipped, what's building, and the one decision that's still waiting on a person — without anyone filling in a form." />
         <meta property="og:title" content="Progress That Reports Itself" />
         <meta property="og:description" content="No one wrote the dashboard's numbers by hand. They come from notes, a card per feature, and the commits that actually landed — and the only line that needs a person is the one that spends money." />
-        <link rel="canonical" href="https://thelastdb.com/blog/progress-that-reports-itself" />
+        <link rel="canonical" href="https://lastdb.io/blog/progress-that-reports-itself" />
       </Helmet>
       <HistoricalNotice />
 

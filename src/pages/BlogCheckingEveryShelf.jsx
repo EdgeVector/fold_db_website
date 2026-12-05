@@ -162,7 +162,7 @@ export default function BlogCheckingEveryShelf() {
           property="og:description"
           content="A full-collection walk disguised as a normal read. Board list ~11s → ~1s. Card show ~8s → tens of milliseconds. The layout was already right; the key shapes never qualified for pruning."
         />
-        <link rel="canonical" href="https://thelastdb.com/blog/checking-every-shelf" />
+        <link rel="canonical" href="https://lastdb.io/blog/checking-every-shelf" />
       </Helmet>
       <HistoricalNotice />
 

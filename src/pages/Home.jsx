@@ -13,7 +13,7 @@ export default function Home() {
       <meta property="og:description" content={description} />
       <meta name="twitter:title" content="LastDB — Massively multi-user apps with no central database" />
       <meta name="twitter:description" content={description} />
-      <link rel="canonical" href="https://thelastdb.com/" />
+      <link rel="canonical" href="https://lastdb.io/" />
     </Helmet>
     <section className="ferro-hero" aria-labelledby="home-title">
       <header className="ferro-copy">

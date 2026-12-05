@@ -123,7 +123,7 @@ export default function BlogSelfHostingTheForge() {
         <meta name="description" content="On June 23rd every merge in our org froze for hours — not a bug, a billing switch on someone else's computer. We build a local-first database; our own source of truth was the least local thing we owned. So we moved the monorepo to a self-hosted forge on our own disk, kept GitHub as a warm daily mirror, and migrated twenty open PRs in an evening. The architecture, and what the mirror ate on the way." />
         <meta property="og:title" content="The Forge Comes Home" />
         <meta property="og:description" content="Your repository is data too. We moved our monorepo's source of truth onto our own disk — a hybrid, reversible cutover with GitHub demoted to a warm mirror — and the agent fleet landed sixteen migrated PRs within the hour." />
-        <link rel="canonical" href="https://thelastdb.com/blog/self-hosting-the-forge" />
+        <link rel="canonical" href="https://lastdb.io/blog/self-hosting-the-forge" />
       </Helmet>
       <HistoricalNotice />
 

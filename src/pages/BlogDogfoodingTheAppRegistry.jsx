@@ -83,7 +83,7 @@ export default function BlogDogfoodingTheAppRegistry() {
         <meta name="description" content="The first walk through the LastDB app registry, with real CLI output — check, publish, register-schemas, promote — and the five defects it surfaced, including a circular deadlock that briefly made registration impossible." />
         <meta property="og:title" content="Dogfooding the App Registry" />
         <meta property="og:description" content="Dogfooding the LastDB app registry: the circular deadlock the first walk hit, the tier split that resolved it, and the walk replayed on the fixed path to tier live." />
-        <link rel="canonical" href="https://thelastdb.com/blog/dogfooding-the-app-registry" />
+        <link rel="canonical" href="https://lastdb.io/blog/dogfooding-the-app-registry" />
       </Helmet>
       <HistoricalNotice />
 
